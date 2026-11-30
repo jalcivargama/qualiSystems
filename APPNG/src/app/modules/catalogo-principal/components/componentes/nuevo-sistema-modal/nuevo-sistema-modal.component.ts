@@ -80,6 +80,21 @@ export class NuevoSistemaModalComponent implements OnInit {
     })),
   );
 
+  readonly databaseEngineOptions = computed<SearchableSelectOption[]>(() =>
+    this.technologies()
+      .filter(
+        (technology) =>
+          String(technology.category ?? '')
+            .trim()
+            .toUpperCase() === 'DATABASE' && !!technology.name?.trim(),
+      )
+      .map((technology) => ({
+        value: technology.name.trim(),
+        label: technology.name.trim(),
+        searchText: String(technology.technologyId ?? ''),
+      })),
+  );
+
   ngOnInit(): void {
     this.loadCatalogs();
   }
@@ -196,12 +211,13 @@ export class NuevoSistemaModalComponent implements OnInit {
   patchDatabaseField(
     componentId: string,
     field: 'engine' | 'engineVersion' | 'instanceName' | 'schemaName' | 'jndiName',
-    value: string,
+    value: string | number | null,
   ): void {
+    const normalized = value == null ? '' : String(value);
     this.components.update((list) =>
       list.map((component) =>
         component.id === componentId && component.kind === 'DATABASE'
-          ? { ...component, [field]: value }
+          ? { ...component, [field]: normalized }
           : component,
       ),
     );

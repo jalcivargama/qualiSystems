@@ -134,6 +134,21 @@ export class NuevoComponenteModalComponent implements OnInit {
     })),
   );
 
+  readonly databaseEngineOptions = computed<SearchableSelectOption[]>(() =>
+    this.technologies()
+      .filter(
+        (technology) =>
+          String(technology.category ?? '')
+            .trim()
+            .toUpperCase() === 'DATABASE' && !!technology.name?.trim(),
+      )
+      .map((technology) => ({
+        value: technology.name.trim(),
+        label: technology.name.trim(),
+        searchText: String(technology.technologyId ?? ''),
+      })),
+  );
+
   readonly availableKindOptions = computed(() => {
     const used = new Set(this.drafts().map((draft) => draft.kind));
     return this.kindOptions.filter((option) => !used.has(option.value));
@@ -259,12 +274,13 @@ export class NuevoComponenteModalComponent implements OnInit {
   patchDatabaseField(
     draftId: string,
     field: 'engine' | 'engineVersion' | 'instanceName' | 'schemaName',
-    value: string,
+    value: string | number | null,
   ): void {
+    const normalized = value == null ? '' : String(value);
     this.drafts.update((list) =>
       list.map((draft) =>
         draft.id === draftId
-          ? { ...draft, database: { ...draft.database, [field]: value } }
+          ? { ...draft, database: { ...draft.database, [field]: normalized } }
           : draft,
       ),
     );
@@ -444,7 +460,6 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (draft.kind === 'DATABASE') {
       const engine = draft.database.engine.trim();
       if (!engine) return 'El motor de base de datos es obligatorio.';
-      if (engine.length > 100) return 'El motor no puede superar 100 caracteres.';
       if (draft.database.engineVersion.trim().length > 100) {
         return 'La versión no puede superar 100 caracteres.';
       }

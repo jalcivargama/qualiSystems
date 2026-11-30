@@ -351,16 +351,17 @@
                     <div class="form-grid">
                       <div class="form-field">
                         <label [attr.for]="'nc-db-engine-' + draft.id">Motor <i>*</i></label>
-                        <input
+                        <app-searchable-select
                           [id]="'nc-db-engine-' + draft.id"
                           [name]="'dbEngine-' + draft.id"
-                          type="text"
-                          [ngModel]="draft.database.engine"
+                          [options]="databaseEngineOptions()"
+                          placeholder="Selecciona un motor"
+                          [ngModel]="draft.database.engine || null"
                           (ngModelChange)="patchDatabaseField(draft.id, 'engine', $event)"
-                          maxlength="100"
+                          [clearable]="false"
                           required
-                          placeholder="Ej. Oracle"
                         />
+                        <small class="field-hint">Tecnologías del catálogo con categoría BASE DE DATOS.</small>
                       </div>
                       <div class="form-field">
                         <label [attr.for]="'nc-db-version-' + draft.id">Versión</label>

@@ -141,15 +141,17 @@
 
           <div class="form-field">
             <label for="field-engine">Motor <i>*</i></label>
-            <input
+            <app-searchable-select
               id="field-engine"
               name="engine"
-              type="text"
-              [(ngModel)]="form.engine"
-              maxlength="100"
+              [options]="databaseEngineOptions()"
+              placeholder="Selecciona un motor"
+              [ngModel]="form.engine || null"
+              (ngModelChange)="onEngineChange($event)"
+              [clearable]="false"
               required
-              placeholder="Ej. Oracle"
             />
+            <small class="field-hint">Tecnologías del catálogo con categoría BASE DE DATOS.</small>
           </div>
 
           <div class="form-field">
