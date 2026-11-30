@@ -1,14 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../core/toast.service';
 import {
   transformInputToUpperCase,
   transformPasteToUpperCase,
 } from '../../../../shared/functions/input.functions';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { PeopleService } from '../../../personas-y-roles/components/personas/people.service';
 import { Person } from '../../../personas-y-roles/components/personas/models/person.model';
@@ -24,9 +29,16 @@ type AreaForm = {
   contactPersonId: number | null;
 };
 
+type FieldErrors = {
+  areaName: string;
+  description: string;
+  acronym: string;
+};
+
 @Component({
   selector: 'app-areas',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [FormsModule, TableModule, Dialog, Button, InputText, Textarea, Select, ConfirmDialog],
+  providers: [ConfirmationService],
   templateUrl: './areas.component.html',
   styleUrl: './areas.component.css',
 })
@@ -34,17 +46,19 @@ export class AreasComponent implements OnInit {
   private readonly areasService = inject(AreasService);
   private readonly peopleService = inject(PeopleService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly rows = signal<AreaRow[]>([]);
   readonly people = signal<Person[]>([]);
   readonly loading = signal(false);
+  readonly loadError = signal('');
   readonly searchTerm = signal('');
   readonly modalOpen = signal(false);
   readonly isEditing = signal(false);
   readonly editingAreaName = signal<string | null>(null);
   readonly saving = signal(false);
   readonly deleting = signal(false);
-  readonly formError = signal('');
+  readonly fieldErrors = signal<FieldErrors>(this.emptyErrors());
   readonly transformToUpperCase = transformInputToUpperCase;
   readonly transformPasteToUpper = transformPasteToUpperCase;
   form: AreaForm = this.emptyForm();
@@ -61,6 +75,15 @@ export class AreasComponent implements OnInit {
         this.personName(row.contactPersonId),
       ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)),
     );
+  });
+
+  readonly hasActiveFilter = computed(() => this.searchTerm().trim().length > 0);
+
+  readonly resultLabel = computed(() => {
+    const total = this.rows().length;
+    const shown = this.filteredRows().length;
+    const noun = total === 1 ? 'registro' : 'registros';
+    return shown === total ? `${total} ${noun}` : `${shown} de ${total} ${noun}`;
   });
 
   readonly peopleOptions = computed<SearchableSelectOption[]>(() =>
@@ -102,7 +125,7 @@ export class AreasComponent implements OnInit {
     this.isEditing.set(false);
     this.editingAreaName.set(null);
     this.form = this.emptyForm();
-    this.formError.set('');
+    this.fieldErrors.set(this.emptyErrors());
     this.modalOpen.set(true);
     this.loadPeople();
   }
@@ -116,18 +139,23 @@ export class AreasComponent implements OnInit {
       acronym: (row.acronym ?? '').toUpperCase(),
       contactPersonId: this.toId(row.contactPersonId),
     };
-    this.formError.set('');
+    this.fieldErrors.set(this.emptyErrors());
     this.modalOpen.set(true);
     this.loadPeople();
   }
 
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingAreaName.set(null);
-    this.formError.set('');
+    this.fieldErrors.set(this.emptyErrors());
     this.saving.set(false);
     this.deleting.set(false);
+  }
+
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
   }
 
   onContactPersonIdChange(value: number | string | null): void {
@@ -143,23 +171,15 @@ export class AreasComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar el área "${areaName}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.areasService.deleteArea(areaName).subscribe({
-      next: () => {
-        this.toastService.success('Área eliminada correctamente');
-        this.closeModal();
-        this.loadAreas();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
-      },
+    this.confirmation.confirm({
+      header: 'Eliminar área',
+      message: `¿Eliminar el área "${areaName}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => this.performDelete(areaName),
     });
   }
 
@@ -171,29 +191,11 @@ export class AreasComponent implements OnInit {
     const acronym = this.form.acronym.trim().toUpperCase();
     this.form.acronym = acronym;
     const contactPersonId = this.toId(this.form.contactPersonId);
-
-    if (!areaName) {
-      this.formError.set('Completa los campos obligatorios.');
-      return;
-    }
-
-    if (areaName.length > 30) {
-      this.formError.set('El nombre del área no puede superar 30 caracteres.');
-      return;
-    }
-
-    if (description.length > 200) {
-      this.formError.set('La descripción no puede superar 200 caracteres.');
-      return;
-    }
-
-    if (acronym.length > 50) {
-      this.formError.set('El acrónimo no puede superar 50 caracteres.');
-      return;
-    }
+    const errors = this.validationErrors(areaName, description, acronym);
+    this.fieldErrors.set(errors);
+    if (errors.areaName || errors.description || errors.acronym) return;
 
     this.saving.set(true);
-    this.formError.set('');
 
     if (this.isEditing()) {
       const editingName = this.editingAreaName()?.trim();
@@ -213,6 +215,7 @@ export class AreasComponent implements OnInit {
       this.areasService.updateArea(editingName, updateBody).subscribe({
         next: () => {
           this.toastService.success('Área actualizada correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadAreas();
         },
@@ -232,6 +235,7 @@ export class AreasComponent implements OnInit {
     this.areasService.createArea(createBody).subscribe({
       next: () => {
         this.toastService.success('Área creada correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadAreas();
       },
@@ -242,8 +246,25 @@ export class AreasComponent implements OnInit {
     });
   }
 
+  private performDelete(areaName: string): void {
+    this.deleting.set(true);
+    this.areasService.deleteArea(areaName).subscribe({
+      next: () => {
+        this.toastService.success('Área eliminada correctamente');
+        this.deleting.set(false);
+        this.closeModal();
+        this.loadAreas();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.deleting.set(false);
+        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+      },
+    });
+  }
+
   private loadAreas(): void {
     this.loading.set(true);
+    this.loadError.set('');
     this.areasService.getAllAreas().subscribe({
       next: (areas) => {
         this.rows.set(areas.map((area) => this.toRow(area)));
@@ -252,7 +273,9 @@ export class AreasComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
         this.rows.set([]);
-        this.toastService.error(this.resolveErrorMessage(error, 'list'));
+        const message = this.resolveErrorMessage(error, 'list');
+        this.loadError.set(message);
+        this.toastService.error(message);
       },
     });
   }
@@ -281,6 +304,22 @@ export class AreasComponent implements OnInit {
       description: '',
       acronym: '',
       contactPersonId: null,
+    };
+  }
+
+  private emptyErrors(): FieldErrors {
+    return { areaName: '', description: '', acronym: '' };
+  }
+
+  private validationErrors(areaName: string, description: string, acronym: string): FieldErrors {
+    return {
+      areaName: !areaName
+        ? 'Completa los campos obligatorios.'
+        : areaName.length > 30
+          ? 'El nombre del área no puede superar 30 caracteres.'
+          : '',
+      description: description.length > 200 ? 'La descripción no puede superar 200 caracteres.' : '',
+      acronym: acronym.length > 50 ? 'El acrónimo no puede superar 50 caracteres.' : '',
     };
   }
 

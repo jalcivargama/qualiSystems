@@ -1,0 +1,41 @@
+- generic [ref=f31e3]:
+  - link "Saltar al contenido" [ref=f31e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f31e6]:
+    - banner [ref=f31e7]:
+      - button "Abrir menú" [ref=f31e8] [cursor=pointer]
+      - link "Qualitas Systems, inicio" [ref=f31e12] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f31e13]:
+        - generic [ref=f31e15]: Ambiente
+        - text: DEMO
+      - button "Cuenta de Administrador" [ref=f31e16] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f31e17]: AD
+    - main [ref=f31e18]:
+      - generic [ref=f31e19]:
+        - generic [ref=f31e20]:
+          - generic [ref=f31e21]:
+            - heading "Áreas" [level=1] [ref=f31e25]
+            - paragraph [ref=f31e26]: Catálogo de áreas organizacionales y su persona de contacto.
+          - button "Nueva área" [ref=f31e27] [cursor=pointer]
+        - generic [ref=f31e28]:
+          - generic [ref=f31e29]:
+            - paragraph [ref=f31e30]:
+              - strong [ref=f31e31]: "0"
+              - text: de 0
+            - textbox "Buscar registros" [ref=f31e33]:
+              - /placeholder: Buscar registros…
+            - button "Limpiar" [ref=f31e35] [cursor=pointer]
+          - table [ref=f31e43]:
+            - rowgroup [ref=f31e44]:
+              - row [ref=f31e45]:
+                - columnheader "Nombre" [ref=f31e46]
+                - columnheader "Acrónimo" [ref=f31e47]
+                - columnheader "Descripción" [ref=f31e48]
+                - columnheader "Contacto" [ref=f31e49]
+                - columnheader "Acciones" [ref=f31e50]
+            - rowgroup
+        - generic:
+          - alertdialog
+    - contentinfo [ref=f31e51]:
+      - generic [ref=f31e52]: © 2026 Qualitas Systems · v1.2.0
