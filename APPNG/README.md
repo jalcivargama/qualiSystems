@@ -49,8 +49,8 @@ coinciden: `qualiSystems`.
 
 ## Acceso de demostración
 
-- Usuario: `admin`
-- Contraseña: `Admin123!`
+- Usuario: `DEMO`
+- Contraseña: `demo!`
 
 El login es solamente una simulación del prototipo, no un control de acceso seguro. La sesión y los cambios CRUD se guardan en `localStorage`; no existe conexión a Oracle ni a un backend. Los datos pueden restablecerse eliminando las claves `appng.mock.*` y `appng.mock.session` del almacenamiento local del navegador.
 
