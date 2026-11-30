@@ -1,0 +1,247 @@
+- generic [ref=f48e3]:
+  - link "Saltar al contenido" [ref=f48e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f48e5]:
+    - complementary "Navegación principal" [ref=f48e6]:
+      - link "Qualitas Systems, inicio" [ref=f48e7] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f48e8]: Qualitas/systems
+      - navigation "Módulos" [ref=f48e9]:
+        - generic [ref=f48e10]:
+          - generic [ref=f48e11]:
+            - button "Inicio" [expanded] [ref=f48e12] [cursor=pointer]
+            - group "Inicio" [ref=f48e20]:
+              - link "Dashboard" [ref=f48e21] [cursor=pointer]:
+                - /url: /dashboard
+              - link "Explorar dependencias" [ref=f48e25] [cursor=pointer]:
+                - /url: /explorador-dependencias
+              - link "Arquitectura" [ref=f48e29] [cursor=pointer]:
+                - /url: /component-diagram
+              - link "Búsqueda de componentes" [ref=f48e33] [cursor=pointer]:
+                - /url: /busqueda-componentes
+          - generic [ref=f48e37]:
+            - button "Catálogos" [expanded] [ref=f48e38] [cursor=pointer]
+            - group "Catálogos" [ref=f48e46]:
+              - link "Tecnología" [ref=f48e47] [cursor=pointer]:
+                - /url: /catalogos/technology
+              - link "Tipos de dependencia" [ref=f48e51] [cursor=pointer]:
+                - /url: /catalogos/dependency_type
+              - link "Personas" [ref=f48e55] [cursor=pointer]:
+                - /url: /catalogos/person
+              - link "Roles de responsabilidad" [ref=f48e59] [cursor=pointer]:
+                - /url: /catalogos/responsibility_role
+              - link "Áreas" [ref=f48e63] [cursor=pointer]:
+                - /url: /catalogos/area
+          - generic [ref=f48e67]:
+            - button "Componentes" [expanded] [ref=f48e68] [cursor=pointer]
+            - group "Componentes" [ref=f48e76]:
+              - link "Componentes" [ref=f48e77] [cursor=pointer]:
+                - /url: /catalogos/catalog_component
+              - link "Sistemas" [ref=f48e81] [cursor=pointer]:
+                - /url: /catalogos/system_detail
+              - link "APIs" [ref=f48e85] [cursor=pointer]:
+                - /url: /catalogos/api_detail
+              - link "Bases de datos" [ref=f48e89] [cursor=pointer]:
+                - /url: /catalogos/database_detail
+              - link "Infraestructura" [ref=f48e93] [cursor=pointer]:
+                - /url: /catalogos/infrastructure_detail
+              - link "Stack tecnológico" [ref=f48e97] [cursor=pointer]:
+                - /url: /catalogos/component_technology
+          - generic [ref=f48e101]:
+            - button "Dependencias" [expanded] [ref=f48e102] [cursor=pointer]
+            - group "Dependencias" [ref=f48e110]:
+              - link "Dependencias" [ref=f48e111] [cursor=pointer]:
+                - /url: /catalogos/dependency
+              - link "Flujos de datos" [ref=f48e115] [cursor=pointer]:
+                - /url: /catalogos/data_flow
+              - link "Despliegues" [ref=f48e119] [cursor=pointer]:
+                - /url: /catalogos/system_deployment
+              - link "Responsables de sistemas" [ref=f48e123] [cursor=pointer]:
+                - /url: /catalogos/system_responsibility
+      - generic [ref=f48e127]:
+        - generic [ref=f48e128]: v1.2.0
+        - button "Colapsar" [expanded] [ref=f48e129] [cursor=pointer]
+    - generic [ref=f48e134]:
+      - banner [ref=f48e135]:
+        - generic [ref=f48e136]:
+          - generic [ref=f48e138]: Ambiente
+          - text: DEMO
+        - button "Cuenta de Administrador" [ref=f48e139] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f48e140]: AD
+          - generic [ref=f48e141]: Administrador
+      - main [ref=f48e142]:
+        - generic [ref=f48e143]:
+          - generic "Tecnologías" [ref=f48e144]:
+            - generic [ref=f48e145]:
+              - generic [ref=f48e146]:
+                - heading "Tecnologías" [level=1] [ref=f48e150]
+                - paragraph [ref=f48e151]: Catálogo de lenguajes, frameworks, mensajería y herramientas.
+                - paragraph [ref=f48e182]: 21 registros
+              - button "Nueva tecnología" [ref=f48e153] [cursor=pointer]
+          - generic [ref=f48e157]:
+            - generic [ref=f48e159]:
+              - paragraph [ref=f48e183]: 21 registros
+              - generic [ref=f48e160]:
+                - textbox "Buscar registros" [ref=f48e162]:
+                  - /placeholder: Buscar registros…
+                - button "Limpiar" [disabled] [ref=f48e164]
+            - table [ref=f48e172]:
+              - rowgroup [ref=f48e173]:
+                - row [ref=f48e174]:
+                  - columnheader "ID" [ref=f48e175]
+                  - columnheader "Categoría" [ref=f48e176]
+                  - columnheader "Nombre" [ref=f48e177]
+                  - columnheader "Acciones" [ref=f48e178]
+              - rowgroup [ref=f48e184]:
+                - row [ref=f48e185]:
+                  - cell "12" [ref=f48e186]
+                  - cell "BASE DE DATOS" [ref=f48e187]
+                  - cell "GOLDEN GATE" [ref=f48e188]
+                  - cell [ref=f48e189]:
+                    - button "Editar GOLDEN GATE" [ref=f48e190] [cursor=pointer]:
+                      - generic [ref=f48e193]: Editar
+                - row [ref=f48e374]:
+                  - cell "24" [ref=f48e375]
+                  - cell "BASE DE DATOS" [ref=f48e376]
+                  - cell "MongoDB" [ref=f48e377]
+                  - cell [ref=f48e378]:
+                    - button "Editar MongoDB" [ref=f48e379] [cursor=pointer]:
+                      - generic [ref=f48e382]: Editar
+                - row [ref=f48e383]:
+                  - cell "23" [ref=f48e384]
+                  - cell "BASE DE DATOS" [ref=f48e385]
+                  - cell "MySQL" [ref=f48e386]
+                  - cell [ref=f48e387]:
+                    - button "Editar MySQL" [ref=f48e388] [cursor=pointer]:
+                      - generic [ref=f48e391]: Editar
+                - row [ref=f48e392]:
+                  - cell "3" [ref=f48e393]
+                  - cell "BASE DE DATOS" [ref=f48e394]
+                  - cell "Oracle 12c" [ref=f48e395]
+                  - cell [ref=f48e396]:
+                    - button "Editar Oracle 12c" [ref=f48e397] [cursor=pointer]:
+                      - generic [ref=f48e400]: Editar
+                - row [ref=f48e401]:
+                  - cell "6" [ref=f48e402]
+                  - cell "FRAMEWORK" [ref=f48e403]
+                  - cell "Angular 17" [ref=f48e404]
+                  - cell [ref=f48e405]:
+                    - button "Editar Angular 17" [ref=f48e406] [cursor=pointer]:
+                      - generic [ref=f48e409]: Editar
+                - row [ref=f48e410]:
+                  - cell "5" [ref=f48e411]
+                  - cell "FRAMEWORK" [ref=f48e412]
+                  - cell "Angular CLI" [ref=f48e413]
+                  - cell [ref=f48e414]:
+                    - button "Editar Angular CLI" [ref=f48e415] [cursor=pointer]:
+                      - generic [ref=f48e418]: Editar
+                - row [ref=f48e419]:
+                  - cell "8" [ref=f48e420]
+                  - cell "FRAMEWORK" [ref=f48e421]
+                  - cell "ChartJS" [ref=f48e422]
+                  - cell [ref=f48e423]:
+                    - button "Editar ChartJS" [ref=f48e424] [cursor=pointer]:
+                      - generic [ref=f48e427]: Editar
+                - row [ref=f48e428]:
+                  - cell "7" [ref=f48e429]
+                  - cell "FRAMEWORK" [ref=f48e430]
+                  - cell "CryptoJS" [ref=f48e431]
+                  - cell [ref=f48e432]:
+                    - button "Editar CryptoJS" [ref=f48e433] [cursor=pointer]:
+                      - generic [ref=f48e436]: Editar
+                - row [ref=f48e437]:
+                  - cell "11" [ref=f48e438]
+                  - cell "FRAMEWORK" [ref=f48e439]
+                  - cell "JUnit 5.8.2" [ref=f48e440]
+                  - cell [ref=f48e441]:
+                    - button "Editar JUnit 5.8.2" [ref=f48e442] [cursor=pointer]:
+                      - generic [ref=f48e445]: Editar
+                - row [ref=f48e446]:
+                  - cell "21" [ref=f48e447]
+                  - cell "FRAMEWORK" [ref=f48e448]
+                  - cell "JasperReports" [ref=f48e449]
+                  - cell [ref=f48e450]:
+                    - button "Editar JasperReports" [ref=f48e451] [cursor=pointer]:
+                      - generic [ref=f48e454]: Editar
+                - row [ref=f48e455]:
+                  - cell "13" [ref=f48e456]
+                  - cell "FRAMEWORK" [ref=f48e457]
+                  - cell "JavaFX / OpenJFX" [ref=f48e458]
+                  - cell [ref=f48e459]:
+                    - button "Editar JavaFX / OpenJFX" [ref=f48e460] [cursor=pointer]:
+                      - generic [ref=f48e463]: Editar
+                - row [ref=f48e464]:
+                  - cell "10" [ref=f48e465]
+                  - cell "FRAMEWORK" [ref=f48e466]
+                  - cell "MyBatis" [ref=f48e467]
+                  - cell [ref=f48e468]:
+                    - button "Editar MyBatis" [ref=f48e469] [cursor=pointer]:
+                      - generic [ref=f48e472]: Editar
+                - row [ref=f48e473]:
+                  - cell "29" [ref=f48e474]
+                  - cell "FRAMEWORK" [ref=f48e475]
+                  - cell "PrimeNG" [ref=f48e476]
+                  - cell [ref=f48e477]:
+                    - button "Editar PrimeNG" [ref=f48e478] [cursor=pointer]:
+                      - generic [ref=f48e481]: Editar
+                - row [ref=f48e482]:
+                  - cell "4" [ref=f48e483]
+                  - cell "FRAMEWORK" [ref=f48e484]
+                  - cell "Spring Boot 2.7" [ref=f48e485]
+                  - cell [ref=f48e486]:
+                    - button "Editar Spring Boot 2.7" [ref=f48e487] [cursor=pointer]:
+                      - generic [ref=f48e490]: Editar
+                - row [ref=f48e491]:
+                  - cell "9" [ref=f48e492]
+                  - cell "FRAMEWORK" [ref=f48e493]
+                  - cell "Spring Secuity 5.7" [ref=f48e494]
+                  - cell [ref=f48e495]:
+                    - button "Editar Spring Secuity 5.7" [ref=f48e496] [cursor=pointer]:
+                      - generic [ref=f48e499]: Editar
+                - row [ref=f48e500]:
+                  - cell "26" [ref=f48e501]
+                  - cell "FRAMEWORK" [ref=f48e502]
+                  - cell "Vue 2" [ref=f48e503]
+                  - cell [ref=f48e504]:
+                    - button "Editar Vue 2" [ref=f48e505] [cursor=pointer]:
+                      - generic [ref=f48e508]: Editar
+                - row [ref=f48e509]:
+                  - cell "27" [ref=f48e510]
+                  - cell "FRAMEWORK" [ref=f48e511]
+                  - cell "Vue 3" [ref=f48e512]
+                  - cell [ref=f48e513]:
+                    - button "Editar Vue 3" [ref=f48e514] [cursor=pointer]:
+                      - generic [ref=f48e517]: Editar
+                - row [ref=f48e518]:
+                  - cell "1" [ref=f48e519]
+                  - cell "LENGUAJE" [ref=f48e520]
+                  - cell "Java 8" [ref=f48e521]
+                  - cell [ref=f48e522]:
+                    - button "Editar Java 8" [ref=f48e523] [cursor=pointer]:
+                      - generic [ref=f48e526]: Editar
+                - row [ref=f48e527]:
+                  - cell "22" [ref=f48e528]
+                  - cell "LENGUAJE" [ref=f48e529]
+                  - cell "PHP 4" [ref=f48e530]
+                  - cell [ref=f48e531]:
+                    - button "Editar PHP 4" [ref=f48e532] [cursor=pointer]:
+                      - generic [ref=f48e535]: Editar
+                - row [ref=f48e536]:
+                  - cell "28" [ref=f48e537]
+                  - cell "LENGUAJE" [ref=f48e538]
+                  - cell "React" [ref=f48e539]
+                  - cell [ref=f48e540]:
+                    - button "Editar React" [ref=f48e541] [cursor=pointer]:
+                      - generic [ref=f48e544]: Editar
+                - row [ref=f48e545]:
+                  - cell "25" [ref=f48e546]
+                  - cell "MENSAJERÍA" [ref=f48e547]
+                  - cell "API Google Maps 17" [ref=f48e548]
+                  - cell [ref=f48e549]:
+                    - button "Editar API Google Maps 17" [ref=f48e550] [cursor=pointer]:
+                      - generic [ref=f48e553]: Editar
+          - generic:
+            - alertdialog
+      - contentinfo [ref=f48e179]:
+        - generic [ref=f48e180]: © 2026 Qualitas Systems · v1.2.0
+        - generic [ref=f48e181]: Catálogo de arquitectura

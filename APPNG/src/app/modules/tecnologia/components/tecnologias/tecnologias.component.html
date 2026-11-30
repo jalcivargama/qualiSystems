@@ -1,183 +1,174 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/technology">Catálogos</a><span>/</span>
-      <strong>Tecnologías</strong>
-    </div>
-    <h1>Tecnologías</h1>
-    <p>Catálogo de lenguajes, frameworks, mensajería y herramientas.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Tecnologías"
+  description="Catálogo de lenguajes, frameworks, mensajería y herramientas."
+  [count]="loading() ? null : rows().length"
+>
+  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
+    <path d="M6 6h4v4H6zM8 2.4v2.1M8 11.5v2.1M2.4 8h2.1M11.5 8h2.1M4.2 4.2l1.5 1.5M10.3 10.3l1.5 1.5M11.8 4.2 10.3 5.7M5.7 10.3 4.2 11.8" />
+  </svg>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nueva tecnología
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Tecnologías</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Categoría</th>
-          <th>Nombre</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="4">
-              <strong>Cargando tecnologías...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.technologyId">{{ row.technologyId || '—' }}</td>
-              <td [title]="labelForCategory(row.category)">{{ labelForCategory(row.category) }}</td>
-              <td [title]="row.name || ''">{{ row.name || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar ' + row.name"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="4">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>
-                  {{
-                    searchTerm()
-                      ? 'Prueba con otro término de búsqueda.'
-                      : 'Crea la primera tecnología para comenzar.'
-                  }}
-                </small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '40rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>ID</th>
+        <th>Categoría</th>
+        <th>Nombre</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="row.technologyId">{{ row.technologyId || '—' }}</td>
+        <td [title]="labelForCategory(row.category)">{{ labelForCategory(row.category) }}</td>
+        <td [title]="row.name || ''">{{ row.name || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + (row.name || 'tecnología')"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando tecnologías..." />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea la primera tecnología para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Nueva tecnología
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar tecnología' : 'Crear tecnología'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">technology</span>
-          <h2>{{ isEditing() ? 'Editar tecnología' : 'Nueva tecnología' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza la categoría y el nombre de la tecnología.'
-                : 'Completa la categoría y el nombre para registrarla en el catálogo.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(40rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar tecnología' : 'Nueva tecnología' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza la categoría y el nombre de la tecnología.'
+        : 'Completa la categoría y el nombre para registrarla en el catálogo.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="field-category">Categoría <abbr title="obligatorio">*</abbr></label>
+        <p-select
+          inputId="field-category"
+          [options]="categoryOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecciona una categoría"
+          appendTo="body"
+          [ngModel]="form.category"
+          (ngModelChange)="form.category = $event"
+          name="category"
+        />
       </div>
+      <div class="catalog-field">
+        <label for="field-name">Nombre <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          id="field-name"
+          name="name"
+          type="text"
+          [(ngModel)]="form.name"
+          required
+          maxlength="200"
+          placeholder="Ej. Spring Boot"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando...' : 'Creando...') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="field-category">Categoría <i>*</i></label>
-            <select id="field-category" name="category" [(ngModel)]="form.category" required>
-              <option value="">Selecciona una categoría</option>
-              @for (option of categoryOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="field-name">Nombre <i>*</i></label>
-            <input
-              id="field-name"
-              name="name"
-              type="text"
-              [(ngModel)]="form.name"
-              required
-              maxlength="200"
-              placeholder="Ej. Spring Boot"
-            />
-          </div>
-        </div>
-
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
-
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

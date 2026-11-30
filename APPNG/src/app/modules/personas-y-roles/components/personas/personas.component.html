@@ -1,240 +1,229 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/person">Catálogos</a><span>/</span>
-      <strong>Personas</strong>
-    </div>
-    <h1>Personas</h1>
-    <p>Contactos internos y proveedores responsables de los sistemas.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Personas"
+  description="Contactos internos y proveedores responsables de los sistemas."
+  [count]="loading() ? null : rows().length"
+>
+  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
+    <path d="M6.2 6.4a2 2 0 1 0 0-4 2 2 0 0 0 0 4M2.4 13.4c.4-2.1 1.8-3.2 3.8-3.2s3.4 1.1 3.8 3.2M11.2 6.1a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2M11.2 8.3c1.5.2 2.6 1.1 3 2.8" />
+  </svg>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nueva persona
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Personas</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre completo</th>
-          <th>Correo</th>
-          <th>Organización</th>
-          <th>Tipo</th>
-          <th>Activo</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="7">
-              <strong>Cargando personas...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.personId">{{ row.personId || '—' }}</td>
-              <td [title]="row.fullName">{{ row.fullName || '—' }}</td>
-              <td [title]="row.email || ''">{{ row.email || '—' }}</td>
-              <td [title]="row.organization || ''">{{ row.organization || '—' }}</td>
-              <td [title]="labelForResourceType(row.resourceType)">
-                @if (row.resourceType === 'INTERNAL') {
-                  <img
-                    class="resource-icon"
-                    src="assets/internal.jpg"
-                    alt="Recurso interno"
-                    title="Interno"
-                  />
-                } @else if (row.resourceType === 'EXTERNAL') {
-                  <img
-                    class="resource-icon"
-                    src="assets/external.png"
-                    alt="Proveedor"
-                    title="Externo"
-                  />
-                } @else {
-                  —
-                }
-              </td>
-              <td [title]="labelForActiveFlag(row.isActive)">{{ labelForActiveFlag(row.isActive) }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar ' + row.fullName"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="7">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>{{ searchTerm() ? 'Prueba con otro término de búsqueda.' : 'Crea la primera persona para comenzar.' }}</small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '58rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>ID</th>
+        <th>Nombre completo</th>
+        <th>Correo</th>
+        <th>Organización</th>
+        <th>Tipo</th>
+        <th>Activo</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="row.personId">{{ row.personId || '—' }}</td>
+        <td [title]="row.fullName">{{ row.fullName || '—' }}</td>
+        <td [title]="row.email || ''">{{ row.email || '—' }}</td>
+        <td [title]="row.organization || ''">{{ row.organization || '—' }}</td>
+        <td [title]="labelForResourceType(row.resourceType)">
+          @if (row.resourceType === 'INTERNAL') {
+            <img class="resource-icon" src="assets/internal.jpg" alt="Recurso interno" title="Interno" />
+          } @else if (row.resourceType === 'EXTERNAL') {
+            <img class="resource-icon" src="assets/external.png" alt="Proveedor" title="Externo" />
+          } @else {
+            —
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+        <td [title]="labelForActiveFlag(row.isActive)">{{ labelForActiveFlag(row.isActive) }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + (row.fullName || 'persona')"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando personas..." />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea la primera persona para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Nueva persona
+              </button>
+            </app-catalog-state>
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar persona' : 'Crear persona'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">person</span>
-          <h2>{{ isEditing() ? 'Editar persona' : 'Nueva persona' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza los datos de la persona seleccionada.'
-                : 'Completa los campos para registrarla en el catálogo.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(46rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar persona' : 'Nueva persona' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza los datos de la persona seleccionada.'
+        : 'Completa los campos para registrarla en el catálogo.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="field-fullName">Nombre completo <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          id="field-fullName"
+          name="fullName"
+          type="text"
+          [(ngModel)]="form.fullName"
+          required
+          maxlength="200"
+          placeholder="Ingresa nombre completo"
+          autocomplete="name"
+        />
       </div>
+      <div class="catalog-field">
+        <label for="field-isActive">Activo <abbr title="obligatorio">*</abbr></label>
+        <p-select
+          inputId="field-isActive"
+          [options]="activeFlagOptions"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          [(ngModel)]="form.isActive"
+          name="isActive"
+        />
+      </div>
+      <div class="catalog-field">
+        <label for="field-email">Correo <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          id="field-email"
+          name="email"
+          type="email"
+          [(ngModel)]="form.email"
+          required
+          maxlength="320"
+          placeholder="nombre@qualitas.com.mx"
+          autocomplete="off"
+        />
+        <small class="catalog-field-hint">Debe ser un correo @qualitas.com.mx</small>
+      </div>
+      <div class="catalog-field">
+        <label for="field-organization">Organización</label>
+        <input
+          pInputText
+          id="field-organization"
+          name="organization"
+          type="text"
+          [(ngModel)]="form.organization"
+          maxlength="200"
+          placeholder="Ingresa organización"
+          autocomplete="organization"
+        />
+      </div>
+      <div class="catalog-field is-wide">
+        <label for="field-resourceType">Tipo</label>
+        <p-select
+          inputId="field-resourceType"
+          [options]="resourceTypeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          placeholder="Selecciona tipo…"
+          appendTo="body"
+          [ngModel]="form.resourceType || null"
+          (ngModelChange)="form.resourceType = $event || ''"
+          name="resourceType"
+        />
+      </div>
+    </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando...' : 'Creando...') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="field-fullName">Nombre completo <i>*</i></label>
-            <input
-              id="field-fullName"
-              name="fullName"
-              type="text"
-              [(ngModel)]="form.fullName"
-              required
-              maxlength="200"
-              placeholder="Ingresa nombre completo"
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="field-isActive">Activo <i>*</i></label>
-            <select id="field-isActive" name="isActive" [(ngModel)]="form.isActive" required>
-              @for (flag of activeFlagOptions; track flag.value) {
-                <option [value]="flag.value">{{ flag.label }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="field-email">Correo <i>*</i></label>
-            <input
-              id="field-email"
-              name="email"
-              type="email"
-              [(ngModel)]="form.email"
-              required
-              maxlength="320"
-              placeholder="nombre@qualitas.com.mx"
-            />
-            <small class="field-hint">Debe ser un correo @qualitas.com.mx</small>
-          </div>
-
-          <div class="form-field">
-            <label for="field-organization">Organización</label>
-            <input
-              id="field-organization"
-              name="organization"
-              type="text"
-              [(ngModel)]="form.organization"
-              maxlength="200"
-              placeholder="Ingresa organización"
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="field-resourceType">Tipo</label>
-            <select
-              id="field-resourceType"
-              name="resourceType"
-              [(ngModel)]="form.resourceType"
-            >
-              <option value="">Selecciona tipo…</option>
-              @for (option of resourceTypeOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
-        </div>
-
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
-
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

@@ -1,180 +1,174 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/responsibility_role">Catálogos</a><span>/</span>
-      <strong>Roles de responsabilidad</strong>
-    </div>
-    <h1>Roles de responsabilidad</h1>
-    <p>Roles disponibles para asignar responsables a los sistemas.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Roles de responsabilidad"
+  description="Roles disponibles para asignar responsables a los sistemas."
+  [count]="loading() ? null : rows().length"
+>
+  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
+    <path d="M8 1.8 13.2 4v4.4c0 2.8-2.1 4.4-5.2 5.6C4.9 12.8 2.8 11.2 2.8 8.4V4z" />
+  </svg>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo rol
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Roles</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Código</th>
-          <th>Nombre del rol</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="4">
-              <strong>Cargando roles...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.roleId">{{ row.roleId || '—' }}</td>
-              <td [title]="row.roleCode">{{ row.roleCode || '—' }}</td>
-              <td [title]="row.roleName">{{ row.roleName || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar ' + row.roleName"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="4">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>{{ searchTerm() ? 'Prueba con otro término de búsqueda.' : 'Crea el primer rol para comenzar.' }}</small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '44rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>ID</th>
+        <th>Código</th>
+        <th>Nombre del rol</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="row.roleId">{{ row.roleId || '—' }}</td>
+        <td [title]="row.roleCode">{{ row.roleCode || '—' }}</td>
+        <td [title]="row.roleName">{{ row.roleName || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + (row.roleName || 'rol')"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando roles..." />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea el primer rol para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Nuevo rol
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar rol' : 'Crear rol'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">responsibility_role</span>
-          <h2>{{ isEditing() ? 'Editar rol' : 'Nuevo rol' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza los datos del rol seleccionado.'
-                : 'Completa los campos para registrarlo en el catálogo.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(40rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar rol' : 'Nuevo rol' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza los datos del rol seleccionado.'
+        : 'Completa los campos para registrarlo en el catálogo.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="field-roleCode">Código <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          id="field-roleCode"
+          name="roleCode"
+          type="text"
+          [(ngModel)]="form.roleCode"
+          required
+          maxlength="40"
+          placeholder="Ingresa código"
+          autocomplete="off"
+        />
       </div>
+      <div class="catalog-field">
+        <label for="field-roleName">Nombre del rol <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          id="field-roleName"
+          name="roleName"
+          type="text"
+          [(ngModel)]="form.roleName"
+          required
+          maxlength="100"
+          placeholder="Ingresa nombre del rol"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando...' : 'Creando...') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="field-roleCode">Código <i>*</i></label>
-            <input
-              id="field-roleCode"
-              name="roleCode"
-              type="text"
-              [(ngModel)]="form.roleCode"
-              required
-              maxlength="40"
-              placeholder="Ingresa código"
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="field-roleName">Nombre del rol <i>*</i></label>
-            <input
-              id="field-roleName"
-              name="roleName"
-              type="text"
-              [(ngModel)]="form.roleName"
-              required
-              maxlength="100"
-              placeholder="Ingresa nombre del rol"
-            />
-          </div>
-        </div>
-
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
-
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

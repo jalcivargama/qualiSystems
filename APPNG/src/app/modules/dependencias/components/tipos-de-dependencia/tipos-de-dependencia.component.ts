@@ -1,9 +1,17 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { DependencyTypesService } from './dependency-types.service';
 import { DependencyType, DependencyTypeRequest } from './models/dependency-type.model';
 
@@ -16,13 +24,26 @@ type DependencyTypeForm = {
 
 @Component({
   selector: 'app-tipos-de-dependencia',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './tipos-de-dependencia.component.html',
   styleUrl: './tipos-de-dependencia.component.css',
 })
 export class TiposDeDependenciaComponent implements OnInit {
   private readonly dependencyTypesService = inject(DependencyTypesService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly rows = signal<DependencyTypeRow[]>([]);
   readonly loading = signal(false);
@@ -54,10 +75,6 @@ export class TiposDeDependenciaComponent implements OnInit {
     return this.form.typeCode.trim().length > 0 && this.form.typeName.trim().length > 0;
   }
 
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   openCreate(): void {
     this.isEditing.set(false);
     this.editingDependencyTypeId.set(null);
@@ -75,6 +92,10 @@ export class TiposDeDependenciaComponent implements OnInit {
     };
     this.formError.set('');
     this.modalOpen.set(true);
+  }
+
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
   }
 
   closeModal(): void {
@@ -95,22 +116,29 @@ export class TiposDeDependenciaComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar el tipo de dependencia "${this.form.typeName.trim() || id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.dependencyTypesService.deleteDependencyType(id).subscribe({
-      next: () => {
-        this.toastService.success('Tipo de dependencia eliminado correctamente');
-        this.closeModal();
-        this.loadDependencyTypes();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+    const label = this.form.typeName.trim() || id;
+    this.confirmation.confirm({
+      header: 'Eliminar tipo de dependencia',
+      message: `¿Eliminar el tipo de dependencia "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
+        this.dependencyTypesService.deleteDependencyType(id).subscribe({
+          next: () => {
+            this.toastService.success('Tipo de dependencia eliminado correctamente');
+            this.closeModal();
+            this.loadDependencyTypes();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }

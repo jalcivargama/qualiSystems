@@ -1,0 +1,218 @@
+- generic [ref=f49e1]:
+  - generic [ref=f49e3]:
+    - link "Saltar al contenido" [ref=f49e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f49e5]:
+      - complementary "Navegación principal" [ref=f49e6]:
+        - link "Qualitas Systems, inicio" [ref=f49e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f49e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f49e9]:
+          - generic [ref=f49e10]:
+            - generic [ref=f49e11]:
+              - button "Inicio" [expanded] [ref=f49e12] [cursor=pointer]
+              - group "Inicio" [ref=f49e20]:
+                - link "Dashboard" [ref=f49e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f49e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f49e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f49e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f49e37]:
+              - button "Catálogos" [expanded] [ref=f49e38] [cursor=pointer]
+              - group "Catálogos" [ref=f49e46]:
+                - link "Tecnología" [ref=f49e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f49e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f49e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f49e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f49e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f49e67]:
+              - button "Componentes" [expanded] [ref=f49e68] [cursor=pointer]
+              - group "Componentes" [ref=f49e76]:
+                - link "Componentes" [ref=f49e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f49e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f49e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f49e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f49e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f49e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f49e101]:
+              - button "Dependencias" [expanded] [ref=f49e102] [cursor=pointer]
+              - group "Dependencias" [ref=f49e110]:
+                - link "Dependencias" [ref=f49e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f49e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f49e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f49e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f49e127]:
+          - generic [ref=f49e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f49e129] [cursor=pointer]
+      - generic [ref=f49e134]:
+        - banner [ref=f49e135]:
+          - generic [ref=f49e136]:
+            - generic [ref=f49e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f49e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f49e140]: AD
+            - generic [ref=f49e141]: Administrador
+        - main [ref=f49e142]:
+          - generic [ref=f49e143]:
+            - generic "Tipos de dependencia" [ref=f49e144]:
+              - generic [ref=f49e145]:
+                - generic [ref=f49e146]:
+                  - heading "Tipos de dependencia" [level=1] [ref=f49e150]
+                  - paragraph [ref=f49e151]: Mecanismos de comunicación entre los componentes.
+                  - paragraph [ref=f49e182]: 14 registros
+                - button "Nuevo tipo" [ref=f49e153] [cursor=pointer]
+            - generic [ref=f49e157]:
+              - generic [ref=f49e159]:
+                - paragraph [ref=f49e183]: 14 registros
+                - generic [ref=f49e160]:
+                  - textbox "Buscar registros" [ref=f49e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f49e164]
+              - table [ref=f49e172]:
+                - rowgroup [ref=f49e173]:
+                  - row [ref=f49e174]:
+                    - columnheader "ID" [ref=f49e175]
+                    - columnheader "Código" [ref=f49e176]
+                    - columnheader "Nombre" [ref=f49e177]
+                    - columnheader "Acciones" [ref=f49e178]
+                - rowgroup [ref=f49e184]:
+                  - row [ref=f49e185]:
+                    - cell "22" [ref=f49e186]
+                    - cell "DBLINK" [ref=f49e187]
+                    - cell "DBLINK" [ref=f49e188]
+                    - cell [ref=f49e189]:
+                      - button "Editar DBLINK" [ref=f49e190] [cursor=pointer]:
+                        - generic [ref=f49e193]: Editar
+                  - row [ref=f49e311]:
+                    - cell "1" [ref=f49e312]
+                    - cell "REST_API" [ref=f49e313]
+                    - cell "API REST" [ref=f49e314]
+                    - cell [ref=f49e315]:
+                      - button "Editar API REST" [ref=f49e316] [cursor=pointer]:
+                        - generic [ref=f49e319]: Editar
+                  - row [ref=f49e320]:
+                    - cell "2" [ref=f49e321]
+                    - cell "SOAP" [ref=f49e322]
+                    - cell "SOAP" [ref=f49e323]
+                    - cell [ref=f49e324]:
+                      - button "Editar SOAP" [ref=f49e325] [cursor=pointer]:
+                        - generic [ref=f49e328]: Editar
+                  - row [ref=f49e329]:
+                    - cell "3" [ref=f49e330]
+                    - cell "DATABASE" [ref=f49e331]
+                    - cell "Base de datos" [ref=f49e332]
+                    - cell [ref=f49e333]:
+                      - button "Editar Base de datos" [ref=f49e334] [cursor=pointer]:
+                        - generic [ref=f49e337]: Editar
+                  - row [ref=f49e338]:
+                    - cell "4" [ref=f49e339]
+                    - cell "KAFKA" [ref=f49e340]
+                    - cell "Kafka" [ref=f49e341]
+                    - cell [ref=f49e342]:
+                      - button "Editar Kafka" [ref=f49e343] [cursor=pointer]:
+                        - generic [ref=f49e346]: Editar
+                  - row [ref=f49e347]:
+                    - cell "6" [ref=f49e348]
+                    - cell "FTP_SFTP" [ref=f49e349]
+                    - cell "FTP/SFTP" [ref=f49e350]
+                    - cell [ref=f49e351]:
+                      - button "Editar FTP/SFTP" [ref=f49e352] [cursor=pointer]:
+                        - generic [ref=f49e355]: Editar
+                  - row [ref=f49e356]:
+                    - cell "7" [ref=f49e357]
+                    - cell "ETL" [ref=f49e358]
+                    - cell "ETL" [ref=f49e359]
+                    - cell [ref=f49e360]:
+                      - button "Editar ETL" [ref=f49e361] [cursor=pointer]:
+                        - generic [ref=f49e364]: Editar
+                  - row [ref=f49e365]:
+                    - cell "8" [ref=f49e366]
+                    - cell "LDAP_AD" [ref=f49e367]
+                    - cell "LDAP/AD" [ref=f49e368]
+                    - cell [ref=f49e369]:
+                      - button "Editar LDAP/AD" [ref=f49e370] [cursor=pointer]:
+                        - generic [ref=f49e373]: Editar
+                  - row [ref=f49e374]:
+                    - cell "9" [ref=f49e375]
+                    - cell "WEBHOOK" [ref=f49e376]
+                    - cell "Webhook" [ref=f49e377]
+                    - cell [ref=f49e378]:
+                      - button "Editar Webhook" [ref=f49e379] [cursor=pointer]:
+                        - generic [ref=f49e382]: Editar
+                  - row [ref=f49e383]:
+                    - cell "10" [ref=f49e384]
+                    - cell "BATCH" [ref=f49e385]
+                    - cell "Batch" [ref=f49e386]
+                    - cell [ref=f49e387]:
+                      - button "Editar Batch" [ref=f49e388] [cursor=pointer]:
+                        - generic [ref=f49e391]: Editar
+                  - row [ref=f49e392]:
+                    - cell "11" [ref=f49e393]
+                    - cell "OTHER" [ref=f49e394]
+                    - cell "Otro" [ref=f49e395]
+                    - cell [ref=f49e396]:
+                      - button "Editar Otro" [ref=f49e397] [cursor=pointer]:
+                        - generic [ref=f49e400]: Editar
+                  - row [ref=f49e401]:
+                    - cell "21" [ref=f49e402]
+                    - cell "IMPLEMENTS" [ref=f49e403]
+                    - cell "IMPLEMENTA" [ref=f49e404]
+                    - cell [ref=f49e405]:
+                      - button "Editar IMPLEMENTA" [ref=f49e406] [cursor=pointer]:
+                        - generic [ref=f49e409]: Editar
+                  - row [ref=f49e410]:
+                    - cell "41" [ref=f49e411]
+                    - cell "JDNI" [ref=f49e412]
+                    - cell "JNDI" [ref=f49e413]
+                    - cell [ref=f49e414]:
+                      - button "Editar JNDI" [ref=f49e415] [cursor=pointer]:
+                        - generic [ref=f49e418]: Editar
+                  - row [ref=f49e419]:
+                    - cell "42" [ref=f49e420]
+                    - cell "JDBC" [ref=f49e421]
+                    - cell "CONEXION NATIVA JAVA" [ref=f49e422]
+                    - cell [ref=f49e423]:
+                      - button "Editar CONEXION NATIVA JAVA" [ref=f49e424] [cursor=pointer]:
+                        - generic [ref=f49e427]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f49e179]:
+          - generic [ref=f49e180]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f49e181]: Catálogo de arquitectura
+  - dialog "Nuevo tipo de dependencia" [ref=f49e429]:
+    - generic [ref=f49e431]:
+      - generic [ref=f49e432]: Nuevo tipo de dependencia
+      - button [ref=f49e435] [cursor=pointer]
+    - generic [ref=f49e438]:
+      - paragraph [ref=f49e439]: Completa el código y el nombre para registrarlo en el catálogo.
+      - generic [ref=f49e440]:
+        - generic [ref=f49e441]:
+          - generic [ref=f49e442]:
+            - generic [ref=f49e443]: Código *
+            - textbox "Código *" [active] [ref=f49e444]:
+              - /placeholder: Ej. USES
+          - generic [ref=f49e445]:
+            - generic [ref=f49e446]: Nombre *
+            - textbox "Nombre *" [ref=f49e447]:
+              - /placeholder: Ej. Usa / consume
+        - generic [ref=f49e449]:
+          - button "Cancelar" [ref=f49e451] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f49e454]
