@@ -1,0 +1,100 @@
+- generic [ref=f96e3]:
+  - link "Saltar al contenido" [ref=f96e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f96e5]:
+    - complementary "Navegación principal" [ref=f96e6]:
+      - link "Qualitas Systems, inicio" [ref=f96e7] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f96e8]: Qualitas/systems
+      - navigation "Módulos" [ref=f96e9]:
+        - generic [ref=f96e10]:
+          - generic [ref=f96e11]:
+            - button "Inicio" [expanded] [ref=f96e12] [cursor=pointer]
+            - group "Inicio" [ref=f96e20]:
+              - link "Dashboard" [ref=f96e21] [cursor=pointer]:
+                - /url: /dashboard
+              - link "Explorar dependencias" [ref=f96e25] [cursor=pointer]:
+                - /url: /explorador-dependencias
+              - link "Arquitectura" [ref=f96e29] [cursor=pointer]:
+                - /url: /component-diagram
+              - link "Búsqueda de componentes" [ref=f96e33] [cursor=pointer]:
+                - /url: /busqueda-componentes
+          - generic [ref=f96e37]:
+            - button "Catálogos" [expanded] [ref=f96e38] [cursor=pointer]
+            - group "Catálogos" [ref=f96e46]:
+              - link "Tecnología" [ref=f96e47] [cursor=pointer]:
+                - /url: /catalogos/technology
+              - link "Tipos de dependencia" [ref=f96e51] [cursor=pointer]:
+                - /url: /catalogos/dependency_type
+              - link "Personas" [ref=f96e55] [cursor=pointer]:
+                - /url: /catalogos/person
+              - link "Roles de responsabilidad" [ref=f96e59] [cursor=pointer]:
+                - /url: /catalogos/responsibility_role
+              - link "Áreas" [ref=f96e63] [cursor=pointer]:
+                - /url: /catalogos/area
+          - generic [ref=f96e67]:
+            - button "Componentes" [expanded] [ref=f96e68] [cursor=pointer]
+            - group "Componentes" [ref=f96e76]:
+              - link "Componentes" [ref=f96e77] [cursor=pointer]:
+                - /url: /catalogos/catalog_component
+              - link "Sistemas" [ref=f96e81] [cursor=pointer]:
+                - /url: /catalogos/system_detail
+              - link "APIs" [ref=f96e85] [cursor=pointer]:
+                - /url: /catalogos/api_detail
+              - link "Bases de datos" [ref=f96e89] [cursor=pointer]:
+                - /url: /catalogos/database_detail
+              - link "Infraestructura" [ref=f96e93] [cursor=pointer]:
+                - /url: /catalogos/infrastructure_detail
+              - link "Stack tecnológico" [ref=f96e97] [cursor=pointer]:
+                - /url: /catalogos/component_technology
+          - generic [ref=f96e101]:
+            - button "Dependencias" [expanded] [ref=f96e102] [cursor=pointer]
+            - group "Dependencias" [ref=f96e110]:
+              - link "Dependencias" [ref=f96e111] [cursor=pointer]:
+                - /url: /catalogos/dependency
+              - link "Flujos de datos" [ref=f96e115] [cursor=pointer]:
+                - /url: /catalogos/data_flow
+              - link "Despliegues" [ref=f96e119] [cursor=pointer]:
+                - /url: /catalogos/system_deployment
+              - link "Responsables de sistemas" [ref=f96e123] [cursor=pointer]:
+                - /url: /catalogos/system_responsibility
+      - generic [ref=f96e127]:
+        - generic [ref=f96e128]: v1.2.0
+        - button "Colapsar" [expanded] [ref=f96e129] [cursor=pointer]
+    - generic [ref=f96e134]:
+      - banner [ref=f96e135]:
+        - generic [ref=f96e136]:
+          - generic [ref=f96e138]: Ambiente
+          - text: DEMO
+        - button "Cuenta de Administrador" [ref=f96e139] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f96e140]: AD
+          - generic [ref=f96e141]: Administrador
+      - main [ref=f96e142]:
+        - generic [ref=f96e143]:
+          - generic "Flujos de datos" [ref=f96e144]:
+            - generic [ref=f96e145]:
+              - generic [ref=f96e146]:
+                - heading "Flujos de datos" [level=1] [ref=f96e150]
+                - paragraph [ref=f96e151]: Datos intercambiados, periodicidad, sensibilidad y formato.
+              - button "Nuevo registro" [ref=f96e153] [cursor=pointer]
+          - generic [ref=f96e157]:
+            - generic [ref=f96e160]:
+              - textbox "Buscar registros" [ref=f96e162]:
+                - /placeholder: Buscar registros…
+              - button "Limpiar" [disabled] [ref=f96e164]
+            - table [ref=f96e172]:
+              - rowgroup [ref=f96e173]:
+                - row [ref=f96e174]:
+                  - columnheader "Dependencia" [ref=f96e175]
+                  - columnheader "Dato intercambiado" [ref=f96e176]
+                  - columnheader "Periodicidad" [ref=f96e177]
+                  - columnheader "Sensibilidad" [ref=f96e178]
+                  - columnheader "Formato" [ref=f96e179]
+                  - columnheader "Descripción" [ref=f96e180]
+                  - columnheader "Acciones" [ref=f96e181]
+              - rowgroup
+          - generic:
+            - alertdialog
+      - contentinfo [ref=f96e182]:
+        - generic [ref=f96e183]: © 2026 Qualitas Systems · v1.2.0
+        - generic [ref=f96e184]: Catálogo de arquitectura

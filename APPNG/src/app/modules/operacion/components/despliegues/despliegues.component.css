@@ -1,3 +1,11 @@
 :host {
   display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.catalog-url {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }

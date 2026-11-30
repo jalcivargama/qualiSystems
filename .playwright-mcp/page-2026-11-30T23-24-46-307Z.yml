@@ -1,0 +1,197 @@
+- generic [ref=f98e1]:
+  - generic [ref=f98e3]:
+    - link "Saltar al contenido" [ref=f98e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f98e5]:
+      - complementary "Navegación principal" [ref=f98e6]:
+        - link "Qualitas Systems, inicio" [ref=f98e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f98e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f98e9]:
+          - generic [ref=f98e10]:
+            - generic [ref=f98e11]:
+              - button "Inicio" [expanded] [ref=f98e12] [cursor=pointer]
+              - group "Inicio" [ref=f98e20]:
+                - link "Dashboard" [ref=f98e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f98e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f98e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f98e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f98e37]:
+              - button "Catálogos" [expanded] [ref=f98e38] [cursor=pointer]
+              - group "Catálogos" [ref=f98e46]:
+                - link "Tecnología" [ref=f98e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f98e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f98e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f98e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f98e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f98e67]:
+              - button "Componentes" [expanded] [ref=f98e68] [cursor=pointer]
+              - group "Componentes" [ref=f98e76]:
+                - link "Componentes" [ref=f98e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f98e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f98e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f98e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f98e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f98e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f98e101]:
+              - button "Dependencias" [expanded] [ref=f98e102] [cursor=pointer]
+              - group "Dependencias" [ref=f98e110]:
+                - link "Dependencias" [ref=f98e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f98e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f98e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f98e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f98e127]:
+          - generic [ref=f98e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f98e129] [cursor=pointer]
+      - generic [ref=f98e134]:
+        - banner [ref=f98e135]:
+          - generic [ref=f98e136]:
+            - generic [ref=f98e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f98e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f98e140]: AD
+            - generic [ref=f98e141]: Administrador
+        - main [ref=f98e142]:
+          - generic [ref=f98e143]:
+            - generic "Responsables de sistemas" [ref=f98e144]:
+              - generic [ref=f98e145]:
+                - generic [ref=f98e146]:
+                  - heading "Responsables de sistemas" [level=1] [ref=f98e150]
+                  - paragraph [ref=f98e151]: Asignaciones de personas y roles a los sistemas.
+                  - paragraph [ref=f98e183]: 7 registros
+                - button "Nuevo registro" [ref=f98e153] [cursor=pointer]
+            - generic [ref=f98e157]:
+              - generic [ref=f98e159]:
+                - paragraph [ref=f98e184]: 7 registros
+                - generic [ref=f98e160]:
+                  - textbox "Buscar registros" [ref=f98e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f98e164]
+              - table [ref=f98e172]:
+                - rowgroup [ref=f98e173]:
+                  - row [ref=f98e174]:
+                    - columnheader "Componente" [ref=f98e175]
+                    - columnheader "Persona" [ref=f98e176]
+                    - columnheader "Rol" [ref=f98e177]
+                    - columnheader "Notas" [ref=f98e178]
+                    - columnheader "Acciones" [ref=f98e179]
+                - rowgroup [ref=f98e185]:
+                  - row [ref=f98e186]:
+                    - cell "QAsistencia" [ref=f98e187]
+                    - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f98e188]
+                    - cell "Administrador" [ref=f98e189]
+                    - cell "—" [ref=f98e190]
+                    - cell [ref=f98e191]:
+                      - button "Editar QAsistencia / VICTOR HUGO GALLEGOS DEGANTE / Administrador" [ref=f98e192] [cursor=pointer]:
+                        - generic [ref=f98e195]: Editar
+                  - row [ref=f98e196]:
+                    - cell "Sistema Administrativo Cabina" [ref=f98e197]
+                    - cell "VICTOR SAMPEDRO" [ref=f98e198]
+                    - cell "Administrador" [ref=f98e199]
+                    - cell "—" [ref=f98e200]
+                    - cell [ref=f98e201]:
+                      - button "Editar Sistema Administrativo Cabina / VICTOR SAMPEDRO / Administrador" [ref=f98e202] [cursor=pointer]:
+                        - generic [ref=f98e205]: Editar
+                  - row [ref=f98e206]:
+                    - cell "PMQ Gruas proveedores" [ref=f98e207]
+                    - cell "GONZALO CRUZ JASSO" [ref=f98e208]
+                    - cell "Administrador" [ref=f98e209]
+                    - cell "—" [ref=f98e210]
+                    - cell [ref=f98e211]:
+                      - button "Editar PMQ Gruas proveedores / GONZALO CRUZ JASSO / Administrador" [ref=f98e212] [cursor=pointer]:
+                        - generic [ref=f98e215]: Editar
+                  - row [ref=f98e216]:
+                    - cell "QcolAPI" [ref=f98e217]
+                    - cell "JOSE MIGUEL AGUARIO DIAZ" [ref=f98e218]
+                    - cell "Responsable técnico" [ref=f98e219]
+                    - cell "—" [ref=f98e220]
+                    - cell [ref=f98e221]:
+                      - button "Editar QcolAPI / JOSE MIGUEL AGUARIO DIAZ / Responsable técnico" [ref=f98e222] [cursor=pointer]:
+                        - generic [ref=f98e225]: Editar
+                  - row [ref=f98e226]:
+                    - cell "TomaLL" [ref=f98e227]
+                    - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f98e228]
+                    - cell "Administrador" [ref=f98e229]
+                    - cell "—" [ref=f98e230]
+                    - cell [ref=f98e231]:
+                      - button "Editar TomaLL / VICTOR HUGO GALLEGOS DEGANTE / Administrador" [ref=f98e232] [cursor=pointer]:
+                        - generic [ref=f98e235]: Editar
+                  - row [ref=f98e236]:
+                    - cell "Qcolision" [ref=f98e237]
+                    - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f98e238]
+                    - cell "Administrador" [ref=f98e239]
+                    - cell "—" [ref=f98e240]
+                    - cell [ref=f98e241]:
+                      - button "Editar Qcolision / VICTOR HUGO GALLEGOS DEGANTE / Administrador" [ref=f98e242] [cursor=pointer]:
+                        - generic [ref=f98e245]: Editar
+                  - row [ref=f98e246]:
+                    - cell "QRedProveedores Prueba" [ref=f98e247]
+                    - cell "JOSE MIGUEL AGUARIO DIAZ" [ref=f98e248]
+                    - cell "Administrador" [ref=f98e249]
+                    - cell "—" [ref=f98e250]
+                    - cell [ref=f98e251]:
+                      - button "Editar QRedProveedores Prueba / JOSE MIGUEL AGUARIO DIAZ / Administrador" [ref=f98e252] [cursor=pointer]:
+                        - generic [ref=f98e255]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f98e180]:
+          - generic [ref=f98e181]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f98e182]: Catálogo de arquitectura
+  - dialog "Nueva responsabilidad" [ref=f98e292]:
+    - generic [ref=f98e294]:
+      - generic [ref=f98e295]: Nueva responsabilidad
+      - button [ref=f98e298] [cursor=pointer]
+    - generic [ref=f98e301]:
+      - paragraph [ref=f98e267]: Asigna una persona y un rol a un componente.
+      - generic [ref=f98e268]:
+        - generic [ref=f98e269]:
+          - generic [ref=f98e270]:
+            - generic [ref=f98e271]: Componente *
+            - generic [ref=f98e302] [cursor=pointer]:
+              - combobox "QAsistencia" [ref=f98e382]
+              - button "dropdown trigger" [ref=f98e304]
+            - generic [ref=f98e307]: Puedes seleccionar cualquier tipo de componente.
+          - generic [ref=f98e272]:
+            - generic [ref=f98e273]: Persona *
+            - generic [ref=f98e308] [cursor=pointer]:
+              - combobox "VICTOR HUGO GALLEGOS DEGANTE" [ref=f98e424]
+              - button "dropdown trigger" [ref=f98e310]
+          - generic [ref=f98e274]:
+            - generic [ref=f98e275]: Rol *
+            - generic [ref=f98e427] [cursor=pointer]:
+              - combobox "Selecciona un rol" [expanded] [ref=f98e428]
+              - button "dropdown trigger" [expanded] [ref=f98e429]
+            - generic [ref=f98e313]: Excluye roles ya asignados a esa persona en el componente.
+          - generic [ref=f98e276]:
+            - generic [ref=f98e277]: Notas
+            - textbox "Notas" [ref=f98e278]:
+              - /placeholder: Notas sobre la responsabilidad
+        - generic [ref=f98e283]:
+          - button "Cancelar" [ref=f98e285] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f98e314]
+  - searchbox "Buscar rol…" [active] [ref=f98e439]:
+    - listbox "Option List" [ref=f98e440]:
+      - option "Responsable técnico" [ref=f98e442] [cursor=pointer]
+      - option "Lider de desarrollo" [ref=f98e445] [cursor=pointer]
+      - option "Dueno de negocio" [ref=f98e448] [cursor=pointer]
+      - option "Proveedor externo" [ref=f98e451] [cursor=pointer]
+      - option "Líder de Proyecto" [ref=f98e454] [cursor=pointer]

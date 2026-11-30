@@ -1,0 +1,360 @@
+- generic [ref=f95e3]:
+  - link "Saltar al contenido" [ref=f95e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f95e5]:
+    - complementary "Navegación principal" [ref=f95e6]:
+      - link "Qualitas Systems, inicio" [ref=f95e7] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f95e8]: Qualitas/systems
+      - navigation "Módulos" [ref=f95e9]:
+        - generic [ref=f95e10]:
+          - generic [ref=f95e11]:
+            - button "Inicio" [expanded] [ref=f95e12] [cursor=pointer]
+            - group "Inicio" [ref=f95e20]:
+              - link "Dashboard" [ref=f95e21] [cursor=pointer]:
+                - /url: /dashboard
+              - link "Explorar dependencias" [ref=f95e25] [cursor=pointer]:
+                - /url: /explorador-dependencias
+              - link "Arquitectura" [ref=f95e29] [cursor=pointer]:
+                - /url: /component-diagram
+              - link "Búsqueda de componentes" [ref=f95e33] [cursor=pointer]:
+                - /url: /busqueda-componentes
+          - generic [ref=f95e37]:
+            - button "Catálogos" [expanded] [ref=f95e38] [cursor=pointer]
+            - group "Catálogos" [ref=f95e46]:
+              - link "Tecnología" [ref=f95e47] [cursor=pointer]:
+                - /url: /catalogos/technology
+              - link "Tipos de dependencia" [ref=f95e51] [cursor=pointer]:
+                - /url: /catalogos/dependency_type
+              - link "Personas" [ref=f95e55] [cursor=pointer]:
+                - /url: /catalogos/person
+              - link "Roles de responsabilidad" [ref=f95e59] [cursor=pointer]:
+                - /url: /catalogos/responsibility_role
+              - link "Áreas" [ref=f95e63] [cursor=pointer]:
+                - /url: /catalogos/area
+          - generic [ref=f95e67]:
+            - button "Componentes" [expanded] [ref=f95e68] [cursor=pointer]
+            - group "Componentes" [ref=f95e76]:
+              - link "Componentes" [ref=f95e77] [cursor=pointer]:
+                - /url: /catalogos/catalog_component
+              - link "Sistemas" [ref=f95e81] [cursor=pointer]:
+                - /url: /catalogos/system_detail
+              - link "APIs" [ref=f95e85] [cursor=pointer]:
+                - /url: /catalogos/api_detail
+              - link "Bases de datos" [ref=f95e89] [cursor=pointer]:
+                - /url: /catalogos/database_detail
+              - link "Infraestructura" [ref=f95e93] [cursor=pointer]:
+                - /url: /catalogos/infrastructure_detail
+              - link "Stack tecnológico" [ref=f95e97] [cursor=pointer]:
+                - /url: /catalogos/component_technology
+          - generic [ref=f95e101]:
+            - button "Dependencias" [expanded] [ref=f95e102] [cursor=pointer]
+            - group "Dependencias" [ref=f95e110]:
+              - link "Dependencias" [ref=f95e111] [cursor=pointer]:
+                - /url: /catalogos/dependency
+              - link "Flujos de datos" [ref=f95e115] [cursor=pointer]:
+                - /url: /catalogos/data_flow
+              - link "Despliegues" [ref=f95e119] [cursor=pointer]:
+                - /url: /catalogos/system_deployment
+              - link "Responsables de sistemas" [ref=f95e123] [cursor=pointer]:
+                - /url: /catalogos/system_responsibility
+      - generic [ref=f95e127]:
+        - generic [ref=f95e128]: v1.2.0
+        - button "Colapsar" [expanded] [ref=f95e129] [cursor=pointer]
+    - generic [ref=f95e134]:
+      - banner [ref=f95e135]:
+        - generic [ref=f95e136]:
+          - generic [ref=f95e138]: Ambiente
+          - text: DEMO
+        - button "Cuenta de Administrador" [ref=f95e139] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f95e140]: AD
+          - generic [ref=f95e141]: Administrador
+      - main [ref=f95e142]:
+        - generic [ref=f95e143]:
+          - generic "Dependencias" [ref=f95e208]:
+            - generic [ref=f95e209]:
+              - generic [ref=f95e210]:
+                - heading "Dependencias" [level=1] [ref=f95e214]
+                - paragraph [ref=f95e215]: Relaciones dirigidas entre el componente origen y destino.
+                - paragraph [ref=f95e216]: 20 registros
+              - button "Nuevo registro" [ref=f95e218] [cursor=pointer]
+          - generic [ref=f95e222]:
+            - generic [ref=f95e224]:
+              - paragraph [ref=f95e225]: 20 registros
+              - generic [ref=f95e226]:
+                - generic [ref=f95e227]:
+                  - generic [ref=f95e228]: Origen
+                  - generic "Filtrar por origen" [ref=f95e229] [cursor=pointer]:
+                    - combobox "Todos" [ref=f95e230]
+                    - button "dropdown trigger" [ref=f95e231]
+                - generic [ref=f95e234]:
+                  - generic [ref=f95e235]: Destino
+                  - generic "Filtrar por destino" [ref=f95e236] [cursor=pointer]:
+                    - combobox "Todos" [ref=f95e237]
+                    - button "dropdown trigger" [ref=f95e238]
+                - generic [ref=f95e241]:
+                  - generic [ref=f95e242]: Tipo
+                  - generic "Filtrar por tipo" [ref=f95e243] [cursor=pointer]:
+                    - combobox "Todos" [ref=f95e811]
+                    - button "dropdown trigger" [ref=f95e245]
+                - textbox "Buscar registros" [ref=f95e249]:
+                  - /placeholder: Buscar registros…
+                - button "Limpiar" [disabled] [ref=f95e251]
+            - table [ref=f95e255]:
+              - rowgroup [ref=f95e256]:
+                - row [ref=f95e257]:
+                  - columnheader "Origen" [ref=f95e258]
+                  - columnheader "Destino" [ref=f95e259]
+                  - columnheader "Tipo" [ref=f95e260]
+                  - columnheader "Alcance" [ref=f95e261]
+                  - columnheader "Flujo" [ref=f95e262]
+                  - columnheader "Criticidad" [ref=f95e263]
+                  - columnheader "Descripción" [ref=f95e264]
+                  - columnheader "Creado el" [ref=f95e265]
+                  - columnheader "Acciones" [ref=f95e266]
+              - rowgroup [ref=f95e267]:
+                - row [ref=f95e812]:
+                  - cell "Sistema Administrativo Cabina" [ref=f95e813]
+                  - cell "SACDB.QUALITAS" [ref=f95e814]
+                  - cell "CONEXION NATIVA JAVA" [ref=f95e815]
+                  - cell "INTERNA" [ref=f95e816]
+                  - cell "Bidireccional" [ref=f95e817]
+                  - cell "CRÍTICA" [ref=f95e818]
+                  - cell "—" [ref=f95e819]
+                  - cell "2026-11-25T17:54:36.908394" [ref=f95e820]
+                  - cell [ref=f95e821]:
+                    - button "Editar dependencia Sistema Administrativo Cabina a SACDB.QUALITAS" [ref=f95e822] [cursor=pointer]:
+                      - generic [ref=f95e825]: Editar
+                - row [ref=f95e826]:
+                  - cell "PMQAPI" [ref=f95e827]
+                  - cell "PMQDB" [ref=f95e828]
+                  - cell "API REST" [ref=f95e829]
+                  - cell "INTERNA" [ref=f95e830]
+                  - cell "Bidireccional" [ref=f95e831]
+                  - cell "CRÍTICA" [ref=f95e832]
+                  - cell "—" [ref=f95e833]
+                  - cell "2026-11-25T18:21:41.60555" [ref=f95e834]
+                  - cell [ref=f95e835]:
+                    - button "Editar dependencia PMQAPI a PMQDB" [ref=f95e836] [cursor=pointer]:
+                      - generic [ref=f95e839]: Editar
+                - row [ref=f95e840]:
+                  - cell "PMQDB" [ref=f95e841]
+                  - cell "QcolDB" [ref=f95e842]
+                  - cell "DBLINK" [ref=f95e843]
+                  - cell "INTERNA" [ref=f95e844]
+                  - cell "Saliente" [ref=f95e845]
+                  - cell "MEDIA" [ref=f95e846]
+                  - cell "—" [ref=f95e847]
+                  - cell "2026-11-25T18:23:17.143366" [ref=f95e848]
+                  - cell [ref=f95e849]:
+                    - button "Editar dependencia PMQDB a QcolDB" [ref=f95e850] [cursor=pointer]:
+                      - generic [ref=f95e853]: Editar
+                - row [ref=f95e854]:
+                  - cell "QcolAPI" [ref=f95e855]
+                  - cell "TEKNIK" [ref=f95e856]
+                  - cell "API REST" [ref=f95e857]
+                  - cell "EXTERNA" [ref=f95e858]
+                  - cell "Bidireccional" [ref=f95e859]
+                  - cell "MEDIA" [ref=f95e860]
+                  - cell "—" [ref=f95e861]
+                  - cell "2026-11-25T18:31:39.86797" [ref=f95e862]
+                  - cell [ref=f95e863]:
+                    - button "Editar dependencia QcolAPI a TEKNIK" [ref=f95e864] [cursor=pointer]:
+                      - generic [ref=f95e867]: Editar
+                - row [ref=f95e868]:
+                  - cell "SACDB.QUALITAS" [ref=f95e869]
+                  - cell "QcolDB" [ref=f95e870]
+                  - cell "DBLINK" [ref=f95e871]
+                  - cell "INTERNA" [ref=f95e872]
+                  - cell "Saliente" [ref=f95e873]
+                  - cell "ALTA" [ref=f95e874]
+                  - cell "—" [ref=f95e875]
+                  - cell "2026-11-25T18:34:05.464303" [ref=f95e876]
+                  - cell [ref=f95e877]:
+                    - button "Editar dependencia SACDB.QUALITAS a QcolDB" [ref=f95e878] [cursor=pointer]:
+                      - generic [ref=f95e881]: Editar
+                - row [ref=f95e882]:
+                  - cell "QAsistencia" [ref=f95e883]
+                  - cell "QASAPI" [ref=f95e884]
+                  - cell "API REST" [ref=f95e885]
+                  - cell "INTERNA" [ref=f95e886]
+                  - cell "Bidireccional" [ref=f95e887]
+                  - cell "CRÍTICA" [ref=f95e888]
+                  - cell "—" [ref=f95e889]
+                  - cell "2026-11-25T18:43:40.823279" [ref=f95e890]
+                  - cell [ref=f95e891]:
+                    - button "Editar dependencia QAsistencia a QASAPI" [ref=f95e892] [cursor=pointer]:
+                      - generic [ref=f95e895]: Editar
+                - row [ref=f95e896]:
+                  - cell "QUASDB" [ref=f95e897]
+                  - cell "SACDB.QUALITAS" [ref=f95e898]
+                  - cell "DBLINK" [ref=f95e899]
+                  - cell "INTERNA" [ref=f95e900]
+                  - cell "Saliente" [ref=f95e901]
+                  - cell "ALTA" [ref=f95e902]
+                  - cell "—" [ref=f95e903]
+                  - cell "2026-11-25T18:44:51.916984" [ref=f95e904]
+                  - cell [ref=f95e905]:
+                    - button "Editar dependencia QUASDB a SACDB.QUALITAS" [ref=f95e906] [cursor=pointer]:
+                      - generic [ref=f95e909]: Editar
+                - row [ref=f95e910]:
+                  - cell "TomaLL" [ref=f95e911]
+                  - cell "WsToma" [ref=f95e912]
+                  - cell "API REST" [ref=f95e913]
+                  - cell "INTERNA" [ref=f95e914]
+                  - cell "Bidireccional" [ref=f95e915]
+                  - cell "CRÍTICA" [ref=f95e916]
+                  - cell "—" [ref=f95e917]
+                  - cell "2026-11-25T18:45:37.980678" [ref=f95e918]
+                  - cell [ref=f95e919]:
+                    - button "Editar dependencia TomaLL a WsToma" [ref=f95e920] [cursor=pointer]:
+                      - generic [ref=f95e923]: Editar
+                - row [ref=f95e924]:
+                  - cell "QASAPI" [ref=f95e925]
+                  - cell "QUASDB" [ref=f95e926]
+                  - cell "JNDI" [ref=f95e927]
+                  - cell "INTERNA" [ref=f95e928]
+                  - cell "Bidireccional" [ref=f95e929]
+                  - cell "CRÍTICA" [ref=f95e930]
+                  - cell "—" [ref=f95e931]
+                  - cell "2026-11-25T18:44:17.495014" [ref=f95e932]
+                  - cell [ref=f95e933]:
+                    - button "Editar dependencia QASAPI a QUASDB" [ref=f95e934] [cursor=pointer]:
+                      - generic [ref=f95e937]: Editar
+                - row [ref=f95e938]:
+                  - cell "SACDB.QUALITAS" [ref=f95e939]
+                  - cell "QUASDB" [ref=f95e940]
+                  - cell "DBLINK" [ref=f95e941]
+                  - cell "INTERNA" [ref=f95e942]
+                  - cell "Saliente" [ref=f95e943]
+                  - cell "ALTA" [ref=f95e944]
+                  - cell "—" [ref=f95e945]
+                  - cell "2026-11-25T18:45:15.122821" [ref=f95e946]
+                  - cell [ref=f95e947]:
+                    - button "Editar dependencia SACDB.QUALITAS a QUASDB" [ref=f95e948] [cursor=pointer]:
+                      - generic [ref=f95e951]: Editar
+                - row [ref=f95e952]:
+                  - cell "WsToma" [ref=f95e953]
+                  - cell "QUASDB" [ref=f95e954]
+                  - cell "JNDI" [ref=f95e955]
+                  - cell "INTERNA" [ref=f95e956]
+                  - cell "Bidireccional" [ref=f95e957]
+                  - cell "CRÍTICA" [ref=f95e958]
+                  - cell "—" [ref=f95e959]
+                  - cell "2026-11-25T18:46:09.599273" [ref=f95e960]
+                  - cell [ref=f95e961]:
+                    - button "Editar dependencia WsToma a QUASDB" [ref=f95e962] [cursor=pointer]:
+                      - generic [ref=f95e965]: Editar
+                - row [ref=f95e966]:
+                  - cell "PMQ Gruas proveedores" [ref=f95e967]
+                  - cell "PMQAPI" [ref=f95e968]
+                  - cell "API REST" [ref=f95e969]
+                  - cell "INTERNA" [ref=f95e970]
+                  - cell "Bidireccional" [ref=f95e971]
+                  - cell "CRÍTICA" [ref=f95e972]
+                  - cell "—" [ref=f95e973]
+                  - cell "2026-11-25T18:21:10.326428" [ref=f95e974]
+                  - cell [ref=f95e975]:
+                    - button "Editar dependencia PMQ Gruas proveedores a PMQAPI" [ref=f95e976] [cursor=pointer]:
+                      - generic [ref=f95e979]: Editar
+                - row [ref=f95e980]:
+                  - cell "QcolDB" [ref=f95e981]
+                  - cell "PMQDB" [ref=f95e982]
+                  - cell "DBLINK" [ref=f95e983]
+                  - cell "INTERNA" [ref=f95e984]
+                  - cell "Saliente" [ref=f95e985]
+                  - cell "MEDIA" [ref=f95e986]
+                  - cell "—" [ref=f95e987]
+                  - cell "2026-11-25T18:22:56.702114" [ref=f95e988]
+                  - cell [ref=f95e989]:
+                    - button "Editar dependencia QcolDB a PMQDB" [ref=f95e990] [cursor=pointer]:
+                      - generic [ref=f95e993]: Editar
+                - row [ref=f95e994]:
+                  - cell "QUALIBUS" [ref=f95e995]
+                  - cell "SACDB.QUALITAS" [ref=f95e996]
+                  - cell "JNDI" [ref=f95e997]
+                  - cell "INTERNA" [ref=f95e998]
+                  - cell "Bidireccional" [ref=f95e999]
+                  - cell "CRÍTICA" [ref=f95e1000]
+                  - cell "—" [ref=f95e1001]
+                  - cell "2026-11-25T18:29:12.394341" [ref=f95e1002]
+                  - cell [ref=f95e1003]:
+                    - button "Editar dependencia QUALIBUS a SACDB.QUALITAS" [ref=f95e1004] [cursor=pointer]:
+                      - generic [ref=f95e1007]: Editar
+                - row [ref=f95e1008]:
+                  - cell "QcolAPI" [ref=f95e1009]
+                  - cell "QUALIBUS" [ref=f95e1010]
+                  - cell "API REST" [ref=f95e1011]
+                  - cell "INTERNA" [ref=f95e1012]
+                  - cell "Saliente" [ref=f95e1013]
+                  - cell "MEDIA" [ref=f95e1014]
+                  - cell "—" [ref=f95e1015]
+                  - cell "2026-11-25T18:29:46.37511" [ref=f95e1016]
+                  - cell [ref=f95e1017]:
+                    - button "Editar dependencia QcolAPI a QUALIBUS" [ref=f95e1018] [cursor=pointer]:
+                      - generic [ref=f95e1021]: Editar
+                - row [ref=f95e1022]:
+                  - cell "TEKNIK" [ref=f95e1023]
+                  - cell "QcolAPI" [ref=f95e1024]
+                  - cell "JNDI" [ref=f95e1025]
+                  - cell "INTERNA" [ref=f95e1026]
+                  - cell "Bidireccional" [ref=f95e1027]
+                  - cell "MEDIA" [ref=f95e1028]
+                  - cell "hola" [ref=f95e1029]
+                  - cell "2026-11-26T16:51:49.275885" [ref=f95e1030]
+                  - cell [ref=f95e1031]:
+                    - button "Editar dependencia TEKNIK a QcolAPI" [ref=f95e1032] [cursor=pointer]:
+                      - generic [ref=f95e1035]: Editar
+                - row [ref=f95e1036]:
+                  - cell "Qcolision" [ref=f95e1037]
+                  - cell "QcolAPI" [ref=f95e1038]
+                  - cell "API REST" [ref=f95e1039]
+                  - cell "INTERNA" [ref=f95e1040]
+                  - cell "Bidireccional" [ref=f95e1041]
+                  - cell "CRÍTICA" [ref=f95e1042]
+                  - cell "—" [ref=f95e1043]
+                  - cell "2026-11-25T18:09:21.231432" [ref=f95e1044]
+                  - cell [ref=f95e1045]:
+                    - button "Editar dependencia Qcolision a QcolAPI" [ref=f95e1046] [cursor=pointer]:
+                      - generic [ref=f95e1049]: Editar
+                - row [ref=f95e1050]:
+                  - cell "QcolAPI" [ref=f95e1051]
+                  - cell "QcolDB" [ref=f95e1052]
+                  - cell "JNDI" [ref=f95e1053]
+                  - cell "INTERNA" [ref=f95e1054]
+                  - cell "Bidireccional" [ref=f95e1055]
+                  - cell "CRÍTICA" [ref=f95e1056]
+                  - cell "—" [ref=f95e1057]
+                  - cell "2026-11-25T18:09:47.448807" [ref=f95e1058]
+                  - cell [ref=f95e1059]:
+                    - button "Editar dependencia QcolAPI a QcolDB" [ref=f95e1060] [cursor=pointer]:
+                      - generic [ref=f95e1063]: Editar
+                - row [ref=f95e1064]:
+                  - cell "QcolDB" [ref=f95e1065]
+                  - cell "SACDB.QUALITAS" [ref=f95e1066]
+                  - cell "DBLINK" [ref=f95e1067]
+                  - cell "INTERNA" [ref=f95e1068]
+                  - cell "Bidireccional" [ref=f95e1069]
+                  - cell "CRÍTICA" [ref=f95e1070]
+                  - cell "—" [ref=f95e1071]
+                  - cell "2026-11-25T18:10:46.195199" [ref=f95e1072]
+                  - cell [ref=f95e1073]:
+                    - button "Editar dependencia QcolDB a SACDB.QUALITAS" [ref=f95e1074] [cursor=pointer]:
+                      - generic [ref=f95e1077]: Editar
+                - row [ref=f95e1078]:
+                  - cell "QUASDB" [ref=f95e1079]
+                  - cell "WsToma" [ref=f95e1080]
+                  - cell "JNDI" [ref=f95e1081]
+                  - cell "INTERNA" [ref=f95e1082]
+                  - cell "Bidireccional" [ref=f95e1083]
+                  - cell "CRÍTICA" [ref=f95e1084]
+                  - cell "—" [ref=f95e1085]
+                  - cell "2026-11-25T18:51:43.525108" [ref=f95e1086]
+                  - cell [ref=f95e1087]:
+                    - button "Editar dependencia QUASDB a WsToma" [ref=f95e1088] [cursor=pointer]:
+                      - generic [ref=f95e1091]: Editar
+          - generic:
+            - alertdialog
+      - contentinfo [ref=f95e205]:
+        - generic [ref=f95e206]: © 2026 Qualitas Systems · v1.2.0
+        - generic [ref=f95e207]: Catálogo de arquitectura
