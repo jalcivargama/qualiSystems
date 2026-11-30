@@ -1,0 +1,146 @@
+- generic [ref=f87e1]:
+  - generic [ref=f87e3]:
+    - link "Saltar al contenido" [ref=f87e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f87e5]:
+      - complementary "Navegación principal" [ref=f87e6]:
+        - link "Qualitas Systems, inicio" [ref=f87e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f87e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f87e9]:
+          - generic [ref=f87e10]:
+            - generic [ref=f87e11]:
+              - button "Inicio" [expanded] [ref=f87e12] [cursor=pointer]
+              - group "Inicio" [ref=f87e20]:
+                - link "Dashboard" [ref=f87e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f87e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f87e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f87e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f87e37]:
+              - button "Catálogos" [expanded] [ref=f87e38] [cursor=pointer]
+              - group "Catálogos" [ref=f87e46]:
+                - link "Tecnología" [ref=f87e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f87e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f87e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f87e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f87e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f87e67]:
+              - button "Componentes" [expanded] [ref=f87e68] [cursor=pointer]
+              - group "Componentes" [ref=f87e76]:
+                - link "Componentes" [ref=f87e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f87e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f87e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f87e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f87e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f87e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f87e101]:
+              - button "Dependencias" [expanded] [ref=f87e102] [cursor=pointer]
+              - group "Dependencias" [ref=f87e110]:
+                - link "Dependencias" [ref=f87e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f87e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f87e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f87e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f87e127]:
+          - generic [ref=f87e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f87e129] [cursor=pointer]
+      - generic [ref=f87e134]:
+        - banner [ref=f87e135]:
+          - generic [ref=f87e136]:
+            - generic [ref=f87e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f87e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f87e140]: AD
+            - generic [ref=f87e141]: Administrador
+        - main [ref=f87e142]:
+          - generic [ref=f87e143]:
+            - generic "Áreas" [ref=f87e144]:
+              - generic [ref=f87e145]:
+                - generic [ref=f87e146]:
+                  - heading "Áreas" [level=1] [ref=f87e150]
+                  - paragraph [ref=f87e151]: Catálogo de áreas organizacionales y su persona de contacto.
+                  - paragraph [ref=f87e183]: 2 registros
+                - button "Nueva área" [ref=f87e153] [cursor=pointer]
+            - generic [ref=f87e157]:
+              - generic [ref=f87e159]:
+                - paragraph [ref=f87e184]: 2 registros
+                - generic [ref=f87e160]:
+                  - textbox "Buscar registros" [ref=f87e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f87e164]
+              - table [ref=f87e172]:
+                - rowgroup [ref=f87e173]:
+                  - row [ref=f87e174]:
+                    - columnheader "Nombre" [ref=f87e175]
+                    - columnheader "Acrónimo" [ref=f87e176]
+                    - columnheader "Descripción" [ref=f87e177]
+                    - columnheader "Contacto" [ref=f87e178]
+                    - columnheader "Acciones" [ref=f87e179]
+                - rowgroup [ref=f87e185]:
+                  - row [ref=f87e186]:
+                    - cell "PEEO" [ref=f87e187]
+                    - cell "PEEO" [ref=f87e188]
+                    - cell "PEEO" [ref=f87e189]
+                    - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f87e190]
+                    - cell [ref=f87e191]:
+                      - button "Editar PEEO" [ref=f87e192] [cursor=pointer]:
+                        - generic [ref=f87e195]: Editar
+                  - row [ref=f87e196]:
+                    - cell "SINIESTROS" [ref=f87e197]
+                    - cell "STROSs" [ref=f87e198]
+                    - cell "Área encargada de gestionar toda la parte de siniestos" [ref=f87e199]
+                    - cell "MARIELA MARTINEZ" [ref=f87e200]
+                    - cell [ref=f87e201]:
+                      - button "Editar SINIESTROS" [ref=f87e202] [cursor=pointer]:
+                        - generic [ref=f87e205]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f87e180]:
+          - generic [ref=f87e181]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f87e182]: Catálogo de arquitectura
+  - dialog "Nueva área" [ref=f87e207]:
+    - generic [ref=f87e209]:
+      - generic [ref=f87e210]: Nueva área
+      - button [ref=f87e213] [cursor=pointer]
+    - generic [ref=f87e216]:
+      - paragraph [ref=f87e217]: Completa los datos para registrarla en el catálogo.
+      - generic [ref=f87e218]:
+        - generic [ref=f87e219]:
+          - generic [ref=f87e220]:
+            - generic [ref=f87e221]: Nombre *
+            - textbox "Nombre *" [active] [ref=f87e222]:
+              - /placeholder: Ej. Operaciones
+          - generic [ref=f87e223]:
+            - generic [ref=f87e224]: Acrónimo
+            - textbox "Acrónimo" [ref=f87e225]:
+              - /placeholder: Ej. OPS
+          - generic [ref=f87e226]:
+            - generic [ref=f87e227]: Descripción
+            - textbox "Descripción" [ref=f87e228]:
+              - /placeholder: Descripción del área
+          - generic [ref=f87e229]:
+            - generic [ref=f87e230]: Persona de contacto
+            - generic [ref=f87e231] [cursor=pointer]:
+              - combobox "Sin contacto" [ref=f87e232]
+              - button "dropdown trigger" [ref=f87e233]
+        - generic [ref=f87e237]:
+          - button "Cancelar" [ref=f87e239] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f87e242]

@@ -1,11 +1,9 @@
 ﻿<app-catalog-header
   title="Tecnologías"
   description="Catálogo de lenguajes, frameworks, mensajería y herramientas."
+  icon="technology"
   [count]="loading() ? null : rows().length"
 >
-  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
-    <path d="M6 6h4v4H6zM8 2.4v2.1M8 11.5v2.1M2.4 8h2.1M11.5 8h2.1M4.2 4.2l1.5 1.5M10.3 10.3l1.5 1.5M11.8 4.2 10.3 5.7M5.7 10.3 4.2 11.8" />
-  </svg>
   <button type="button" (click)="openCreate()">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M8 3.2v9.6M3.2 8h9.6" />
@@ -106,7 +104,7 @@
     <div class="catalog-form">
       <div class="catalog-field">
         <label for="field-category">Categoría <abbr title="obligatorio">*</abbr></label>
-        <p-select
+        <p-select size="small" [fluid]="true"
           inputId="field-category"
           [options]="categoryOptions"
           optionLabel="label"
@@ -121,7 +119,7 @@
       <div class="catalog-field">
         <label for="field-name">Nombre <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-name"
           name="name"
           type="text"

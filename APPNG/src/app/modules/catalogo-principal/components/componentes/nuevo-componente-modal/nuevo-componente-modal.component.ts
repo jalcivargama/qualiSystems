@@ -1,9 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { concatMap, forkJoin, from, Observable, of, switchMap, throwError, toArray } from 'rxjs';
+import { Button } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
+import { CatalogDateComponent } from '../../../../../shared/catalog/catalog-date.component';
 import { AreasService } from '../../../../areas/components/areas/areas.service';
 import { CatalogArea } from '../../../../areas/components/areas/models/catalog-area.model';
 import { PeopleService } from '../../../../personas-y-roles/components/personas/people.service';
@@ -29,7 +34,6 @@ import {
 } from '../../../../../shared/functions/input.functions';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
-import { SearchableSelectComponent } from '../../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
 import {
   CRITICALITY_OPTIONS,
@@ -48,7 +52,7 @@ import {
 
 @Component({
   selector: 'app-nuevo-componente-modal',
-  imports: [CommonModule, FormsModule, SearchableSelectComponent],
+  imports: [FormsModule, Dialog, Button, InputText, Textarea, Select, CatalogDateComponent],
   templateUrl: './nuevo-componente-modal.component.html',
   styleUrl: './nuevo-componente-modal.component.css',
 })
@@ -88,6 +92,10 @@ export class NuevoComponenteModalComponent implements OnInit {
 
   readonly kindOptions = NUEVO_COMPONENTE_KIND_OPTIONS;
   readonly protocolOptions = PROTOCOL_OPTIONS;
+  readonly protocolSelectOptions = PROTOCOL_OPTIONS.map((protocol) => ({
+    value: protocol,
+    label: protocol,
+  }));
   readonly criticalityOptions = CRITICALITY_OPTIONS;
   readonly systemStatusOptions = SYSTEM_STATUS_OPTIONS;
   readonly deploymentEnvironments = DEPLOYMENT_ENVIRONMENTS;
@@ -160,6 +168,10 @@ export class NuevoComponenteModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCatalogs();
+  }
+
+  onVisibleChange(open: boolean): void {
+    if (!open) this.close();
   }
 
   close(): void {

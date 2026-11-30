@@ -1,0 +1,218 @@
+- generic [ref=f65e1]:
+  - generic [ref=f65e3]:
+    - link "Saltar al contenido" [ref=f65e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f65e5]:
+      - complementary "Navegación principal" [ref=f65e6]:
+        - link "Qualitas Systems, inicio" [ref=f65e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f65e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f65e9]:
+          - generic [ref=f65e10]:
+            - generic [ref=f65e11]:
+              - button "Inicio" [expanded] [ref=f65e12] [cursor=pointer]
+              - group "Inicio" [ref=f65e20]:
+                - link "Dashboard" [ref=f65e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f65e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f65e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f65e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f65e37]:
+              - button "Catálogos" [expanded] [ref=f65e38] [cursor=pointer]
+              - group "Catálogos" [ref=f65e46]:
+                - link "Tecnología" [ref=f65e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f65e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f65e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f65e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f65e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f65e67]:
+              - button "Componentes" [expanded] [ref=f65e68] [cursor=pointer]
+              - group "Componentes" [ref=f65e76]:
+                - link "Componentes" [ref=f65e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f65e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f65e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f65e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f65e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f65e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f65e101]:
+              - button "Dependencias" [expanded] [ref=f65e102] [cursor=pointer]
+              - group "Dependencias" [ref=f65e110]:
+                - link "Dependencias" [ref=f65e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f65e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f65e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f65e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f65e127]:
+          - generic [ref=f65e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f65e129] [cursor=pointer]
+      - generic [ref=f65e134]:
+        - banner [ref=f65e135]:
+          - generic [ref=f65e136]:
+            - generic [ref=f65e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f65e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f65e140]: AD
+            - generic [ref=f65e141]: Administrador
+        - main [ref=f65e142]:
+          - generic [ref=f65e143]:
+            - generic "APIs" [ref=f65e144]:
+              - generic [ref=f65e145]:
+                - generic [ref=f65e146]:
+                  - heading "APIs" [level=1] [ref=f65e150]
+                  - paragraph [ref=f65e151]: Versiones, endpoints, protocolo, autenticación y SLA.
+                  - paragraph [ref=f65e186]: 6 registros
+                - button "Nuevo registro" [ref=f65e153] [cursor=pointer]
+            - generic [ref=f65e157]:
+              - generic [ref=f65e159]:
+                - paragraph [ref=f65e187]: 6 registros
+                - generic [ref=f65e160]:
+                  - textbox "Buscar registros" [ref=f65e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f65e164]
+              - table [ref=f65e172]:
+                - rowgroup [ref=f65e173]:
+                  - row [ref=f65e174]:
+                    - columnheader "API" [ref=f65e175]
+                    - columnheader "Versión" [ref=f65e176]
+                    - columnheader "URL Estado" [ref=f65e177]
+                    - columnheader "URL Docs" [ref=f65e178]
+                    - columnheader "Protocolo" [ref=f65e179]
+                    - columnheader "Autenticación" [ref=f65e180]
+                    - columnheader "Descripción de SLA" [ref=f65e181]
+                    - columnheader "Acciones" [ref=f65e182]
+                - rowgroup [ref=f65e188]:
+                  - row [ref=f65e189]:
+                    - cell "PMQAPI" [ref=f65e190]
+                    - cell "1.0.0" [ref=f65e191]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e192]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e193]
+                    - cell "REST" [ref=f65e194]
+                    - cell "—" [ref=f65e195]
+                    - cell "—" [ref=f65e196]
+                    - cell [ref=f65e197]:
+                      - button "Editar PMQAPI" [ref=f65e198] [cursor=pointer]:
+                        - generic [ref=f65e201]: Editar
+                  - row [ref=f65e202]:
+                    - cell "QASAPI" [ref=f65e203]
+                    - cell "3.0.2" [ref=f65e204]
+                    - cell "https://qainterno.qualitas.com:49101/qualitas-gruas-api/api/status" [ref=f65e205]
+                    - cell "https://qainterno.qualitas.com:49101/qualitas-gruas-api/api/status" [ref=f65e206]
+                    - cell "REST" [ref=f65e207]
+                    - cell "JWT" [ref=f65e208]
+                    - cell "99%" [ref=f65e209]
+                    - cell [ref=f65e210]:
+                      - button "Editar QASAPI" [ref=f65e211] [cursor=pointer]:
+                        - generic [ref=f65e214]: Editar
+                  - row [ref=f65e215]:
+                    - cell "QUALIBUS" [ref=f65e216]
+                    - cell "1.0.0" [ref=f65e217]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e218]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e219]
+                    - cell "REST" [ref=f65e220]
+                    - cell "—" [ref=f65e221]
+                    - cell "Disponibilidad 99%" [ref=f65e222]
+                    - cell [ref=f65e223]:
+                      - button "Editar QUALIBUS" [ref=f65e224] [cursor=pointer]:
+                        - generic [ref=f65e227]: Editar
+                  - row [ref=f65e228]:
+                    - cell "WsToma" [ref=f65e229]
+                    - cell "2.0.3" [ref=f65e230]
+                    - cell "https://qainterno.qualitas.com:49101/qualitas-gruas-api/api/status" [ref=f65e231]
+                    - cell "https://qainterno.qualitas.com:49101/qualitas-gruas-api/api/status" [ref=f65e232]
+                    - cell "REST" [ref=f65e233]
+                    - cell "—" [ref=f65e234]
+                    - cell "99%" [ref=f65e235]
+                    - cell [ref=f65e236]:
+                      - button "Editar WsToma" [ref=f65e237] [cursor=pointer]:
+                        - generic [ref=f65e240]: Editar
+                  - row [ref=f65e241]:
+                    - cell "TEKNIK" [ref=f65e242]
+                    - cell "2.0.0" [ref=f65e243]
+                    - cell "—" [ref=f65e244]
+                    - cell "—" [ref=f65e245]
+                    - cell "REST" [ref=f65e246]
+                    - cell "—" [ref=f65e247]
+                    - cell "DIsponibilidad 99%" [ref=f65e248]
+                    - cell [ref=f65e249]:
+                      - button "Editar TEKNIK" [ref=f65e250] [cursor=pointer]:
+                        - generic [ref=f65e253]: Editar
+                  - row [ref=f65e254]:
+                    - cell "QcolAPI" [ref=f65e255]
+                    - cell "1.0.22" [ref=f65e256]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e257]
+                    - cell "http://11.50.0.34:7012/qualitas-gruas-api/api/status" [ref=f65e258]
+                    - cell "REST" [ref=f65e259]
+                    - cell "JWT" [ref=f65e260]
+                    - cell "Disponibilidad 99%" [ref=f65e261]
+                    - cell [ref=f65e262]:
+                      - button "Editar QcolAPI" [ref=f65e263] [cursor=pointer]:
+                        - generic [ref=f65e266]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f65e183]:
+          - generic [ref=f65e184]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f65e185]: Catálogo de arquitectura
+  - dialog "Nuevo detalle de API" [ref=f65e268]:
+    - generic [ref=f65e270]:
+      - generic [ref=f65e271]: Nuevo detalle de API
+      - button [ref=f65e274] [cursor=pointer]
+    - generic [ref=f65e277]:
+      - paragraph [ref=f65e278]: Selecciona un componente API y completa sus datos.
+      - generic [ref=f65e279]:
+        - generic [ref=f65e280]:
+          - generic [ref=f65e281]:
+            - generic [ref=f65e282]: Componente API *
+            - generic [ref=f65e283] [cursor=pointer]:
+              - combobox "Selecciona un componente" [active] [ref=f65e284]
+              - button "dropdown trigger" [ref=f65e285]
+            - generic [ref=f65e288]: Solo componentes tipo API activos y sin detalle asociado.
+            - generic [ref=f65e289]: No hay componentes API activos disponibles para asociar.
+          - generic [ref=f65e290]:
+            - generic [ref=f65e291]: Versión
+            - textbox "Versión" [ref=f65e292]:
+              - /placeholder: Ej. 1.0.0
+          - generic [ref=f65e293]:
+            - generic [ref=f65e294]: Protocolo
+            - generic [ref=f65e295] [cursor=pointer]:
+              - combobox "Sin definir" [ref=f65e296]
+              - button "dropdown trigger" [ref=f65e297]
+          - generic [ref=f65e300]:
+            - generic [ref=f65e301]: URL Estado del API
+            - textbox "URL Estado del API" [ref=f65e302]:
+              - /placeholder: https://api.ejemplo.com/v1
+          - generic [ref=f65e303]:
+            - generic [ref=f65e304]: URL Documentación del API
+            - textbox "URL Documentación del API" [ref=f65e305]:
+              - /placeholder: https://docs.ejemplo.com/api
+          - generic [ref=f65e306]:
+            - generic [ref=f65e307]: Validez del certificado
+            - textbox "Validez del certificado" [ref=f65e308]
+          - generic [ref=f65e309]:
+            - generic [ref=f65e310]: Autenticación
+            - generic [ref=f65e311] [cursor=pointer]:
+              - combobox "Sin definir" [ref=f65e312]
+              - button "dropdown trigger" [ref=f65e313]
+          - generic [ref=f65e316]:
+            - generic [ref=f65e317]: Descripción de SLA
+            - textbox "Descripción de SLA" [ref=f65e318]:
+              - /placeholder: Ej. Disponibilidad 99.9%
+        - generic [ref=f65e320]:
+          - button "Cancelar" [ref=f65e322] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f65e325]

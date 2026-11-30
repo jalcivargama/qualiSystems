@@ -1,10 +1,20 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
+import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../../shared/catalog/catalog-toolbar.component';
 import { ComponentsService } from '../components.service';
 import {
   ActiveFlag,
@@ -31,18 +41,29 @@ type CreateForm = {
 @Component({
   selector: 'app-componentes',
   imports: [
-    CommonModule,
     FormsModule,
-    RouterLink,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
     NuevoSistemaModalComponent,
     NuevoComponenteModalComponent,
   ],
+  providers: [ConfirmationService],
   templateUrl: './componentes.component.html',
   styleUrl: './componentes.component.css',
 })
 export class ComponentesComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly componentTypeOptions: { value: ComponentType; label: string }[] = [
     { value: 'SYSTEM', label: 'SISTEMA' },
@@ -59,6 +80,7 @@ export class ComponentesComponent implements OnInit {
   ];
 
   readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
+  readonly resourceTypeSelectOptions = TIPOS_RECURSOS_OPTIONS;
 
   private readonly componentTypeLabels = Object.fromEntries(
     this.componentTypeOptions.map((option) => [option.value, option.label]),
@@ -168,7 +190,12 @@ export class ComponentesComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -191,22 +218,30 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar el componente "${this.form.name.trim() || id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.componentsService.deleteComponent(id).subscribe({
-      next: () => {
-        this.toastService.success('Componente eliminado correctamente');
-        this.closeModal();
-        this.loadComponents();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+    const label = this.form.name.trim() || id;
+    this.confirmation.confirm({
+      header: 'Eliminar componente',
+      message: `¿Eliminar el componente "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
+        this.componentsService.deleteComponent(id).subscribe({
+          next: () => {
+            this.toastService.success('Componente eliminado correctamente');
+            this.deleting.set(false);
+            this.closeModal();
+            this.loadComponents();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }
@@ -256,6 +291,7 @@ export class ComponentesComponent implements OnInit {
       this.componentsService.updateComponent(id, body).subscribe({
         next: () => {
           this.toastService.success('Componente actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadComponents();
         },
@@ -279,6 +315,7 @@ export class ComponentesComponent implements OnInit {
     this.componentsService.createNewComponent(body).subscribe({
       next: () => {
         this.toastService.success('Componente creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadComponents();
       },

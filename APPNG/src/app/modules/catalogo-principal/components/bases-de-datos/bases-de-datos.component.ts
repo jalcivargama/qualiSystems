@@ -1,15 +1,23 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
 import {
   transformInputToLowerCase,
   transformPasteToLowerCase,
 } from '../../../../shared/functions/input.functions';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { TechnologiesService } from '../../../tecnologia/components/tecnologias/technologies.service';
 import { Technology } from '../../../tecnologia/components/tecnologias/models/technology.model';
 import { ComponentsService } from '../componentes/components.service';
@@ -33,7 +41,20 @@ type DatabaseForm = {
 
 @Component({
   selector: 'app-bases-de-datos',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './bases-de-datos.component.html',
   styleUrl: './bases-de-datos.component.css',
 })
@@ -42,6 +63,7 @@ export class BasesDeDatosComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly technologiesService = inject(TechnologiesService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly transformToLowerCase = transformInputToLowerCase;
   readonly transformPasteToLower = transformPasteToLowerCase;
@@ -140,10 +162,6 @@ export class BasesDeDatosComponent implements OnInit {
     return match?.name?.trim() || '—';
   }
 
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   openCreate(): void {
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -170,7 +188,12 @@ export class BasesDeDatosComponent implements OnInit {
     this.loadDatabaseTechnologies();
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -189,22 +212,30 @@ export class BasesDeDatosComponent implements OnInit {
     }
 
     const label = this.componentName(id);
-    if (!window.confirm(`¿Eliminar el detalle de base de datos "${label !== '—' ? label : id}"?`)) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: 'Eliminar detalle de base de datos',
+      message: `¿Eliminar el detalle de base de datos "${label !== '—' ? label : id}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
 
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.databaseDetailsService.deleteDatabaseDetail(id).subscribe({
-      next: () => {
-        this.toastService.success('Detalle de base de datos eliminado correctamente');
-        this.closeModal();
-        this.loadDatabaseDetails();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+        this.databaseDetailsService.deleteDatabaseDetail(id).subscribe({
+          next: () => {
+            this.toastService.success('Detalle de base de datos eliminado correctamente');
+            this.deleting.set(false);
+            this.closeModal();
+            this.loadDatabaseDetails();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }
@@ -257,6 +288,7 @@ export class BasesDeDatosComponent implements OnInit {
       this.databaseDetailsService.updateDatabaseDetail(componentId, updateBody).subscribe({
         next: () => {
           this.toastService.success('Detalle de base de datos actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadDatabaseDetails();
         },
@@ -276,6 +308,7 @@ export class BasesDeDatosComponent implements OnInit {
     this.databaseDetailsService.createDatabaseDetail(createBody).subscribe({
       next: () => {
         this.toastService.success('Detalle de base de datos creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadDatabaseDetails();
       },

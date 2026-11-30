@@ -87,6 +87,11 @@
   color: #c0392b;
 }
 
+.form-field p-select {
+  display: block;
+  width: 100%;
+}
+
 .form-field input,
 .form-field select,
 .form-field textarea,

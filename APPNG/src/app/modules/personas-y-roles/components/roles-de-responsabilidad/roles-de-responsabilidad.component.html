@@ -1,11 +1,9 @@
 ﻿<app-catalog-header
   title="Roles de responsabilidad"
   description="Roles disponibles para asignar responsables a los sistemas."
+  icon="roles"
   [count]="loading() ? null : rows().length"
 >
-  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
-    <path d="M8 1.8 13.2 4v4.4c0 2.8-2.1 4.4-5.2 5.6C4.9 12.8 2.8 11.2 2.8 8.4V4z" />
-  </svg>
   <button type="button" (click)="openCreate()">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M8 3.2v9.6M3.2 8h9.6" />
@@ -107,7 +105,7 @@
       <div class="catalog-field">
         <label for="field-roleCode">Código <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-roleCode"
           name="roleCode"
           type="text"
@@ -121,7 +119,7 @@
       <div class="catalog-field">
         <label for="field-roleName">Nombre del rol <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-roleName"
           name="roleName"
           type="text"

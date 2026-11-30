@@ -1,0 +1,404 @@
+- generic [active] [ref=f63e1]:
+  - generic [ref=f63e3]:
+    - link "Saltar al contenido" [ref=f63e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f63e5]:
+      - complementary "Navegación principal" [ref=f63e6]:
+        - link "Qualitas Systems, inicio" [ref=f63e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f63e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f63e9]:
+          - generic [ref=f63e10]:
+            - generic [ref=f63e11]:
+              - button "Inicio" [expanded] [ref=f63e12] [cursor=pointer]
+              - group "Inicio" [ref=f63e20]:
+                - link "Dashboard" [ref=f63e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f63e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f63e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f63e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f63e37]:
+              - button "Catálogos" [expanded] [ref=f63e38] [cursor=pointer]
+              - group "Catálogos" [ref=f63e46]:
+                - link "Tecnología" [ref=f63e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f63e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f63e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f63e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f63e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f63e67]:
+              - button "Componentes" [expanded] [ref=f63e68] [cursor=pointer]
+              - group "Componentes" [ref=f63e76]:
+                - link "Componentes" [ref=f63e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f63e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f63e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f63e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f63e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f63e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f63e101]:
+              - button "Dependencias" [expanded] [ref=f63e102] [cursor=pointer]
+              - group "Dependencias" [ref=f63e110]:
+                - link "Dependencias" [ref=f63e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f63e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f63e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f63e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f63e127]:
+          - generic [ref=f63e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f63e129] [cursor=pointer]
+      - generic [ref=f63e134]:
+        - banner [ref=f63e135]:
+          - generic [ref=f63e136]:
+            - generic [ref=f63e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f63e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f63e140]: AD
+            - generic [ref=f63e141]: Administrador
+        - main [ref=f63e142]:
+          - generic [ref=f63e143]:
+            - generic "Componentes" [ref=f63e144]:
+              - generic [ref=f63e145]:
+                - generic [ref=f63e146]:
+                  - heading "Componentes" [level=1] [ref=f63e150]
+                  - paragraph [ref=f63e151]: Sistemas, APIs, bases de datos, infraestructura y servicios conectados.
+                  - paragraph [ref=f63e192]: 17 registros
+                - button "Nuevo registro" [ref=f63e153] [cursor=pointer]
+            - generic [ref=f63e157]:
+              - generic [ref=f63e159]:
+                - paragraph [ref=f63e193]: 17 registros
+                - generic [ref=f63e160]:
+                  - generic [ref=f63e161]:
+                    - generic [ref=f63e162]: Tipo
+                    - generic "Filtrar por tipo" [ref=f63e163] [cursor=pointer]:
+                      - combobox "Todos" [ref=f63e164]
+                      - button "dropdown trigger" [ref=f63e165]
+                  - textbox "Buscar registros" [ref=f63e169]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f63e171]
+              - table [ref=f63e179]:
+                - rowgroup [ref=f63e180]:
+                  - row [ref=f63e181]:
+                    - columnheader "ID" [ref=f63e182]
+                    - columnheader "Tipo" [ref=f63e183]
+                    - columnheader "Nombre" [ref=f63e184]
+                    - columnheader "Acrónimo" [ref=f63e185]
+                    - columnheader "Descripción" [ref=f63e186]
+                    - columnheader "Activo" [ref=f63e187]
+                    - columnheader "Acciones" [ref=f63e188]
+                - rowgroup [ref=f63e194]:
+                  - row [ref=f63e195]:
+                    - cell "85" [ref=f63e196]
+                    - cell "SISTEMA" [ref=f63e197]
+                    - cell "PMQ Gruas proveedores" [ref=f63e198]
+                    - cell "PMQ" [ref=f63e199]
+                    - cell "PMQ Gruas proveedores" [ref=f63e200]
+                    - cell "SÍ" [ref=f63e201]
+                    - cell [ref=f63e202]:
+                      - button "Editar PMQ Gruas proveedores" [ref=f63e203] [cursor=pointer]:
+                        - generic [ref=f63e206]: Editar
+                  - row [ref=f63e207]:
+                    - cell "86" [ref=f63e208]
+                    - cell "BASE DE DATOS" [ref=f63e209]
+                    - cell "PMQDB" [ref=f63e210]
+                    - cell "PMQDB" [ref=f63e211]
+                    - cell "—" [ref=f63e212]
+                    - cell "SÍ" [ref=f63e213]
+                    - cell [ref=f63e214]:
+                      - button "Editar PMQDB" [ref=f63e215] [cursor=pointer]:
+                        - generic [ref=f63e218]: Editar
+                  - row [ref=f63e219]:
+                    - cell "83" [ref=f63e220]
+                    - cell "API" [ref=f63e221]
+                    - cell "QcolAPI" [ref=f63e222]
+                    - cell "QcolAPI" [ref=f63e223]
+                    - cell "QcolAPI" [ref=f63e224]
+                    - cell "SÍ" [ref=f63e225]
+                    - cell [ref=f63e226]:
+                      - button "Editar QcolAPI" [ref=f63e227] [cursor=pointer]:
+                        - generic [ref=f63e230]: Editar
+                  - row [ref=f63e231]:
+                    - cell "82" [ref=f63e232]
+                    - cell "SISTEMA" [ref=f63e233]
+                    - cell "Qcolision" [ref=f63e234]
+                    - cell "Qcolision" [ref=f63e235]
+                    - cell "Qcolision" [ref=f63e236]
+                    - cell "SÍ" [ref=f63e237]
+                    - cell [ref=f63e238]:
+                      - button "Editar Qcolision" [ref=f63e239] [cursor=pointer]:
+                        - generic [ref=f63e242]: Editar
+                  - row [ref=f63e243]:
+                    - cell "84" [ref=f63e244]
+                    - cell "BASE DE DATOS" [ref=f63e245]
+                    - cell "QcolDB" [ref=f63e246]
+                    - cell "QcolDB" [ref=f63e247]
+                    - cell "QcolDB" [ref=f63e248]
+                    - cell "SÍ" [ref=f63e249]
+                    - cell [ref=f63e250]:
+                      - button "Editar QcolDB" [ref=f63e251] [cursor=pointer]:
+                        - generic [ref=f63e254]: Editar
+                  - row [ref=f63e255]:
+                    - cell "88" [ref=f63e256]
+                    - cell "API" [ref=f63e257]
+                    - cell "WsToma" [ref=f63e258]
+                    - cell "WsToma" [ref=f63e259]
+                    - cell "WsToma" [ref=f63e260]
+                    - cell "SÍ" [ref=f63e261]
+                    - cell [ref=f63e262]:
+                      - button "Editar WsToma" [ref=f63e263] [cursor=pointer]:
+                        - generic [ref=f63e266]: Editar
+                  - row [ref=f63e267]:
+                    - cell "121" [ref=f63e268]
+                    - cell "BASE DE DATOS" [ref=f63e269]
+                    - cell "Base Mongo" [ref=f63e270]
+                    - cell "BMG" [ref=f63e271]
+                    - cell "—" [ref=f63e272]
+                    - cell "SÍ" [ref=f63e273]
+                    - cell [ref=f63e274]:
+                      - button "Editar Base Mongo" [ref=f63e275] [cursor=pointer]:
+                        - generic [ref=f63e278]: Editar
+                  - row [ref=f63e279]:
+                    - cell "87" [ref=f63e280]
+                    - cell "API" [ref=f63e281]
+                    - cell "TEKNIK" [ref=f63e282]
+                    - cell "TEKNIK" [ref=f63e283]
+                    - cell "TEKNIK" [ref=f63e284]
+                    - cell "SÍ" [ref=f63e285]
+                    - cell [ref=f63e286]:
+                      - button "Editar TEKNIK" [ref=f63e287] [cursor=pointer]:
+                        - generic [ref=f63e290]: Editar
+                  - row [ref=f63e291]:
+                    - cell "79" [ref=f63e292]
+                    - cell "SISTEMA" [ref=f63e293]
+                    - cell "QRedProveedores Prueba" [ref=f63e294]
+                    - cell "—" [ref=f63e295]
+                    - cell "—" [ref=f63e296]
+                    - cell "SÍ" [ref=f63e297]
+                    - cell [ref=f63e298]:
+                      - button "Editar QRedProveedores Prueba" [ref=f63e299] [cursor=pointer]:
+                        - generic [ref=f63e302]: Editar
+                  - row [ref=f63e303]:
+                    - cell "74" [ref=f63e304]
+                    - cell "API" [ref=f63e305]
+                    - cell "QUALIBUS" [ref=f63e306]
+                    - cell "QUALIBUS" [ref=f63e307]
+                    - cell "QUALIBUS" [ref=f63e308]
+                    - cell "SÍ" [ref=f63e309]
+                    - cell [ref=f63e310]:
+                      - button "Editar QUALIBUS" [ref=f63e311] [cursor=pointer]:
+                        - generic [ref=f63e314]: Editar
+                  - row [ref=f63e315]:
+                    - cell "77" [ref=f63e316]
+                    - cell "BASE DE DATOS" [ref=f63e317]
+                    - cell "QUASDB" [ref=f63e318]
+                    - cell "QUASDB" [ref=f63e319]
+                    - cell "QUASDB" [ref=f63e320]
+                    - cell "SÍ" [ref=f63e321]
+                    - cell [ref=f63e322]:
+                      - button "Editar QUASDB" [ref=f63e323] [cursor=pointer]:
+                        - generic [ref=f63e326]: Editar
+                  - row [ref=f63e327]:
+                    - cell "71" [ref=f63e328]
+                    - cell "BASE DE DATOS" [ref=f63e329]
+                    - cell "SACDB.QUALITAS" [ref=f63e330]
+                    - cell "SACDB.QUALITAS" [ref=f63e331]
+                    - cell "SACDB.QUALITAS" [ref=f63e332]
+                    - cell "SÍ" [ref=f63e333]
+                    - cell [ref=f63e334]:
+                      - button "Editar SACDB.QUALITAS" [ref=f63e335] [cursor=pointer]:
+                        - generic [ref=f63e338]: Editar
+                  - row [ref=f63e339]:
+                    - cell "78" [ref=f63e340]
+                    - cell "SISTEMA" [ref=f63e341]
+                    - cell "TomaLL" [ref=f63e342]
+                    - cell "TomaLL" [ref=f63e343]
+                    - cell "TomaLL" [ref=f63e344]
+                    - cell "SÍ" [ref=f63e345]
+                    - cell [ref=f63e346]:
+                      - button "Editar TomaLL" [ref=f63e347] [cursor=pointer]:
+                        - generic [ref=f63e350]: Editar
+                  - row [ref=f63e351]:
+                    - cell "70" [ref=f63e352]
+                    - cell "SISTEMA" [ref=f63e353]
+                    - cell "Sistema Administrativo Cabina" [ref=f63e354]
+                    - cell "SAC" [ref=f63e355]
+                    - cell "Sistema Administrativo Cabina" [ref=f63e356]
+                    - cell "SÍ" [ref=f63e357]
+                    - cell [ref=f63e358]:
+                      - button "Editar Sistema Administrativo Cabina" [ref=f63e359] [cursor=pointer]:
+                        - generic [ref=f63e362]: Editar
+                  - row [ref=f63e363]:
+                    - cell "75" [ref=f63e364]
+                    - cell "SISTEMA" [ref=f63e365]
+                    - cell "QAsistencia" [ref=f63e366]
+                    - cell "QAsistencia" [ref=f63e367]
+                    - cell "QAsistencia" [ref=f63e368]
+                    - cell "SÍ" [ref=f63e369]
+                    - cell [ref=f63e370]:
+                      - button "Editar QAsistencia" [ref=f63e371] [cursor=pointer]:
+                        - generic [ref=f63e374]: Editar
+                  - row [ref=f63e375]:
+                    - cell "73" [ref=f63e376]
+                    - cell "API" [ref=f63e377]
+                    - cell "PMQAPI" [ref=f63e378]
+                    - cell "PMQAPI" [ref=f63e379]
+                    - cell "—" [ref=f63e380]
+                    - cell "SÍ" [ref=f63e381]
+                    - cell [ref=f63e382]:
+                      - button "Editar PMQAPI" [ref=f63e383] [cursor=pointer]:
+                        - generic [ref=f63e386]: Editar
+                  - row [ref=f63e387]:
+                    - cell "76" [ref=f63e388]
+                    - cell "API" [ref=f63e389]
+                    - cell "QASAPI" [ref=f63e390]
+                    - cell "QASAPI" [ref=f63e391]
+                    - cell "QASAPI" [ref=f63e392]
+                    - cell "SÍ" [ref=f63e393]
+                    - cell [ref=f63e394]:
+                      - button "Editar QASAPI" [ref=f63e395] [cursor=pointer]:
+                        - generic [ref=f63e398]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f63e189]:
+          - generic [ref=f63e190]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f63e191]: Catálogo de arquitectura
+  - dialog "Nuevo componente" [ref=f63e400]:
+    - generic [ref=f63e402]:
+      - generic [ref=f63e403]: Nuevo componente
+      - button [ref=f63e406] [cursor=pointer]
+    - generic [ref=f63e409]:
+      - paragraph [ref=f63e410]: Puedes agregar hasta 3 componentes, uno de cada tipo.
+      - generic [ref=f63e411]:
+        - generic [ref=f63e412]:
+          - generic [ref=f63e413]:
+            - paragraph [ref=f63e414]: Componentes
+            - paragraph [ref=f63e415]: 1 de 3 · Solo un Sistema, una API y una Base de Datos.
+          - article [ref=f63e455]:
+            - generic [ref=f63e456]:
+              - strong [ref=f63e457]: Sistema
+              - button "Eliminar" [ref=f63e459] [cursor=pointer]
+            - generic [ref=f63e461]:
+              - generic [ref=f63e462]:
+                - generic [ref=f63e463]: Nombre *
+                - textbox "Nombre *" [ref=f63e464]:
+                  - /placeholder: Ingresa nombre
+              - generic [ref=f63e465]:
+                - generic [ref=f63e466]: Activo *
+                - generic [ref=f63e467] [cursor=pointer]:
+                  - combobox "SÍ" [ref=f63e468]
+                  - button "dropdown trigger" [ref=f63e469]
+              - generic [ref=f63e472]:
+                - generic [ref=f63e473]: Acrónimo
+                - textbox "Acrónimo" [ref=f63e474]:
+                  - /placeholder: Ingresa acrónimo
+              - generic [ref=f63e475]:
+                - generic [ref=f63e476]: Tipo de recurso
+                - generic [ref=f63e477] [cursor=pointer]:
+                  - combobox "Selecciona tipo…" [ref=f63e478]
+                  - button "dropdown trigger" [ref=f63e479]
+              - generic [ref=f63e482]:
+                - generic [ref=f63e483]: Descripción
+                - textbox "Descripción" [ref=f63e484]:
+                  - /placeholder: Describe el componente
+              - generic [ref=f63e485]:
+                - generic [ref=f63e486]: Responsable
+                - generic [ref=f63e487] [cursor=pointer]:
+                  - combobox "Selecciona un responsable…" [ref=f63e488]
+                  - button "dropdown trigger" [ref=f63e489]
+              - generic [ref=f63e492]:
+                - generic [ref=f63e493]: Rol
+                - generic [ref=f63e494] [cursor=pointer]:
+                  - combobox "Selecciona un rol…" [ref=f63e495]
+                  - button "dropdown trigger" [ref=f63e496]
+            - generic [ref=f63e499]:
+              - generic [ref=f63e500]:
+                - paragraph [ref=f63e501]: Detalle de Sistema
+                - paragraph [ref=f63e502]: Propiedad, criticidad y ciclo de vida. El objetivo se toma de la descripción.
+              - generic [ref=f63e503]:
+                - generic [ref=f63e504]:
+                  - generic [ref=f63e505]: Estado *
+                  - generic [ref=f63e506] [cursor=pointer]:
+                    - combobox "ACTIVO" [ref=f63e507]
+                    - button "dropdown trigger" [ref=f63e508]
+                - generic [ref=f63e511]:
+                  - generic [ref=f63e512]: Criticidad
+                  - generic [ref=f63e513] [cursor=pointer]:
+                    - combobox "Sin definir" [ref=f63e514]
+                    - button "dropdown trigger" [ref=f63e515]
+                - generic [ref=f63e518]:
+                  - generic [ref=f63e519]: Área propietaria
+                  - generic [ref=f63e520] [cursor=pointer]:
+                    - combobox "Selecciona un área" [ref=f63e521]
+                    - button "dropdown trigger" [ref=f63e522]
+                - generic [ref=f63e525]:
+                  - generic [ref=f63e526]: Puesta en producción
+                  - textbox "Puesta en producción" [ref=f63e527]
+                - generic [ref=f63e528]:
+                  - generic [ref=f63e529]: Fin de vida
+                  - textbox "Fin de vida" [ref=f63e530]
+            - generic [ref=f63e531]:
+              - generic [ref=f63e532]:
+                - paragraph [ref=f63e533]: Despliegues
+                - paragraph [ref=f63e534]: URL por ambiente. Solo se guardan los ambientes con URL.
+              - generic [ref=f63e535]:
+                - generic [ref=f63e536]:
+                  - generic [ref=f63e537]: DESARROLLO
+                  - generic [ref=f63e538]:
+                    - generic [ref=f63e539]: URL
+                    - textbox "URL" [ref=f63e540]:
+                      - /placeholder: https://…
+                - generic [ref=f63e541]:
+                  - generic [ref=f63e542]: QA
+                  - generic [ref=f63e543]:
+                    - generic [ref=f63e544]: URL
+                    - textbox "URL" [ref=f63e545]:
+                      - /placeholder: https://…
+                - generic [ref=f63e546]:
+                  - generic [ref=f63e547]: PRODUCCIÓN
+                  - generic [ref=f63e548]:
+                    - generic [ref=f63e549]: URL
+                    - textbox "URL" [ref=f63e550]:
+                      - /placeholder: https://…
+            - generic [ref=f63e551]:
+              - paragraph [ref=f63e552]: Tecnologías
+              - generic [ref=f63e555]:
+                - button "GOLDEN GATE" [ref=f63e556] [cursor=pointer]
+                - button "MongoDB" [ref=f63e557] [cursor=pointer]
+                - button "MySQL" [ref=f63e558] [cursor=pointer]
+                - button "Oracle 12c" [ref=f63e559] [cursor=pointer]
+                - button "Angular 17" [ref=f63e560] [cursor=pointer]
+                - button "Angular CLI" [ref=f63e561] [cursor=pointer]
+                - button "ChartJS" [ref=f63e562] [cursor=pointer]
+                - button "CryptoJS" [ref=f63e563] [cursor=pointer]
+                - button "JUnit 5.8.2" [ref=f63e564] [cursor=pointer]
+                - button "JasperReports" [ref=f63e565] [cursor=pointer]
+                - button "JavaFX / OpenJFX" [ref=f63e566] [cursor=pointer]
+                - button "MyBatis" [ref=f63e567] [cursor=pointer]
+                - button "PrimeNG" [ref=f63e568] [cursor=pointer]
+                - button "Spring Boot 2.7" [ref=f63e569] [cursor=pointer]
+                - button "Spring Secuity 5.7" [ref=f63e570] [cursor=pointer]
+                - button "Vue 2" [ref=f63e571] [cursor=pointer]
+                - button "Vue 3" [ref=f63e572] [cursor=pointer]
+                - button "Java 8" [ref=f63e573] [cursor=pointer]
+                - button "PHP 4" [ref=f63e574] [cursor=pointer]
+                - button "React" [ref=f63e575] [cursor=pointer]
+                - button "API Google Maps 17" [ref=f63e576] [cursor=pointer]
+          - button "Añadir componente" [ref=f63e577] [cursor=pointer]
+        - generic [ref=f63e422]:
+          - button "Cancelar" [ref=f63e424] [cursor=pointer]
+          - button "Crear registro" [ref=f63e427] [cursor=pointer]

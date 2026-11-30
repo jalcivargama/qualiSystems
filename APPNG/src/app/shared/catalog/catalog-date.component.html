@@ -1,0 +1,17 @@
+<p-datepicker
+  [inputId]="inputId()"
+  [name]="controlName()"
+  [ngModel]="dateValue()"
+  [ngModelOptions]="{ standalone: true }"
+  (ngModelChange)="onDateChange($event)"
+  (onBlur)="touch()"
+  dateFormat="dd/mm/yy"
+  placeholder="dd/mm/aaaa"
+  [showIcon]="true"
+  iconDisplay="button"
+  iconAriaLabel="Abrir calendario"
+  appendTo="body"
+  size="small"
+  [fluid]="true"
+  [disabled]="isDisabled()"
+/>

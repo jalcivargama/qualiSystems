@@ -45,6 +45,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "0em"
+  form-label:
+    fontFamily: "DM Sans, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0em"
   table-header:
     fontFamily: "DM Sans, Segoe UI, sans-serif"
     fontSize: "12px"
@@ -114,7 +120,7 @@ Verde, ámbar, rojo y azul comunican éxito, advertencia, error e información. 
 
 La familia es DM Sans, con Segoe UI como respaldo del sistema. No se carga una fuente nueva sin aprobación.
 
-El título del módulo es blanco, 27 px y peso 700. La descripción del encabezado es 14 px. El contador es 13 px con cifras tabulares. El título del diálogo es 22 px y peso 700. Las etiquetas son 13 px y peso 600. Las celdas son 14 px. Los encabezados de columna son 12 px y peso 700.
+El título del módulo es blanco, 27 px y peso 700. La descripción del encabezado es 14 px. El contador es 13 px con cifras tabulares. El título del diálogo es 22 px y peso 700. Las etiquetas de formulario son 12 px y peso 600. Las celdas son 14 px. Los controles de formulario usan 13 px. Los encabezados de columna son 12 px y peso 700.
 
 ## Layout
 
@@ -122,7 +128,7 @@ El encabezado ocupa el ancho del área de trabajo y mide como mínimo 128 px, co
 
 La toolbar vive dentro de la superficie blanca. El contador queda a la izquierda. Búsqueda, filtros proyectados y acciones quedan a la derecha, con 8 px entre controles. En menos de 720 px, el encabezado y la toolbar se apilan.
 
-El formulario agrupa campos relacionados en dos columnas. La separación es 16 px vertical y 20 px horizontal. En menos de 720 px pasa a una columna.
+El formulario agrupa campos relacionados en dos columnas. La separación vertical entre campos es 14 px y la horizontal, 20 px. La etiqueta queda a 4 px del control. En menos de 720 px pasa a una columna.
 
 ## Elevation & Depth
 
@@ -142,9 +148,9 @@ El encabezado usa 10 px. La tabla, los diálogos y el botón primario del encabe
 <app-catalog-header
   title="Áreas"
   description="Catálogo de áreas organizacionales y su persona de contacto."
+  icon="areas"
   [count]="loading() ? null : rows().length"
 >
-  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"></svg>
   <button type="button">Nueva área</button>
 </app-catalog-header>
 ```
@@ -153,7 +159,11 @@ El encabezado usa 10 px. La tabla, los diálogos y el botón primario del encabe
 
 `app-catalog-surface` envuelve la toolbar y `p-table`. La tabla conserva columnas, datos y plantillas en el módulo. `styleClass="catalog-grid"` aplica encabezados de 12 px y filas de 46 px.
 
-`app-catalog-toolbar` enlaza la búsqueda con `[(query)]`. Muestra `2 registros` o `1 de 2 registros`. Limpiar es un botón secundario neutro y queda deshabilitado sin texto. Los filtros adicionales usan `catalogFilters`; las acciones adicionales, `catalogActions`.
+`app-catalog-toolbar` enlaza la búsqueda con `[(query)]`. Muestra `2 registros` o `1 de 2 registros`. Limpiar es un botón secundario neutro y queda deshabilitado sin texto ni filtros activos. Los filtros adicionales usan `catalogFilters`; las acciones adicionales, `catalogActions`.
+
+Los filtros `p-select` de toolbar usan altura 32 px (alineada al buscador), ancho al contenido y `panelStyleClass="catalog-filter-panel"` para opciones compactas.
+
+Las tablas muestran datos operativos. No se muestran IDs técnicos de base de datos. Los IDs se conservan en el modelo para operaciones. Si hace falta numeración visual, se usa un contador consecutivo.
 
 La acción de fila usa la clase `catalog-row-action`, con icono y texto. La columna de acciones usa `catalog-col-actions`.
 
@@ -161,7 +171,25 @@ La acción de fila usa la clase `catalog-row-action`, con icono y texto. La colu
 
 El módulo conserva `p-dialog`, los campos y la validación. Las clases compartidas son `catalog-dialog-title`, `catalog-dialog-copy`, `catalog-form`, `catalog-field`, `catalog-field-error`, `catalog-form-actions` y `catalog-form-actions-end`.
 
+Los controles de una línea usan `size="small"` en `p-select` y `p-datepicker`, y `pSize="small"` en `pInputText`. El preset fija esa variante en 13 px, con padding vertical de 6.5 px, para una altura de 32 px. Las etiquetas son 12 px. Los `textarea` conservan `rows` y una altura mínima de 72 px; solo comparten la tipografía pequeña. Las opciones de lista usan el padding compacto del token `list.option`.
+
+Las fechas de formulario usan `app-catalog-date`. La vista es `dd/mm/aaaa`, con icono de calendario, semana que empieza en lunes y textos en español. El valor del formulario y del backend sigue siendo `aaaa-mm-dd`, construido en fecha local. El panel usa `appendTo="body"` para no recortarse dentro del diálogo.
+
+Los selectores con búsqueda usan `p-select` con `filter`, `filterBy`, `filterPlaceholder`, `optionLabel`, `optionValue`, `showClear`, `emptyFilterMessage`, `size="small"`, `fluid` y `appendTo="body"`. `loading` se usa cuando el catálogo llega de forma asíncrona. `p-autocomplete` no sustituye un selector de opciones cerradas. `app-searchable-select` permanece solo en pantallas que todavía no migran al patrón de catálogo.
+
 El envío primario usa el botón sólido de PrimeNG. Cancelar usa `severity="secondary"` y `outlined`. Eliminar usa `severity="danger"` y `outlined`. El error aparece junto al campo después de intentar guardar.
+
+`catalog-add-button` es la acción secundaria magenta outlined (añadir ítems en formularios complejos). Incluye icono de adición. `.is-cancel` vuelve al estilo neutro. Los estados disabled usan opacidad y `cursor: not-allowed` solo cuando el control está realmente deshabilitado.
+
+### Selección múltiple de tecnologías
+
+Clases en `catalog-pattern.css`:
+
+- Seleccionada: `catalog-pill` con fondo `#f7eff6`, texto `#902a7d`, borde magenta sutil e icono de quitar.
+- Disponible: `catalog-pill-option` con fondo blanco, texto `#302934`, borde `#e6e1e8` y `cursor: pointer`. No lleva icono de adición.
+- Deshabilitada: solo con `:disabled` (opacidad reducida y cursor de deshabilitado).
+
+Hover, focus-visible y active aplican a controles habilitados. No se colorea cada tecnología de forma arbitraria.
 
 ### Estados
 
@@ -169,11 +197,11 @@ El envío primario usa el botón sólido de PrimeNG. Cancelar usa `severity="sec
 
 ### Iconografía
 
-Los iconos son SVG de 16 px, trazo 1.5, puntas redondas y `currentColor`. El icono del módulo en el encabezado mide 28 px y es blanco. No se usa la fuente PrimeIcons ni glifos Unicode como sistema de iconos.
+Los trazos viven en `APPNG/src/app/shared/icons/nav-icons.ts`. El sidebar (`app-nav-icon`) y `app-catalog-header` con `icon="…"` usan la misma clave. El icono del encabezado mide 28 px y es blanco; el del sidebar, 16 px. No se usa la fuente PrimeIcons ni glifos Unicode como sistema de iconos.
 
 ### Interacción
 
-El botón primario del encabezado aclara su fondo al pasar el cursor. La acción de fila usa el magenta suave. Limpiar no responde mientras la búsqueda está vacía. Los diálogos bloquean cierre y escape mientras una operación está en curso. El movimiento se limita al comportamiento propio de PrimeNG.
+El botón primario del encabezado aclara su fondo al pasar el cursor. La acción de fila usa el magenta suave. Limpiar no responde mientras la búsqueda está vacía y no hay filtros. Los diálogos bloquean cierre y escape mientras una operación está en curso. El movimiento se limita al comportamiento propio de PrimeNG. Ningún control habilitado debe parecer deshabilitado.
 
 ## Do's and Don'ts
 

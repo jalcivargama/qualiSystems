@@ -1,0 +1,399 @@
+- generic [ref=f68e1]:
+  - generic [ref=f68e3]:
+    - link "Saltar al contenido" [ref=f68e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f68e5]:
+      - complementary "Navegación principal" [ref=f68e6]:
+        - link "Qualitas Systems, inicio" [ref=f68e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f68e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f68e9]:
+          - generic [ref=f68e10]:
+            - generic [ref=f68e11]:
+              - button "Inicio" [expanded] [ref=f68e12] [cursor=pointer]
+              - group "Inicio" [ref=f68e20]:
+                - link "Dashboard" [ref=f68e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f68e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f68e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f68e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f68e37]:
+              - button "Catálogos" [expanded] [ref=f68e38] [cursor=pointer]
+              - group "Catálogos" [ref=f68e46]:
+                - link "Tecnología" [ref=f68e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f68e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f68e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f68e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f68e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f68e67]:
+              - button "Componentes" [expanded] [ref=f68e68] [cursor=pointer]
+              - group "Componentes" [ref=f68e76]:
+                - link "Componentes" [ref=f68e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f68e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f68e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f68e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f68e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f68e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f68e101]:
+              - button "Dependencias" [expanded] [ref=f68e102] [cursor=pointer]
+              - group "Dependencias" [ref=f68e110]:
+                - link "Dependencias" [ref=f68e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f68e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f68e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f68e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f68e127]:
+          - generic [ref=f68e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f68e129] [cursor=pointer]
+      - generic [ref=f68e134]:
+        - banner [ref=f68e135]:
+          - generic [ref=f68e136]:
+            - generic [ref=f68e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f68e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f68e140]: AD
+            - generic [ref=f68e141]: Administrador
+        - main [ref=f68e142]:
+          - generic [ref=f68e143]:
+            - generic "Stack tecnológico" [ref=f68e144]:
+              - generic [ref=f68e145]:
+                - generic [ref=f68e146]:
+                  - heading "Stack tecnológico" [level=1] [ref=f68e150]
+                  - paragraph [ref=f68e151]: Tecnologías y versiones utilizadas por cada componente.
+                  - paragraph [ref=f68e183]: 34 registros
+                - button "Nuevo registro" [ref=f68e153] [cursor=pointer]
+            - generic [ref=f68e157]:
+              - generic [ref=f68e159]:
+                - paragraph [ref=f68e184]: 34 registros
+                - generic [ref=f68e160]:
+                  - textbox "Buscar registros" [ref=f68e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f68e164]
+              - table [ref=f68e172]:
+                - rowgroup [ref=f68e173]:
+                  - row [ref=f68e174]:
+                    - columnheader "Componente" [ref=f68e175]
+                    - columnheader "Tecnología" [ref=f68e176]
+                    - columnheader "Versión" [ref=f68e177]
+                    - columnheader "Principal" [ref=f68e178]
+                    - columnheader "Acciones" [ref=f68e179]
+                - rowgroup [ref=f68e185]:
+                  - row [ref=f68e186]:
+                    - cell "QASAPI" [ref=f68e187]
+                    - cell "Java 8" [ref=f68e188]
+                    - cell "—" [ref=f68e189]
+                    - cell "NO" [ref=f68e190]
+                    - cell [ref=f68e191]:
+                      - button "Editar QASAPI / Java 8" [ref=f68e192] [cursor=pointer]:
+                        - generic [ref=f68e195]: Editar
+                  - row [ref=f68e196]:
+                    - cell "QASAPI" [ref=f68e197]
+                    - cell "MyBatis" [ref=f68e198]
+                    - cell "—" [ref=f68e199]
+                    - cell "NO" [ref=f68e200]
+                    - cell [ref=f68e201]:
+                      - button "Editar QASAPI / MyBatis" [ref=f68e202] [cursor=pointer]:
+                        - generic [ref=f68e205]: Editar
+                  - row [ref=f68e206]:
+                    - cell "QUASDB" [ref=f68e207]
+                    - cell "GOLDEN GATE" [ref=f68e208]
+                    - cell "—" [ref=f68e209]
+                    - cell "NO" [ref=f68e210]
+                    - cell [ref=f68e211]:
+                      - button "Editar QUASDB / GOLDEN GATE" [ref=f68e212] [cursor=pointer]:
+                        - generic [ref=f68e215]: Editar
+                  - row [ref=f68e216]:
+                    - cell "QUASDB" [ref=f68e217]
+                    - cell "Oracle 12c" [ref=f68e218]
+                    - cell "—" [ref=f68e219]
+                    - cell "NO" [ref=f68e220]
+                    - cell [ref=f68e221]:
+                      - button "Editar QUASDB / Oracle 12c" [ref=f68e222] [cursor=pointer]:
+                        - generic [ref=f68e225]: Editar
+                  - row [ref=f68e226]:
+                    - cell "Qcolision" [ref=f68e227]
+                    - cell "Angular 17" [ref=f68e228]
+                    - cell "—" [ref=f68e229]
+                    - cell "NO" [ref=f68e230]
+                    - cell [ref=f68e231]:
+                      - button "Editar Qcolision / Angular 17" [ref=f68e232] [cursor=pointer]:
+                        - generic [ref=f68e235]: Editar
+                  - row [ref=f68e236]:
+                    - cell "Qcolision" [ref=f68e237]
+                    - cell "Angular CLI" [ref=f68e238]
+                    - cell "—" [ref=f68e239]
+                    - cell "NO" [ref=f68e240]
+                    - cell [ref=f68e241]:
+                      - button "Editar Qcolision / Angular CLI" [ref=f68e242] [cursor=pointer]:
+                        - generic [ref=f68e245]: Editar
+                  - row [ref=f68e246]:
+                    - cell "Qcolision" [ref=f68e247]
+                    - cell "CryptoJS" [ref=f68e248]
+                    - cell "—" [ref=f68e249]
+                    - cell "NO" [ref=f68e250]
+                    - cell [ref=f68e251]:
+                      - button "Editar Qcolision / CryptoJS" [ref=f68e252] [cursor=pointer]:
+                        - generic [ref=f68e255]: Editar
+                  - row [ref=f68e256]:
+                    - cell "Qcolision" [ref=f68e257]
+                    - cell "API Google Maps 17" [ref=f68e258]
+                    - cell "—" [ref=f68e259]
+                    - cell "NO" [ref=f68e260]
+                    - cell [ref=f68e261]:
+                      - button "Editar Qcolision / API Google Maps 17" [ref=f68e262] [cursor=pointer]:
+                        - generic [ref=f68e265]: Editar
+                  - row [ref=f68e266]:
+                    - cell "Sistema Administrativo Cabina" [ref=f68e267]
+                    - cell "Java 8" [ref=f68e268]
+                    - cell "—" [ref=f68e269]
+                    - cell "NO" [ref=f68e270]
+                    - cell [ref=f68e271]:
+                      - button "Editar Sistema Administrativo Cabina / Java 8" [ref=f68e272] [cursor=pointer]:
+                        - generic [ref=f68e275]: Editar
+                  - row [ref=f68e276]:
+                    - cell "Sistema Administrativo Cabina" [ref=f68e277]
+                    - cell "JavaFX / OpenJFX" [ref=f68e278]
+                    - cell "—" [ref=f68e279]
+                    - cell "NO" [ref=f68e280]
+                    - cell [ref=f68e281]:
+                      - button "Editar Sistema Administrativo Cabina / JavaFX / OpenJFX" [ref=f68e282] [cursor=pointer]:
+                        - generic [ref=f68e285]: Editar
+                  - row [ref=f68e286]:
+                    - cell "SACDB.QUALITAS" [ref=f68e287]
+                    - cell "Oracle 12c" [ref=f68e288]
+                    - cell "—" [ref=f68e289]
+                    - cell "NO" [ref=f68e290]
+                    - cell [ref=f68e291]:
+                      - button "Editar SACDB.QUALITAS / Oracle 12c" [ref=f68e292] [cursor=pointer]:
+                        - generic [ref=f68e295]: Editar
+                  - row [ref=f68e296]:
+                    - cell "SACDB.QUALITAS" [ref=f68e297]
+                    - cell "GOLDEN GATE" [ref=f68e298]
+                    - cell "—" [ref=f68e299]
+                    - cell "NO" [ref=f68e300]
+                    - cell [ref=f68e301]:
+                      - button "Editar SACDB.QUALITAS / GOLDEN GATE" [ref=f68e302] [cursor=pointer]:
+                        - generic [ref=f68e305]: Editar
+                  - row [ref=f68e306]:
+                    - cell "QcolAPI" [ref=f68e307]
+                    - cell "JasperReports" [ref=f68e308]
+                    - cell "—" [ref=f68e309]
+                    - cell "NO" [ref=f68e310]
+                    - cell [ref=f68e311]:
+                      - button "Editar QcolAPI / JasperReports" [ref=f68e312] [cursor=pointer]:
+                        - generic [ref=f68e315]: Editar
+                  - row [ref=f68e316]:
+                    - cell "QcolAPI" [ref=f68e317]
+                    - cell "MyBatis" [ref=f68e318]
+                    - cell "—" [ref=f68e319]
+                    - cell "NO" [ref=f68e320]
+                    - cell [ref=f68e321]:
+                      - button "Editar QcolAPI / MyBatis" [ref=f68e322] [cursor=pointer]:
+                        - generic [ref=f68e325]: Editar
+                  - row [ref=f68e326]:
+                    - cell "QcolAPI" [ref=f68e327]
+                    - cell "Spring Boot 2.7" [ref=f68e328]
+                    - cell "—" [ref=f68e329]
+                    - cell "NO" [ref=f68e330]
+                    - cell [ref=f68e331]:
+                      - button "Editar QcolAPI / Spring Boot 2.7" [ref=f68e332] [cursor=pointer]:
+                        - generic [ref=f68e335]: Editar
+                  - row [ref=f68e336]:
+                    - cell "QcolAPI" [ref=f68e337]
+                    - cell "Spring Secuity 5.7" [ref=f68e338]
+                    - cell "—" [ref=f68e339]
+                    - cell "NO" [ref=f68e340]
+                    - cell [ref=f68e341]:
+                      - button "Editar QcolAPI / Spring Secuity 5.7" [ref=f68e342] [cursor=pointer]:
+                        - generic [ref=f68e345]: Editar
+                  - row [ref=f68e346]:
+                    - cell "QcolAPI" [ref=f68e347]
+                    - cell "Java 8" [ref=f68e348]
+                    - cell "—" [ref=f68e349]
+                    - cell "NO" [ref=f68e350]
+                    - cell [ref=f68e351]:
+                      - button "Editar QcolAPI / Java 8" [ref=f68e352] [cursor=pointer]:
+                        - generic [ref=f68e355]: Editar
+                  - row [ref=f68e356]:
+                    - cell "QcolDB" [ref=f68e357]
+                    - cell "Oracle 12c" [ref=f68e358]
+                    - cell "—" [ref=f68e359]
+                    - cell "NO" [ref=f68e360]
+                    - cell [ref=f68e361]:
+                      - button "Editar QcolDB / Oracle 12c" [ref=f68e362] [cursor=pointer]:
+                        - generic [ref=f68e365]: Editar
+                  - row [ref=f68e366]:
+                    - cell "PMQ Gruas proveedores" [ref=f68e367]
+                    - cell "Angular 17" [ref=f68e368]
+                    - cell "—" [ref=f68e369]
+                    - cell "NO" [ref=f68e370]
+                    - cell [ref=f68e371]:
+                      - button "Editar PMQ Gruas proveedores / Angular 17" [ref=f68e372] [cursor=pointer]:
+                        - generic [ref=f68e375]: Editar
+                  - row [ref=f68e376]:
+                    - cell "QAsistencia" [ref=f68e377]
+                    - cell "Vue 2" [ref=f68e378]
+                    - cell "—" [ref=f68e379]
+                    - cell "NO" [ref=f68e380]
+                    - cell [ref=f68e381]:
+                      - button "Editar QAsistencia / Vue 2" [ref=f68e382] [cursor=pointer]:
+                        - generic [ref=f68e385]: Editar
+                  - row [ref=f68e386]:
+                    - cell "PMQAPI" [ref=f68e387]
+                    - cell "Java 8" [ref=f68e388]
+                    - cell "—" [ref=f68e389]
+                    - cell "NO" [ref=f68e390]
+                    - cell [ref=f68e391]:
+                      - button "Editar PMQAPI / Java 8" [ref=f68e392] [cursor=pointer]:
+                        - generic [ref=f68e395]: Editar
+                  - row [ref=f68e396]:
+                    - cell "PMQDB" [ref=f68e397]
+                    - cell "GOLDEN GATE" [ref=f68e398]
+                    - cell "—" [ref=f68e399]
+                    - cell "NO" [ref=f68e400]
+                    - cell [ref=f68e401]:
+                      - button "Editar PMQDB / GOLDEN GATE" [ref=f68e402] [cursor=pointer]:
+                        - generic [ref=f68e405]: Editar
+                  - row [ref=f68e406]:
+                    - cell "PMQDB" [ref=f68e407]
+                    - cell "Oracle 12c" [ref=f68e408]
+                    - cell "—" [ref=f68e409]
+                    - cell "NO" [ref=f68e410]
+                    - cell [ref=f68e411]:
+                      - button "Editar PMQDB / Oracle 12c" [ref=f68e412] [cursor=pointer]:
+                        - generic [ref=f68e415]: Editar
+                  - row [ref=f68e416]:
+                    - cell "QUALIBUS" [ref=f68e417]
+                    - cell "Spring Secuity 5.7" [ref=f68e418]
+                    - cell "—" [ref=f68e419]
+                    - cell "NO" [ref=f68e420]
+                    - cell [ref=f68e421]:
+                      - button "Editar QUALIBUS / Spring Secuity 5.7" [ref=f68e422] [cursor=pointer]:
+                        - generic [ref=f68e425]: Editar
+                  - row [ref=f68e426]:
+                    - cell "QUALIBUS" [ref=f68e427]
+                    - cell "Spring Boot 2.7" [ref=f68e428]
+                    - cell "—" [ref=f68e429]
+                    - cell "NO" [ref=f68e430]
+                    - cell [ref=f68e431]:
+                      - button "Editar QUALIBUS / Spring Boot 2.7" [ref=f68e432] [cursor=pointer]:
+                        - generic [ref=f68e435]: Editar
+                  - row [ref=f68e436]:
+                    - cell "QUALIBUS" [ref=f68e437]
+                    - cell "MyBatis" [ref=f68e438]
+                    - cell "—" [ref=f68e439]
+                    - cell "NO" [ref=f68e440]
+                    - cell [ref=f68e441]:
+                      - button "Editar QUALIBUS / MyBatis" [ref=f68e442] [cursor=pointer]:
+                        - generic [ref=f68e445]: Editar
+                  - row [ref=f68e446]:
+                    - cell "QUALIBUS" [ref=f68e447]
+                    - cell "JasperReports" [ref=f68e448]
+                    - cell "—" [ref=f68e449]
+                    - cell "NO" [ref=f68e450]
+                    - cell [ref=f68e451]:
+                      - button "Editar QUALIBUS / JasperReports" [ref=f68e452] [cursor=pointer]:
+                        - generic [ref=f68e455]: Editar
+                  - row [ref=f68e456]:
+                    - cell "QUALIBUS" [ref=f68e457]
+                    - cell "JUnit 5.8.2" [ref=f68e458]
+                    - cell "—" [ref=f68e459]
+                    - cell "NO" [ref=f68e460]
+                    - cell [ref=f68e461]:
+                      - button "Editar QUALIBUS / JUnit 5.8.2" [ref=f68e462] [cursor=pointer]:
+                        - generic [ref=f68e465]: Editar
+                  - row [ref=f68e466]:
+                    - cell "TomaLL" [ref=f68e467]
+                    - cell "API Google Maps 17" [ref=f68e468]
+                    - cell "—" [ref=f68e469]
+                    - cell "NO" [ref=f68e470]
+                    - cell [ref=f68e471]:
+                      - button "Editar TomaLL / API Google Maps 17" [ref=f68e472] [cursor=pointer]:
+                        - generic [ref=f68e475]: Editar
+                  - row [ref=f68e476]:
+                    - cell "TomaLL" [ref=f68e477]
+                    - cell "Angular 17" [ref=f68e478]
+                    - cell "—" [ref=f68e479]
+                    - cell "NO" [ref=f68e480]
+                    - cell [ref=f68e481]:
+                      - button "Editar TomaLL / Angular 17" [ref=f68e482] [cursor=pointer]:
+                        - generic [ref=f68e485]: Editar
+                  - row [ref=f68e486]:
+                    - cell "TomaLL" [ref=f68e487]
+                    - cell "Angular CLI" [ref=f68e488]
+                    - cell "—" [ref=f68e489]
+                    - cell "NO" [ref=f68e490]
+                    - cell [ref=f68e491]:
+                      - button "Editar TomaLL / Angular CLI" [ref=f68e492] [cursor=pointer]:
+                        - generic [ref=f68e495]: Editar
+                  - row [ref=f68e496]:
+                    - cell "WsToma" [ref=f68e497]
+                    - cell "Spring Secuity 5.7" [ref=f68e498]
+                    - cell "—" [ref=f68e499]
+                    - cell "NO" [ref=f68e500]
+                    - cell [ref=f68e501]:
+                      - button "Editar WsToma / Spring Secuity 5.7" [ref=f68e502] [cursor=pointer]:
+                        - generic [ref=f68e505]: Editar
+                  - row [ref=f68e506]:
+                    - cell "WsToma" [ref=f68e507]
+                    - cell "Spring Boot 2.7" [ref=f68e508]
+                    - cell "—" [ref=f68e509]
+                    - cell "NO" [ref=f68e510]
+                    - cell [ref=f68e511]:
+                      - button "Editar WsToma / Spring Boot 2.7" [ref=f68e512] [cursor=pointer]:
+                        - generic [ref=f68e515]: Editar
+                  - row [ref=f68e516]:
+                    - cell "WsToma" [ref=f68e517]
+                    - cell "Java 8" [ref=f68e518]
+                    - cell "—" [ref=f68e519]
+                    - cell "NO" [ref=f68e520]
+                    - cell [ref=f68e521]:
+                      - button "Editar WsToma / Java 8" [ref=f68e522] [cursor=pointer]:
+                        - generic [ref=f68e525]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f68e180]:
+          - generic [ref=f68e181]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f68e182]: Catálogo de arquitectura
+  - dialog "Nuevo stack tecnológico" [ref=f68e527]:
+    - generic [ref=f68e529]:
+      - generic [ref=f68e530]: Nuevo stack tecnológico
+      - button [ref=f68e533] [cursor=pointer]
+    - generic [ref=f68e536]:
+      - paragraph [ref=f68e537]: Asocia una o varias tecnologías a un componente.
+      - generic [ref=f68e538]:
+        - generic [ref=f68e539]:
+          - generic [ref=f68e540]:
+            - generic [ref=f68e541]: Componente *
+            - generic [ref=f68e542] [cursor=pointer]:
+              - combobox "Selecciona un componente" [active] [ref=f68e543]
+              - button "dropdown trigger" [ref=f68e544]
+          - generic [ref=f68e547]:
+            - generic [ref=f68e548]: Principal *
+            - generic [ref=f68e549] [cursor=pointer]:
+              - combobox "NO" [ref=f68e550]
+              - button "dropdown trigger" [ref=f68e551]
+        - generic [ref=f68e554]:
+          - generic [ref=f68e555]: Tecnologías *
+          - paragraph [ref=f68e556]: Selecciona una o varias tecnologías aún no asociadas al componente.
+          - generic [ref=f68e557]: Primero selecciona un componente.
+        - generic [ref=f68e562]:
+          - button "Cancelar" [ref=f68e564] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f68e567]

@@ -1,0 +1,220 @@
+- generic [ref=f88e1]:
+  - generic [ref=f88e3]:
+    - link "Saltar al contenido" [ref=f88e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f88e5]:
+      - complementary "Navegación principal" [ref=f88e6]:
+        - link "Qualitas Systems, inicio" [ref=f88e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f88e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f88e9]:
+          - generic [ref=f88e10]:
+            - generic [ref=f88e11]:
+              - button "Inicio" [expanded] [ref=f88e12] [cursor=pointer]
+              - group "Inicio" [ref=f88e20]:
+                - link "Dashboard" [ref=f88e21] [cursor=pointer]:
+                  - /url: /dashboard
+                - link "Explorar dependencias" [ref=f88e25] [cursor=pointer]:
+                  - /url: /explorador-dependencias
+                - link "Arquitectura" [ref=f88e29] [cursor=pointer]:
+                  - /url: /component-diagram
+                - link "Búsqueda de componentes" [ref=f88e33] [cursor=pointer]:
+                  - /url: /busqueda-componentes
+            - generic [ref=f88e37]:
+              - button "Catálogos" [expanded] [ref=f88e38] [cursor=pointer]
+              - group "Catálogos" [ref=f88e46]:
+                - link "Tecnología" [ref=f88e47] [cursor=pointer]:
+                  - /url: /catalogos/technology
+                - link "Tipos de dependencia" [ref=f88e51] [cursor=pointer]:
+                  - /url: /catalogos/dependency_type
+                - link "Personas" [ref=f88e55] [cursor=pointer]:
+                  - /url: /catalogos/person
+                - link "Roles de responsabilidad" [ref=f88e59] [cursor=pointer]:
+                  - /url: /catalogos/responsibility_role
+                - link "Áreas" [ref=f88e63] [cursor=pointer]:
+                  - /url: /catalogos/area
+            - generic [ref=f88e67]:
+              - button "Componentes" [expanded] [ref=f88e68] [cursor=pointer]
+              - group "Componentes" [ref=f88e76]:
+                - link "Componentes" [ref=f88e77] [cursor=pointer]:
+                  - /url: /catalogos/catalog_component
+                - link "Sistemas" [ref=f88e81] [cursor=pointer]:
+                  - /url: /catalogos/system_detail
+                - link "APIs" [ref=f88e85] [cursor=pointer]:
+                  - /url: /catalogos/api_detail
+                - link "Bases de datos" [ref=f88e89] [cursor=pointer]:
+                  - /url: /catalogos/database_detail
+                - link "Infraestructura" [ref=f88e93] [cursor=pointer]:
+                  - /url: /catalogos/infrastructure_detail
+                - link "Stack tecnológico" [ref=f88e97] [cursor=pointer]:
+                  - /url: /catalogos/component_technology
+            - generic [ref=f88e101]:
+              - button "Dependencias" [expanded] [ref=f88e102] [cursor=pointer]
+              - group "Dependencias" [ref=f88e110]:
+                - link "Dependencias" [ref=f88e111] [cursor=pointer]:
+                  - /url: /catalogos/dependency
+                - link "Flujos de datos" [ref=f88e115] [cursor=pointer]:
+                  - /url: /catalogos/data_flow
+                - link "Despliegues" [ref=f88e119] [cursor=pointer]:
+                  - /url: /catalogos/system_deployment
+                - link "Responsables de sistemas" [ref=f88e123] [cursor=pointer]:
+                  - /url: /catalogos/system_responsibility
+        - generic [ref=f88e127]:
+          - generic [ref=f88e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f88e129] [cursor=pointer]
+      - generic [ref=f88e134]:
+        - banner [ref=f88e135]:
+          - generic [ref=f88e136]:
+            - generic [ref=f88e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f88e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f88e140]: AD
+            - generic [ref=f88e141]: Administrador
+        - main [ref=f88e142]:
+          - generic [ref=f88e143]:
+            - generic "Sistemas" [ref=f88e144]:
+              - generic [ref=f88e145]:
+                - generic [ref=f88e146]:
+                  - heading "Sistemas" [level=1] [ref=f88e150]
+                  - paragraph [ref=f88e151]: Objetivo, propiedad, criticidad y ciclo de vida de cada sistema.
+                  - paragraph [ref=f88e186]: 6 registros
+                - button "Nuevo registro" [ref=f88e153] [cursor=pointer]
+            - generic [ref=f88e157]:
+              - generic [ref=f88e159]:
+                - paragraph [ref=f88e187]: 6 registros
+                - generic [ref=f88e160]:
+                  - textbox "Buscar registros" [ref=f88e162]:
+                    - /placeholder: Buscar registros…
+                  - button "Limpiar" [disabled] [ref=f88e164]
+              - table [ref=f88e172]:
+                - rowgroup [ref=f88e173]:
+                  - row [ref=f88e174]:
+                    - columnheader "Sistema" [ref=f88e175]
+                    - columnheader "Objetivo de negocio" [ref=f88e176]
+                    - columnheader "Área propietaria" [ref=f88e177]
+                    - columnheader "Criticidad" [ref=f88e178]
+                    - columnheader "Estado" [ref=f88e179]
+                    - columnheader "Puesta en producción" [ref=f88e180]
+                    - columnheader "Fin de vida" [ref=f88e181]
+                    - columnheader "Acciones" [ref=f88e182]
+                - rowgroup [ref=f88e188]:
+                  - row [ref=f88e189]:
+                    - cell "Sistema Administrativo Cabina" [ref=f88e190]
+                    - cell "Sistema Administrativo Cabina" [ref=f88e191]
+                    - cell "PEEO" [ref=f88e192]
+                    - cell "—" [ref=f88e193]
+                    - cell "ACTIVO" [ref=f88e194]
+                    - cell "2026-11-02" [ref=f88e195]
+                    - cell "—" [ref=f88e196]
+                    - cell [ref=f88e197]:
+                      - button "Editar Sistema Administrativo Cabina" [ref=f88e198] [cursor=pointer]:
+                        - generic [ref=f88e201]: Editar
+                  - row [ref=f88e202]:
+                    - cell "TomaLL" [ref=f88e203]
+                    - cell "TomaLL" [ref=f88e204]
+                    - cell "PEEO" [ref=f88e205]
+                    - cell "CRÍTICA" [ref=f88e206]
+                    - cell "ACTIVO" [ref=f88e207]
+                    - cell "2026-11-02" [ref=f88e208]
+                    - cell "—" [ref=f88e209]
+                    - cell [ref=f88e210]:
+                      - button "Editar TomaLL" [ref=f88e211] [cursor=pointer]:
+                        - generic [ref=f88e214]: Editar
+                  - row [ref=f88e215]:
+                    - cell "QAsistencia" [ref=f88e216]
+                    - cell "QAsistencia" [ref=f88e217]
+                    - cell "PEEO" [ref=f88e218]
+                    - cell "CRÍTICA" [ref=f88e219]
+                    - cell "ACTIVO" [ref=f88e220]
+                    - cell "2026-11-01" [ref=f88e221]
+                    - cell "—" [ref=f88e222]
+                    - cell [ref=f88e223]:
+                      - button "Editar QAsistencia" [ref=f88e224] [cursor=pointer]:
+                        - generic [ref=f88e227]: Editar
+                  - row [ref=f88e228]:
+                    - cell "Qcolision" [ref=f88e229]
+                    - cell "Qcolision" [ref=f88e230]
+                    - cell "PEEO" [ref=f88e231]
+                    - cell "CRÍTICA" [ref=f88e232]
+                    - cell "ACTIVO" [ref=f88e233]
+                    - cell "2026-11-01" [ref=f88e234]
+                    - cell "—" [ref=f88e235]
+                    - cell [ref=f88e236]:
+                      - button "Editar Qcolision" [ref=f88e237] [cursor=pointer]:
+                        - generic [ref=f88e240]: Editar
+                  - row [ref=f88e241]:
+                    - cell "PMQ Gruas proveedores" [ref=f88e242]
+                    - cell "PMQ Gruas proveedores" [ref=f88e243]
+                    - cell "PEEO" [ref=f88e244]
+                    - cell "ALTA" [ref=f88e245]
+                    - cell "ACTIVO" [ref=f88e246]
+                    - cell "2026-11-02" [ref=f88e247]
+                    - cell "—" [ref=f88e248]
+                    - cell [ref=f88e249]:
+                      - button "Editar PMQ Gruas proveedores" [ref=f88e250] [cursor=pointer]:
+                        - generic [ref=f88e253]: Editar
+                  - row [ref=f88e254]:
+                    - cell "QRedProveedores Prueba" [ref=f88e255]
+                    - cell "—" [ref=f88e256]
+                    - cell "—" [ref=f88e257]
+                    - cell "—" [ref=f88e258]
+                    - cell "ACTIVO" [ref=f88e259]
+                    - cell "—" [ref=f88e260]
+                    - cell "—" [ref=f88e261]
+                    - cell [ref=f88e262]:
+                      - button "Editar QRedProveedores Prueba" [ref=f88e263] [cursor=pointer]:
+                        - generic [ref=f88e266]: Editar
+            - generic:
+              - alertdialog
+        - contentinfo [ref=f88e183]:
+          - generic [ref=f88e184]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f88e185]: Catálogo de arquitectura
+  - dialog "Editar detalle de sistema" [ref=f88e268]:
+    - generic [ref=f88e270]:
+      - generic [ref=f88e271]: Editar detalle de sistema
+      - button [ref=f88e274] [cursor=pointer]
+    - generic [ref=f88e277]:
+      - paragraph [ref=f88e278]: Actualiza los datos del sistema seleccionado.
+      - generic [ref=f88e279]:
+        - generic [ref=f88e280]:
+          - generic [ref=f88e281]:
+            - generic [ref=f88e282]: Componente SISTEMA *
+            - generic:
+              - combobox "Sistema Administrativo Cabina" [disabled]
+              - button "dropdown trigger"
+            - generic [ref=f88e283]: Solo componentes tipo SISTEMA activos y sin detalle asociado.
+          - generic [ref=f88e284]:
+            - generic [ref=f88e285]: Estado *
+            - generic [ref=f88e286] [cursor=pointer]:
+              - combobox "ACTIVO" [active] [ref=f88e287]
+              - button "dropdown trigger" [ref=f88e288]
+          - generic [ref=f88e291]:
+            - generic [ref=f88e292]: Criticidad
+            - generic [ref=f88e293] [cursor=pointer]:
+              - combobox "Sin definir" [ref=f88e294]
+              - button "dropdown trigger" [ref=f88e295]
+          - generic [ref=f88e298]:
+            - generic [ref=f88e299]: Área propietaria
+            - generic [ref=f88e300] [cursor=pointer]:
+              - combobox "PEEO" [ref=f88e301]
+              - button "dropdown trigger" [ref=f88e304]
+          - generic [ref=f88e307]:
+            - generic [ref=f88e308]: Puesta en producción
+            - generic [ref=f88e310]:
+              - combobox "Puesta en producción" [ref=f88e311]: 02/11/2026
+              - button "Abrir calendario" [ref=f88e312] [cursor=pointer]
+          - generic [ref=f88e315]:
+            - generic [ref=f88e316]: Fin de vida
+            - generic [ref=f88e318]:
+              - combobox "Fin de vida" [ref=f88e319]
+              - button "Abrir calendario" [ref=f88e320] [cursor=pointer]
+          - generic [ref=f88e323]:
+            - generic [ref=f88e324]: Objetivo de negocio
+            - textbox "Objetivo de negocio" [ref=f88e325]:
+              - /placeholder: Ingresa objetivo de negocio
+              - text: Sistema Administrativo Cabina
+        - generic [ref=f88e326]:
+          - button "Eliminar" [ref=f88e328] [cursor=pointer]
+          - generic [ref=f88e330]:
+            - button "Cancelar" [ref=f88e332] [cursor=pointer]
+            - button "Guardar cambios" [ref=f88e335] [cursor=pointer]

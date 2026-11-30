@@ -5,6 +5,7 @@ import { providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
+import { qualitasLocale } from './theme/qualitas-locale';
 import { QualitasPreset } from './theme/qualitas-preset';
 
 export const appConfig: ApplicationConfig = {
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
           darkModeSelector: false,
         },
       },
+      translation: qualitasLocale,
     }),
   ],
 };

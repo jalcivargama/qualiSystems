@@ -24,7 +24,7 @@
       severity="secondary"
       [outlined]="true"
       size="small"
-      [disabled]="!hasQuery()"
+      [disabled]="!canClear()"
       (onClick)="clear()"
     />
   </div>

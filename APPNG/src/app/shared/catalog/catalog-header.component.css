@@ -21,6 +21,7 @@
   gap: 12px;
 }
 
+.module-icon,
 :host ::ng-deep [catalogIcon] {
   flex: none;
   fill: none;

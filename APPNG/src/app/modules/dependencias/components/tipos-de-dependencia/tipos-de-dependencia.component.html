@@ -1,11 +1,9 @@
 ﻿<app-catalog-header
   title="Tipos de dependencia"
   description="Mecanismos de comunicación entre los componentes."
+  icon="dependency-type"
   [count]="loading() ? null : rows().length"
 >
-  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
-    <path d="M4.8 3.2v9.6M4.8 4.4h5.2M4.8 11.6h5.2M11.2 4.4a1.2 1.2 0 1 0 .01 0M11.2 11.6a1.2 1.2 0 1 0 .01 0" />
-  </svg>
   <button type="button" (click)="openCreate()">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M8 3.2v9.6M3.2 8h9.6" />
@@ -107,7 +105,7 @@
       <div class="catalog-field">
         <label for="field-typeCode">Código <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-typeCode"
           name="typeCode"
           type="text"
@@ -121,7 +119,7 @@
       <div class="catalog-field">
         <label for="field-typeName">Nombre <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-typeName"
           name="typeName"
           type="text"

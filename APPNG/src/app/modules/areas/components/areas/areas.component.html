@@ -1,11 +1,9 @@
 <app-catalog-header
   title="Áreas"
   description="Catálogo de áreas organizacionales y su persona de contacto."
+  icon="areas"
   [count]="loading() ? null : rows().length"
 >
-  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
-    <path d="M2.8 13.6V3.2h6.2v10.4M9 13.6V6.4h4.2v7.2M4.4 5.6h2.2M4.4 8.2h2.2M10.4 8.6h1.4M2.8 13.6h10.4" />
-  </svg>
   <button type="button" (click)="openCreate()">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M8 3.2v9.6M3.2 8h9.6" />
@@ -112,7 +110,7 @@
       <div class="catalog-field">
         <label for="field-areaName">Nombre <abbr title="obligatorio">*</abbr></label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-areaName"
           name="areaName"
           type="text"
@@ -133,7 +131,7 @@
       <div class="catalog-field">
         <label for="field-acronym">Acrónimo</label>
         <input
-          pInputText
+          pInputText pSize="small" fluid
           id="field-acronym"
           name="acronym"
           type="text"
@@ -155,7 +153,7 @@
       <div class="catalog-field is-wide">
         <label for="field-description">Descripción</label>
         <textarea
-          pTextarea
+          pTextarea pSize="small" fluid
           id="field-description"
           name="description"
           [(ngModel)]="form.description"
@@ -173,7 +171,7 @@
       </div>
       <div class="catalog-field is-wide">
         <label for="field-contactPersonId">Persona de contacto</label>
-        <p-select
+        <p-select size="small" [fluid]="true"
           inputId="field-contactPersonId"
           [options]="peopleOptions()"
           optionLabel="label"

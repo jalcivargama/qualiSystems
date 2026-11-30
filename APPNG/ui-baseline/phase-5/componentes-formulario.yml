@@ -1,0 +1,50 @@
+- generic [ref=f63e1]:
+  - generic [ref=f63e3]:
+    - link "Saltar al contenido" [ref=f63e4] [cursor=pointer]:
+      - /url: "#contenido"
+    - generic [ref=f63e5]:
+      - complementary "Navegación principal" [ref=f63e6]:
+        - link "Qualitas Systems, inicio" [ref=f63e7] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=f63e8]: Qualitas/systems
+        - navigation "Módulos" [ref=f63e9]:
+          - generic [ref=f63e10]:
+            - generic [ref=f63e11]
+            - generic [ref=f63e37]
+            - generic [ref=f63e67]
+            - generic [ref=f63e101]
+        - generic [ref=f63e127]:
+          - generic [ref=f63e128]: v1.2.0
+          - button "Colapsar" [expanded] [ref=f63e129] [cursor=pointer]
+      - generic [ref=f63e134]:
+        - banner [ref=f63e135]:
+          - generic [ref=f63e136]:
+            - generic [ref=f63e138]: Ambiente
+            - text: DEMO
+          - button "Cuenta de Administrador" [ref=f63e139] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f63e140]: AD
+            - generic [ref=f63e141]: Administrador
+        - main [ref=f63e142]:
+          - generic [ref=f63e143]:
+            - generic "Componentes" [ref=f63e144]
+            - generic [ref=f63e157]
+            - generic
+        - contentinfo [ref=f63e189]:
+          - generic [ref=f63e190]: © 2026 Qualitas Systems · v1.2.0
+          - generic [ref=f63e191]: Catálogo de arquitectura
+  - dialog "Nuevo componente" [ref=f63e400]:
+    - generic [ref=f63e402]:
+      - generic [ref=f63e403]: Nuevo componente
+      - button [ref=f63e406] [cursor=pointer]
+    - generic [ref=f63e409]:
+      - paragraph [ref=f63e410]: Puedes agregar hasta 3 componentes, uno de cada tipo.
+      - generic [ref=f63e411]:
+        - generic [ref=f63e412]:
+          - generic [ref=f63e413]:
+            - paragraph [ref=f63e414]: Componentes
+            - paragraph [ref=f63e415]: 0 de 3 · Solo un Sistema, una API y una Base de Datos.
+          - paragraph [ref=f63e416]: Aún no has añadido componentes.
+          - button "Añadir componente" [active] [ref=f63e419] [cursor=pointer]
+        - generic [ref=f63e422]:
+          - button "Cancelar" [ref=f63e424] [cursor=pointer]
+          - button "Crear registro" [disabled] [ref=f63e427]
