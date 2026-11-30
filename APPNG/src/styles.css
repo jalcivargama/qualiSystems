@@ -1,3 +1,5 @@
+@import './styles/catalog-pattern.css';
+
 :root {
   --brand-primary: #902a7d;
   --brand-primary-dark: #702063;
@@ -6,7 +8,12 @@
   --brand-secondary-dark: #00717a;
   --brand-secondary-soft: #eaf6f7;
   --text: #302934;
+  --text-muted: #4f4852;
   --surface: #f7f6f8;
+  --line: #e6e1e8;
+  --line-soft: #eeeaf0;
+  --wash: #faf9fa;
+  --module-header-gradient: linear-gradient(100deg, #4a164f 0%, #702063 24%, #902a7d 46%, #315ea8 72%, #00949f 100%);
   --status-success: #16a34a;
   --status-warning: #d97706;
   --status-danger: #dc2626;

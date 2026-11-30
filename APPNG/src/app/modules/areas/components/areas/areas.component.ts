@@ -17,6 +17,10 @@ import {
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { PeopleService } from '../../../personas-y-roles/components/personas/people.service';
 import { Person } from '../../../personas-y-roles/components/personas/models/person.model';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { AreasService } from './areas.service';
 import { CatalogArea } from './models/catalog-area.model';
 
@@ -37,7 +41,20 @@ type FieldErrors = {
 
 @Component({
   selector: 'app-areas',
-  imports: [FormsModule, TableModule, Dialog, Button, InputText, Textarea, Select, ConfirmDialog],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
   providers: [ConfirmationService],
   templateUrl: './areas.component.html',
   styleUrl: './areas.component.css',
@@ -77,15 +94,6 @@ export class AreasComponent implements OnInit {
     );
   });
 
-  readonly hasActiveFilter = computed(() => this.searchTerm().trim().length > 0);
-
-  readonly resultLabel = computed(() => {
-    const total = this.rows().length;
-    const shown = this.filteredRows().length;
-    const noun = total === 1 ? 'registro' : 'registros';
-    return shown === total ? `${total} ${noun}` : `${shown} de ${total} ${noun}`;
-  });
-
   readonly peopleOptions = computed<SearchableSelectOption[]>(() =>
     this.people()
       .filter((person) => person.personId != null)
@@ -115,10 +123,6 @@ export class AreasComponent implements OnInit {
     const name = person.fullName?.trim() || String(person.personId ?? '—');
     const email = person.email?.trim();
     return email ? `${name} (${email})` : name;
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
   }
 
   openCreate(): void {

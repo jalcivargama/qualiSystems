@@ -1,0 +1,31 @@
+<div class="toolbar">
+  @if (!loading()) {
+    <p class="count">{{ resultLabel() }}</p>
+  }
+  <div class="toolbar-filters">
+    <ng-content select="[catalogFilters]" />
+    <label class="search">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M7.1 3.1a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4M10.2 10.2 13.4 13.4" />
+      </svg>
+      <input
+        pInputText
+        name="search"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        [placeholder]="placeholder()"
+        [attr.aria-label]="searchLabel()"
+        autocomplete="off"
+      />
+    </label>
+    <ng-content select="[catalogActions]" />
+    <p-button
+      label="Limpiar"
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      [disabled]="!hasQuery()"
+      (onClick)="clear()"
+    />
+  </div>
+</div>

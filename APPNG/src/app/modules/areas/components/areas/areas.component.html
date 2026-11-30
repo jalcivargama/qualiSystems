@@ -1,57 +1,30 @@
-<header class="module-head">
-  <div class="module-copy">
-    <div class="module-title">
-      <svg class="module-icon" viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
-        <path d="M2.8 13.6V3.2h6.2v10.4M9 13.6V6.4h4.2v7.2M4.4 5.6h2.2M4.4 8.2h2.2M10.4 8.6h1.4M2.8 13.6h10.4" />
-      </svg>
-      <h1>Áreas</h1>
-    </div>
-    <p>Catálogo de áreas organizacionales y su persona de contacto.</p>
-    @if (!loading()) {
-      <p class="module-count">{{ rows().length }} {{ rows().length === 1 ? 'registro' : 'registros' }}</p>
-    }
-  </div>
-  <button class="module-action" type="button" (click)="openCreate()">
+<app-catalog-header
+  title="Áreas"
+  description="Catálogo de áreas organizacionales y su persona de contacto."
+  [count]="loading() ? null : rows().length"
+>
+  <svg catalogIcon viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
+    <path d="M2.8 13.6V3.2h6.2v10.4M9 13.6V6.4h4.2v7.2M4.4 5.6h2.2M4.4 8.2h2.2M10.4 8.6h1.4M2.8 13.6h10.4" />
+  </svg>
+  <button type="button" (click)="openCreate()">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M8 3.2v9.6M3.2 8h9.6" />
     </svg>
     Nueva área
   </button>
-</header>
+</app-catalog-header>
 
-<section class="table-wrap" [attr.aria-busy]="loading()">
-  <div class="toolbar">
-    @if (!loading()) {
-      <p class="count">{{ resultLabel() }}</p>
-    }
-    <div class="toolbar-filters">
-    <label class="search">
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-        <path d="M7.1 3.1a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4M10.2 10.2 13.4 13.4" />
-      </svg>
-      <input
-        pInputText
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros…"
-        aria-label="Buscar registros"
-        autocomplete="off"
-      />
-    </label>
-    <p-button
-      label="Limpiar"
-      severity="secondary"
-      [outlined]="true"
-      size="small"
-      [disabled]="!hasActiveFilter()"
-      (onClick)="clearSearch()"
-    />
-    </div>
-  </div>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
   <p-table
     [value]="filteredRows()"
     [loading]="loading()"
-    styleClass="areas-grid"
+    styleClass="catalog-grid"
     responsiveLayout="scroll"
     [tableStyle]="{ 'min-width': '40rem' }"
   >
@@ -61,7 +34,7 @@
         <th>Acrónimo</th>
         <th>Descripción</th>
         <th>Contacto</th>
-        <th class="col-actions">Acciones</th>
+        <th class="catalog-col-actions">Acciones</th>
       </tr>
     </ng-template>
     <ng-template #body let-row>
@@ -70,9 +43,9 @@
         <td>{{ row.acronym || '—' }}</td>
         <td>{{ row.description || '—' }}</td>
         <td>{{ personName(row.contactPersonId) }}</td>
-        <td class="col-actions">
+        <td class="catalog-col-actions">
           <button
-            class="row-edit"
+            class="catalog-row-action"
             type="button"
             [attr.aria-label]="'Editar ' + (row.areaName || 'área')"
             (click)="openEdit(row)"
@@ -87,29 +60,28 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td class="empty" colspan="5">
+        <td colspan="5">
           @if (loading()) {
-            <strong>Cargando áreas…</strong>
+            <app-catalog-state heading="Cargando áreas…" />
           } @else if (loadError()) {
-            <strong role="alert">{{ loadError() }}</strong>
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
           } @else if (searchTerm()) {
-            <strong>No encontramos resultados</strong>
-            <span>Prueba con otro término de búsqueda.</span>
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
           } @else {
-            <strong>Sin registros</strong>
-            <span>Crea la primera área para comenzar.</span>
-            <button class="row-edit" type="button" (click)="openCreate()">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                <path d="M8 3.2v9.6M3.2 8h9.6" />
-              </svg>
-              Nueva área
-            </button>
+            <app-catalog-state heading="Sin registros" detail="Crea la primera área para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Nueva área
+              </button>
+            </app-catalog-state>
           }
         </td>
       </tr>
     </ng-template>
   </p-table>
-</section>
+</app-catalog-surface>
 
 <p-dialog
   [visible]="modalOpen()"
@@ -124,11 +96,11 @@
   [style]="{ width: 'min(40rem, calc(100vw - 2rem))' }"
 >
   <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
-    <span class="dialog-title" [id]="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
       {{ isEditing() ? 'Editar área' : 'Nueva área' }}
     </span>
   </ng-template>
-  <p class="dialog-copy">
+  <p class="catalog-dialog-copy">
     {{
       isEditing()
         ? 'Actualiza la descripción, acrónimo y contacto. El nombre no se puede cambiar.'
@@ -136,8 +108,8 @@
     }}
   </p>
   <form (ngSubmit)="save()">
-    <div class="form-grid">
-      <div class="field">
+    <div class="catalog-form">
+      <div class="catalog-field">
         <label for="field-areaName">Nombre <abbr title="obligatorio">*</abbr></label>
         <input
           pInputText
@@ -155,10 +127,10 @@
           [attr.aria-describedby]="fieldErrors().areaName ? 'error-areaName' : null"
         />
         @if (fieldErrors().areaName) {
-          <small id="error-areaName" class="field-error">{{ fieldErrors().areaName }}</small>
+          <small id="error-areaName" class="catalog-field-error">{{ fieldErrors().areaName }}</small>
         }
       </div>
-      <div class="field">
+      <div class="catalog-field">
         <label for="field-acronym">Acrónimo</label>
         <input
           pInputText
@@ -177,10 +149,10 @@
           (paste)="transformPasteToUpper($event, 50)"
         />
         @if (fieldErrors().acronym) {
-          <small id="error-acronym" class="field-error">{{ fieldErrors().acronym }}</small>
+          <small id="error-acronym" class="catalog-field-error">{{ fieldErrors().acronym }}</small>
         }
       </div>
-      <div class="field is-wide">
+      <div class="catalog-field is-wide">
         <label for="field-description">Descripción</label>
         <textarea
           pTextarea
@@ -196,10 +168,10 @@
           [attr.aria-describedby]="fieldErrors().description ? 'error-description' : null"
         ></textarea>
         @if (fieldErrors().description) {
-          <small id="error-description" class="field-error">{{ fieldErrors().description }}</small>
+          <small id="error-description" class="catalog-field-error">{{ fieldErrors().description }}</small>
         }
       </div>
-      <div class="field is-wide">
+      <div class="catalog-field is-wide">
         <label for="field-contactPersonId">Persona de contacto</label>
         <p-select
           inputId="field-contactPersonId"
@@ -219,7 +191,7 @@
         />
       </div>
     </div>
-    <div class="actions" [class.has-delete]="isEditing()">
+    <div class="catalog-form-actions">
       @if (isEditing()) {
         <p-button
           type="button"
@@ -232,7 +204,7 @@
           (onClick)="deleteCurrent()"
         />
       }
-      <div class="actions-end">
+      <div class="catalog-form-actions-end">
         <p-button
           type="button"
           label="Cancelar"

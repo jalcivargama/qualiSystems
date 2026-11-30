@@ -1,0 +1,15 @@
+<header class="module-head">
+  <div class="module-copy">
+    <div class="module-title">
+      <ng-content select="[catalogIcon]" />
+      <h1>{{ title() }}</h1>
+    </div>
+    <p>{{ description() }}</p>
+    @if (count() !== null) {
+      <p class="module-count">{{ countLabel() }}</p>
+    }
+  </div>
+  <div class="module-actions">
+    <ng-content />
+  </div>
+</header>
