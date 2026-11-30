@@ -32,7 +32,7 @@ fieldset {
   text-decoration: none;
 }
 .breadcrumbs a:hover {
-  color: #557b48;
+  color: var(--brand-primary);
 }
 .breadcrumbs strong {
   color: #607168;
@@ -43,7 +43,7 @@ fieldset {
   letter-spacing: -0.8px;
   margin: 0;
   color: #1c3028;
-  font-weight: 680;
+  font-weight:700;
 }
 .page-heading p {
   font-size: 11px;
@@ -55,8 +55,8 @@ fieldset {
   height: 36px;
   padding: 0 14px;
   border-radius: 6px;
-  border: 1px solid #1d382f;
-  background: #1d382f;
+  border: 1px solid var(--brand-primary-dark);
+  background: var(--brand-primary-dark);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -69,7 +69,7 @@ fieldset {
   white-space: nowrap;
 }
 .primary-button:hover {
-  background: #294b3e;
+  background: var(--brand-primary);
 }
 .primary-button > span {
   font-size: 16px;
@@ -92,7 +92,7 @@ fieldset {
   gap: 9px;
 }
 .table-icon {
-  color: #708b5a;
+  color: var(--brand-primary);
   font-size: 15px;
 }
 .catalog-count strong {
@@ -229,13 +229,13 @@ tbody tr:hover {
   padding: 5px 6px;
 }
 .edit-action {
-  color: #718b59;
+  color: var(--brand-primary);
   font-size: 14px;
   line-height: 1;
 }
 .edit-action:hover {
   text-decoration: none;
-  color: #557b48;
+  color: var(--brand-primary);
 }
 .delete-action {
   color: #aa7771;
@@ -259,8 +259,8 @@ tbody tr:hover {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #f0f5e9;
-  color: #78945e;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
   font-size: 17px;
 }
 .empty-cell strong {
@@ -274,10 +274,10 @@ tbody tr:hover {
 .text-create {
   border: 0;
   background: none;
-  color: #66834e;
+  color: var(--brand-primary);
   font: inherit;
   font-size: 9px;
-  font-weight: 650;
+  font-weight:600;
   cursor: pointer;
 }
 .table-footer {
@@ -292,7 +292,7 @@ tbody tr:hover {
 }
 .table-footer strong {
   color: #647269;
-  font-weight: 650;
+  font-weight:600;
 }
 .mock-badge {
   display: flex;
@@ -302,7 +302,7 @@ tbody tr:hover {
 .mock-badge i {
   width: 5px;
   height: 5px;
-  background: #88ad64;
+  background: var(--brand-primary);
   border-radius: 50%;
 }
 .catalog-hint {
@@ -318,8 +318,8 @@ tbody tr:hover {
   height: 14px;
   display: grid;
   place-items: center;
-  background: #edf2e8;
-  color: #728b5a;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
   border-radius: 50%;
   font-size: 9px;
   font-weight: 700;
@@ -329,9 +329,9 @@ tbody tr:hover {
   margin: 0 0 10px;
   padding: 10px 12px;
   border: 1px solid #dfead5;
-  background: #f4f8ef;
+  background: var(--brand-primary-soft);
   border-radius: 6px;
-  color: #5b7747;
+  color: var(--brand-primary-dark);
   font-size: 10px;
 }
 .error-banner {
@@ -404,7 +404,7 @@ tbody tr:hover {
 .form-field label {
   display: block;
   font-size: 9px;
-  font-weight: 650;
+  font-weight:600;
   color: #56655c;
   margin-bottom: 6px;
 }
@@ -437,7 +437,7 @@ tbody tr:hover {
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  border-color: #87a56a;
+  border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px rgba(131, 164, 100, 0.12);
 }
 .form-field textarea {
@@ -506,9 +506,9 @@ tbody tr:hover {
   margin: auto;
   width: 42px;
   height: 42px;
-  background: #eff4e9;
+  background: var(--brand-primary-soft);
   border-radius: 12px;
-  color: #718a59;
+  color: var(--brand-primary);
   font-size: 20px;
 }
 .not-found h1 {
@@ -522,7 +522,7 @@ tbody tr:hover {
 .not-found a {
   display: inline-block;
   margin-top: 12px;
-  color: #68834e;
+  color: var(--brand-primary);
   font-size: 10px;
 }
 @media (max-width: 650px) {

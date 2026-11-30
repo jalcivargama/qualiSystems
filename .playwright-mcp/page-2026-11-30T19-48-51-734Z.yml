@@ -1,0 +1,61 @@
+- generic [ref=f2e4]:
+  - banner [ref=f2e5]:
+    - link "Qualitas Systems, inicio" [ref=f2e6] [cursor=pointer]:
+      - /url: /dashboard
+      - generic [ref=f2e7]: Qualitas/systems
+    - navigation "Navegación principal" [ref=f2e8]:
+      - button "⌂ Inicio ⌄" [ref=f2e10] [cursor=pointer]:
+        - generic [ref=f2e11]: ⌂
+        - text: Inicio
+        - generic [ref=f2e12]: ⌄
+      - button "▦ Catálogos ⌄" [ref=f2e14] [cursor=pointer]:
+        - generic [ref=f2e15]: ▦
+        - text: Catálogos
+        - generic [ref=f2e16]: ⌄
+      - button "▣ Componentes ⌄" [ref=f2e18] [cursor=pointer]:
+        - generic [ref=f2e19]: ▣
+        - text: Componentes
+        - generic [ref=f2e20]: ⌄
+      - button "⌘ Dependencias ⌄" [ref=f2e22] [cursor=pointer]:
+        - generic [ref=f2e23]: ⌘
+        - text: Dependencias
+        - generic [ref=f2e24]: ⌄
+    - generic [ref=f2e25]:
+      - generic [ref=f2e26]: DEMO
+      - generic [ref=f2e28]:
+        - generic [ref=f2e29]: AD
+        - generic [ref=f2e30]:
+          - strong [ref=f2e31]: Administrador
+          - generic [ref=f2e32]: Administrador
+        - button "Cerrar sesión" [ref=f2e33] [cursor=pointer]: ↪
+  - main [ref=f2e34]:
+    - generic [ref=f2e35]:
+      - generic [ref=f2e36]:
+        - generic [ref=f2e37]:
+          - generic [ref=f2e38]:
+            - link "Inicio" [ref=f2e39] [cursor=pointer]:
+              - /url: /dashboard
+            - generic [ref=f2e40]: /
+            - strong [ref=f2e41]: Explorar dependencias
+          - text: ARQUITECTURA CONECTADA
+          - heading "Explorador de dependencias" [level=1] [ref=f2e42]
+          - paragraph [ref=f2e43]: Selecciona un componente y navega su árbol de dependencias salientes.
+        - generic [ref=f2e44]: Datos de demostración
+      - generic [ref=f2e46]:
+        - generic [ref=f2e47]: Componente inicial
+        - button "Cargando componentes... ▾" [disabled] [ref=f2e50]:
+          - generic [ref=f2e51]: Cargando componentes...
+          - generic [ref=f2e52]: ▾
+        - generic [ref=f2e54]:
+          - generic [ref=f2e55]: ↘
+          - text: Origen → proveedor / destino
+      - region "Árbol navegable de componentes" [ref=f2e56]:
+        - generic [ref=f2e57]:
+          - generic [ref=f2e58]:
+            - generic [ref=f2e59]: ▣
+            - emphasis [ref=f2e62]
+          - heading "Comienza por elegir un componente" [level=2] [ref=f2e63]
+          - paragraph [ref=f2e64]: El árbol se construirá al seleccionar el componente inicial y expandir sus tarjetas.
+  - contentinfo [ref=f2e65]:
+    - generic [ref=f2e66]: © 2026 Qualitas Systems · v1.2.0
+    - generic [ref=f2e67]: Catálogo de arquitectura · Prototipo navegable

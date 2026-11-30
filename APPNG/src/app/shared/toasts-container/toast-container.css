@@ -13,7 +13,7 @@
 }
 
 .toast {
-  --accent: #3b82f6;
+  --accent: var(--status-info);
 
   display: flex;
   align-items: center;
@@ -33,19 +33,19 @@
   animation: slide-in 250ms ease-out;
 
   &.success {
-    --accent: #16a34a;
+    --accent: var(--status-success);
   }
 
   &.error {
-    --accent: #dc2626;
+    --accent: var(--status-danger);
   }
 
   &.warning {
-    --accent: #d97706;
+    --accent: var(--status-warning);
   }
 
   &.info {
-    --accent: #2563eb;
+    --accent: var(--status-info);
   }
 
   &.toast--with-message {

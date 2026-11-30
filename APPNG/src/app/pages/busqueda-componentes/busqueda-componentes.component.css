@@ -1,7 +1,7 @@
 :host {
   display: block;
-  --search-primary: #902a7d;
-  --search-secondary: #00949f;
+  --search-primary: var(--brand-primary);
+  --search-secondary: var(--brand-secondary);
 }
 
 .page-heading,
@@ -37,7 +37,7 @@
 .page-eyebrow {
   color: var(--search-primary);
   font-size: 8px;
-  font-weight: 750;
+  font-weight:700;
   letter-spacing: 1.4px;
 }
 
@@ -82,7 +82,7 @@ h1 {
 .filter-field > span {
   color: #5a675f;
   font-size: 10px;
-  font-weight: 650;
+  font-weight:600;
 }
 
 .filter-field input,
@@ -138,13 +138,13 @@ h1 {
   border-radius: 6px;
   font: inherit;
   font-size: 10px;
-  font-weight: 650;
+  font-weight:600;
   cursor: pointer;
 }
 
 .primary-button {
-  border: 1px solid #1d382f;
-  background: #1d382f;
+  border: 1px solid var(--brand-primary-dark);
+  background: var(--brand-primary-dark);
   color: white;
 }
 
@@ -237,7 +237,7 @@ tbody tr[tabindex]:focus {
 
 .component-name {
   color: #445249;
-  font-weight: 650;
+  font-weight:600;
 }
 
 .status {

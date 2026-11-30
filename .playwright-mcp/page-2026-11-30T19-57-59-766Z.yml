@@ -1,0 +1,121 @@
+- generic [ref=f8e4]:
+  - banner [ref=f8e5]:
+    - link "Qualitas Systems, inicio" [ref=f8e6] [cursor=pointer]:
+      - /url: /dashboard
+      - generic [ref=f8e7]: Qualitas/systems
+    - navigation "Navegación principal" [ref=f8e8]:
+      - button "⌂ Inicio ⌄" [ref=f8e10] [cursor=pointer]:
+        - generic [ref=f8e11]: ⌂
+        - text: Inicio
+        - generic [ref=f8e12]: ⌄
+      - button "▦ Catálogos ⌄" [ref=f8e14] [cursor=pointer]:
+        - generic [ref=f8e15]: ▦
+        - text: Catálogos
+        - generic [ref=f8e16]: ⌄
+      - button "▣ Componentes ⌄" [ref=f8e18] [cursor=pointer]:
+        - generic [ref=f8e19]: ▣
+        - text: Componentes
+        - generic [ref=f8e20]: ⌄
+      - button "⌘ Dependencias ⌄" [ref=f8e22] [cursor=pointer]:
+        - generic [ref=f8e23]: ⌘
+        - text: Dependencias
+        - generic [ref=f8e24]: ⌄
+    - generic [ref=f8e25]:
+      - generic [ref=f8e26]: DEMO
+      - generic [ref=f8e28]:
+        - generic [ref=f8e29]: AD
+        - generic [ref=f8e30]:
+          - strong [ref=f8e31]: Administrador
+          - generic [ref=f8e32]: Administrador
+        - button "Cerrar sesión" [ref=f8e33] [cursor=pointer]: ↪
+  - main [ref=f8e34]:
+    - generic [ref=f8e35]:
+      - generic [ref=f8e36]:
+        - generic [ref=f8e37]:
+          - generic [ref=f8e38]:
+            - link "Workspace" [ref=f8e39] [cursor=pointer]:
+              - /url: /dashboard
+            - generic [ref=f8e40]: /
+            - link "Catálogos" [ref=f8e41] [cursor=pointer]:
+              - /url: /catalogos/area
+            - generic [ref=f8e42]: /
+            - strong [ref=f8e43]: Áreas
+          - heading "Áreas" [level=1] [ref=f8e44]
+          - paragraph [ref=f8e45]: Catálogo de áreas organizacionales y su persona de contacto.
+        - button "＋ Nuevo registro" [active] [ref=f8e46] [cursor=pointer]:
+          - generic [ref=f8e47]: ＋
+          - text: Nuevo registro
+      - generic [ref=f8e48]:
+        - generic [ref=f8e49]:
+          - generic [ref=f8e50]: ▤
+          - strong [ref=f8e51]: Áreas
+          - generic [ref=f8e52]: 2 registros
+        - generic [ref=f8e53]:
+          - generic [ref=f8e54]:
+            - generic [ref=f8e55]: ⌕
+            - textbox "Buscar registros" [ref=f8e56]:
+              - /placeholder: Buscar registros...
+            - generic [ref=f8e57]: ⌘ K
+          - button "☷ Limpiar" [ref=f8e58] [cursor=pointer]
+      - generic [ref=f8e59]:
+        - table [ref=f8e61]:
+          - rowgroup [ref=f8e62]:
+            - row [ref=f8e63]:
+              - columnheader "Nombre" [ref=f8e64]
+              - columnheader "Acrónimo" [ref=f8e65]
+              - columnheader "Descripción" [ref=f8e66]
+              - columnheader "Contacto" [ref=f8e67]
+              - columnheader "Acciones" [ref=f8e68]
+          - rowgroup [ref=f8e69]:
+            - row [ref=f8e80]:
+              - cell "PEEO" [ref=f8e81]
+              - cell "PEEO" [ref=f8e82]
+              - cell "PEEO" [ref=f8e83]
+              - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f8e84]
+              - cell [ref=f8e85]:
+                - button "Editar PEEO" [ref=f8e86] [cursor=pointer]: ✎
+            - row [ref=f8e87]:
+              - cell "SINIESTROS" [ref=f8e88]
+              - cell "STROSs" [ref=f8e89]
+              - cell "Área encargada de gestionar toda la parte de siniestos" [ref=f8e90]
+              - cell "MARIELA MARTINEZ" [ref=f8e91]
+              - cell [ref=f8e92]:
+                - button "Editar SINIESTROS" [ref=f8e93] [cursor=pointer]: ✎
+        - generic [ref=f8e74]:
+          - text: Mostrando
+          - strong [ref=f8e75]: "2"
+          - text: de
+          - strong [ref=f8e76]: "2"
+          - text: registros
+      - dialog "Crear área" [ref=f8e95]:
+        - generic [ref=f8e96]:
+          - generic [ref=f8e97]:
+            - text: area
+            - heading "Nueva área" [level=2] [ref=f8e98]
+            - paragraph [ref=f8e99]: Completa los datos para registrarla en el catálogo.
+          - button "Cerrar" [ref=f8e100] [cursor=pointer]: ×
+        - generic [ref=f8e101]:
+          - generic [ref=f8e102]:
+            - generic [ref=f8e103]:
+              - generic [ref=f8e104]: Nombre *
+              - textbox "Nombre *" [ref=f8e105]:
+                - /placeholder: Ej. Operaciones
+            - generic [ref=f8e106]:
+              - generic [ref=f8e107]: Acrónimo
+              - textbox "Acrónimo" [ref=f8e108]:
+                - /placeholder: Ej. OPS
+            - generic [ref=f8e109]:
+              - generic [ref=f8e110]: Descripción
+              - textbox "Descripción" [ref=f8e111]:
+                - /placeholder: Descripción del área
+            - generic [ref=f8e112]:
+              - generic [ref=f8e113]: Persona de contacto
+              - button "Sin contacto ▾" [ref=f8e116] [cursor=pointer]:
+                - generic [ref=f8e117]: Sin contacto
+                - generic [ref=f8e118]: ▾
+          - generic [ref=f8e121]:
+            - button "Cancelar" [ref=f8e122] [cursor=pointer]
+            - button "Crear registro" [disabled] [ref=f8e123]
+  - contentinfo [ref=f8e77]:
+    - generic [ref=f8e78]: © 2026 Qualitas Systems · v1.2.0
+    - generic [ref=f8e79]: Catálogo de arquitectura · Prototipo navegable

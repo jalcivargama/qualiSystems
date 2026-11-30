@@ -1,0 +1,43 @@
+- generic [ref=f24e3]:
+  - link "Saltar al contenido" [ref=f24e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f24e6]:
+    - banner [ref=f24e7]:
+      - button "Abrir menú" [ref=f24e8] [cursor=pointer]
+      - link "Qualitas Systems, inicio" [ref=f24e12] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f24e13]:
+        - generic [ref=f24e15]: Ambiente
+        - text: DEMO
+      - button "Cuenta de Administrador" [ref=f24e16] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f24e17]: AD
+    - main [ref=f24e18]:
+      - generic [ref=f24e19]:
+        - generic [ref=f24e20]:
+          - generic [ref=f24e21]:
+            - generic [ref=f24e22]:
+              - link "Inicio" [ref=f24e23] [cursor=pointer]:
+                - /url: /dashboard
+              - generic [ref=f24e24]: /
+              - strong [ref=f24e25]: Explorar dependencias
+            - text: ARQUITECTURA CONECTADA
+            - heading "Explorador de dependencias" [level=1] [ref=f24e26]
+            - paragraph [ref=f24e27]: Selecciona un componente y navega su árbol de dependencias salientes.
+          - generic [ref=f24e28]: Datos de demostración
+        - generic [ref=f24e30]:
+          - generic [ref=f24e31]: Componente inicial
+          - button "Cargando componentes... ▾" [disabled] [ref=f24e34]:
+            - generic [ref=f24e35]: Cargando componentes...
+            - generic [ref=f24e36]: ▾
+          - generic [ref=f24e38]:
+            - generic [ref=f24e39]: ↘
+            - text: Origen → proveedor / destino
+        - region "Árbol navegable de componentes" [ref=f24e40]:
+          - generic [ref=f24e41]:
+            - generic [ref=f24e42]:
+              - generic [ref=f24e43]: ▣
+              - emphasis [ref=f24e46]
+            - heading "Comienza por elegir un componente" [level=2] [ref=f24e47]
+            - paragraph [ref=f24e48]: El árbol se construirá al seleccionar el componente inicial y expandir sus tarjetas.
+    - contentinfo [ref=f24e49]:
+      - generic [ref=f24e50]: © 2026 Qualitas Systems · v1.2.0

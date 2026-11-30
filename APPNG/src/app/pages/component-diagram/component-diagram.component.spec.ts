@@ -61,7 +61,7 @@ describe('ComponentDiagramComponent', () => {
       disconnect(): void {}
     });
     TestBed.configureTestingModule({
-      imports: [ComponentDiagramComponent],
+      imports: [ComponentDiagramComponent, ShellComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: {} },
@@ -76,9 +76,9 @@ describe('ComponentDiagramComponent', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('registers the architecture route in the Inicio menu', () => {
-    const shell = new ShellComponent(TestBed.inject(AuthService));
+    const shell = TestBed.createComponent(ShellComponent).componentInstance;
     expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items)
-      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram' });
+      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' });
     const shellRoute = routes.find((route) => route.component === ShellComponent);
     expect(shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component)
       .toBe(ComponentDiagramComponent);

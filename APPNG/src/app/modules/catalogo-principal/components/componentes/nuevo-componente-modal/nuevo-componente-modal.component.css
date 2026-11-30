@@ -77,7 +77,7 @@
 .form-field label {
   display: block;
   font-size: 9px;
-  font-weight: 650;
+  font-weight:600;
   color: #4a4450;
   margin-bottom: 6px;
 }
@@ -107,7 +107,7 @@
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  border-color: #6b215c;
+  border-color: var(--brand-primary-dark);
   box-shadow: 0 0 0 2px rgba(107, 33, 92, 0.14);
 }
 
@@ -170,8 +170,8 @@
   padding: 0 12px;
   border-radius: 6px;
   border: 1px solid transparent;
-  background: #f7eef5;
-  color: #6b215c;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
   font: inherit;
   font-size: 10px;
   font-weight: 600;
@@ -197,7 +197,7 @@
 
 .type-picker label {
   font-size: 9px;
-  font-weight: 650;
+  font-weight:600;
   color: #4a4450;
 }
 
@@ -217,7 +217,7 @@
 }
 
 .type-picker select:focus {
-  border-color: #6b215c;
+  border-color: var(--brand-primary-dark);
   box-shadow: 0 0 0 2px rgba(107, 33, 92, 0.14);
 }
 
@@ -304,7 +304,7 @@
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #6b215c;
+  color: var(--brand-primary-dark);
   background: #fff;
   border: 1px solid #e5d8e2;
   padding: 3px 7px;
@@ -332,8 +332,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f7eef5;
-  color: #6b215c;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
   font-size: 10px;
   font-weight: 600;
   padding: 4px 8px 4px 10px;
@@ -343,7 +343,7 @@
 .pill button {
   border: none;
   background: transparent;
-  color: #6b215c;
+  color: var(--brand-primary-dark);
   cursor: pointer;
   font-size: 14px;
   line-height: 1;
@@ -374,9 +374,9 @@
 }
 
 .pill-option:hover {
-  border-color: #6b215c;
-  color: #6b215c;
-  background: #f7eef5;
+  border-color: var(--brand-primary-dark);
+  color: var(--brand-primary-dark);
+  background: var(--brand-primary-soft);
 }
 
 .empty-hint {
@@ -410,8 +410,8 @@
   height: 36px;
   padding: 0 14px;
   border-radius: 6px;
-  border: 1px solid #6b215c;
-  background: #6b215c;
+  border: 1px solid var(--brand-primary-dark);
+  background: var(--brand-primary-dark);
   color: #fff;
   font: inherit;
   font-weight: 600;

@@ -1,0 +1,90 @@
+- generic [ref=f6e4]:
+  - banner [ref=f6e5]:
+    - link "Qualitas Systems, inicio" [ref=f6e6] [cursor=pointer]:
+      - /url: /dashboard
+      - generic [ref=f6e7]: Qualitas/systems
+    - navigation "Navegación principal" [ref=f6e8]:
+      - button "⌂ Inicio ⌄" [ref=f6e10] [cursor=pointer]:
+        - generic [ref=f6e11]: ⌂
+        - text: Inicio
+        - generic [ref=f6e12]: ⌄
+      - button "▦ Catálogos ⌄" [ref=f6e14] [cursor=pointer]:
+        - generic [ref=f6e15]: ▦
+        - text: Catálogos
+        - generic [ref=f6e16]: ⌄
+      - button "▣ Componentes ⌄" [ref=f6e18] [cursor=pointer]:
+        - generic [ref=f6e19]: ▣
+        - text: Componentes
+        - generic [ref=f6e20]: ⌄
+      - button "⌘ Dependencias ⌄" [ref=f6e22] [cursor=pointer]:
+        - generic [ref=f6e23]: ⌘
+        - text: Dependencias
+        - generic [ref=f6e24]: ⌄
+    - generic [ref=f6e25]:
+      - generic [ref=f6e26]: DEMO
+      - generic [ref=f6e28]:
+        - generic [ref=f6e29]: AD
+        - generic [ref=f6e30]:
+          - strong [ref=f6e31]: Administrador
+          - generic [ref=f6e32]: Administrador
+        - button "Cerrar sesión" [ref=f6e33] [cursor=pointer]: ↪
+  - main [ref=f6e34]:
+    - generic [ref=f6e35]:
+      - generic [ref=f6e36]:
+        - generic [ref=f6e37]:
+          - generic [ref=f6e38]:
+            - link "Workspace" [ref=f6e39] [cursor=pointer]:
+              - /url: /dashboard
+            - text: /
+            - link "Catálogos" [ref=f6e40] [cursor=pointer]:
+              - /url: /catalogos/area
+            - text: /
+            - strong [ref=f6e41]: Áreas
+          - heading "Áreas" [level=1] [ref=f6e42]
+          - paragraph [ref=f6e43]: Catálogo de áreas organizacionales y su persona de contacto.
+        - button "＋ Nuevo registro" [ref=f6e44]
+      - generic [ref=f6e45]:
+        - generic [ref=f6e46]:
+          - text: ▤
+          - strong [ref=f6e47]: Áreas
+          - text: 2 registros
+        - generic [ref=f6e48]:
+          - generic [ref=f6e49]:
+            - text: ⌕
+            - textbox "Buscar registros" [ref=f6e50]:
+              - /placeholder: Buscar registros...
+            - text: ⌘ K
+          - button "☷ Limpiar" [ref=f6e51]
+      - generic [ref=f6e52]:
+        - table [ref=f6e54]:
+          - rowgroup [ref=f6e55]:
+            - row [ref=f6e56]:
+              - columnheader "Nombre" [ref=f6e57]
+              - columnheader "Acrónimo" [ref=f6e58]
+              - columnheader "Descripción" [ref=f6e59]
+              - columnheader "Contacto" [ref=f6e60]
+              - columnheader "Acciones" [ref=f6e61]
+          - rowgroup [ref=f6e62]:
+            - row [ref=f6e73]:
+              - cell "PEEO" [ref=f6e74]
+              - cell "PEEO" [ref=f6e75]
+              - cell "PEEO" [ref=f6e76]
+              - cell "VICTOR HUGO GALLEGOS DEGANTE" [ref=f6e77]
+              - cell [ref=f6e78]:
+                - button "Editar PEEO" [ref=f6e79]: ✎
+            - row [ref=f6e80]:
+              - cell "SINIESTROS" [ref=f6e81]
+              - cell "STROSs" [ref=f6e82]
+              - cell "Área encargada de gestionar toda la parte de siniestos" [ref=f6e83]
+              - cell "MARIELA MARTINEZ" [ref=f6e84]
+              - cell [ref=f6e85]:
+                - button "Editar SINIESTROS" [ref=f6e86]: ✎
+        - generic [ref=f6e67]:
+          - text: Mostrando
+          - strong [ref=f6e68]: "2"
+          - text: de
+          - strong [ref=f6e69]: "2"
+          - text: registros
+  - contentinfo [ref=f6e70]:
+    - generic [ref=f6e71]: © 2026 Qualitas Systems · v1.2.0
+    - generic [ref=f6e72]: Catálogo de arquitectura · Prototipo navegable

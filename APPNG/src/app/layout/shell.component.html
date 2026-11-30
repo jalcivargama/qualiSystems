@@ -1,65 +1,158 @@
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" routerLink="/dashboard" aria-label="Qualitas Systems, inicio">
-      <img class="brand-mark" src="assets/ImgQualitasVertical_Transparente.png" alt="" />
-      <span>Qualitas<span class="brand-light">/</span>systems</span>
-    </a>
-    <nav class="main-nav" aria-label="Navegación principal">
-      @for (group of navigationGroups; track group.label) {
-        <div class="nav-group">
-          <button
-            class="nav-menu-trigger"
-            type="button"
-            [class.active]="openMenu === group.label"
-            [attr.aria-expanded]="openMenu === group.label"
-            (click)="toggleMenu(group.label)"
-          >
-            <span class="nav-icon">{{ group.icon }}</span>
-            {{ group.label }}
-            <span class="chevron">⌄</span>
-          </button>
-          @if (openMenu === group.label) {
-            <div class="nav-dropdown">
-              <div class="dropdown-heading">
-                <strong>{{ group.label }}</strong>
-                <button
-                  class="close-menu"
-                  type="button"
-                  [attr.aria-label]="'Cerrar menú ' + group.label"
-                  (click)="closeMenus()"
-                >×</button>
-              </div>
-              <div class="dropdown-links">
-                @for (item of group.items; track item.route) {
-                  <a
-                    [routerLink]="item.route"
-                    routerLinkActive="selected"
-                    (click)="closeMenus()"
-                  >
-                    <span class="menu-dot"></span>
-                    {{ item.label }}
-                    <span class="menu-arrow">↗</span>
-                  </a>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </nav>
-    <div class="topbar-right">
-      <span class="environment"><span></span> DEMO</span>
-      <div class="user-menu">
-        <div class="avatar">AD</div>
-        <div class="user-copy"><strong>{{ auth.displayName }}</strong><span>Administrador</span></div>
-        <button class="signout-button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="auth.signOut()">↪</button>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="shell" [class.is-rail]="rail()" [class.is-narrow]="narrow()">
+  @if (!narrow()) {
+    <aside class="sidebar" [attr.aria-label]="'Navegación principal'">
+      <a class="brand" routerLink="/dashboard" aria-label="Qualitas Systems, inicio">
+        <img class="brand-mark" src="assets/ImgQualitasVertical_Transparente.png" width="22" height="28" alt="" fetchpriority="high" />
+        @if (!rail()) {
+          <span class="brand-name" translate="no">Qualitas<span class="brand-slash">/</span>systems</span>
+        }
+      </a>
+      <nav class="groups" id="modulos" aria-label="Módulos">
+        <ng-container *ngTemplateOutlet="groups; context: { flyout: flyout }" />
+      </nav>
+      <div class="side-foot">
+        @if (!rail()) {
+          <span class="version">v{{ appVersion }}</span>
+        }
+        <button
+          class="collapse"
+          type="button"
+          (click)="toggleCollapsed()"
+          [attr.aria-expanded]="!collapsed()"
+          aria-controls="modulos"
+          [attr.aria-label]="rail() ? 'Expandir menú' : null"
+          [pTooltip]="rail() ? 'Expandir menú' : ''"
+          [tooltipDisabled]="!rail()"
+          tooltipPosition="right"
+        >
+          <app-nav-icon [name]="rail() ? 'expand' : 'collapse'" />
+          @if (!rail()) { <span>Colapsar</span> }
+        </button>
       </div>
-    </div>
-  </header>
-  <main class="main-content">
-    <router-outlet />
-  </main>
-  <footer class="app-footer">
-    <span>© 2026 Qualitas Systems · v{{ appVersion }}</span><span>Catálogo de arquitectura · Prototipo navegable</span>
-  </footer>
+    </aside>
+  }
+
+  <div class="workspace">
+    <header class="topbar">
+      @if (narrow()) {
+        <button class="icon-button" type="button" aria-label="Abrir menú" (click)="drawerOpen.set(true)">
+          <app-nav-icon name="menu" />
+        </button>
+        <a class="brand brand-compact" routerLink="/dashboard" aria-label="Qualitas Systems, inicio">
+          <img class="brand-mark" src="assets/ImgQualitasVertical_Transparente.png" width="22" height="28" alt="" fetchpriority="high" />
+          <span class="brand-name" translate="no">Qualitas<span class="brand-slash">/</span>systems</span>
+        </a>
+      }
+      @if (rail() || narrow()) {
+        <span class="location">{{ activeItem()?.label }}</span>
+      }
+      <span class="spacer"></span>
+      <span class="environment"><span class="dot" aria-hidden="true"></span><span class="sr-only">Ambiente</span> DEMO</span>
+      <button
+        class="user-trigger"
+        type="button"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="userOpen()"
+        [attr.aria-label]="'Cuenta de ' + auth.displayName"
+        (click)="account.toggle($event)"
+      >
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="user-name">{{ auth.displayName }}</span>
+      </button>
+    </header>
+    <main class="main-content" id="contenido" tabindex="-1">
+      <router-outlet />
+    </main>
+    <footer class="app-footer">
+      <span>© 2026 Qualitas Systems · v{{ appVersion }}</span>
+      <span>Catálogo de arquitectura · Prototipo navegable</span>
+    </footer>
+  </div>
 </div>
+
+@if (narrow()) {
+  <p-drawer
+    [visible]="drawerOpen()"
+    (visibleChange)="drawerOpen.set($event)"
+    position="left"
+    styleClass="qs-nav-drawer"
+    [style]="{ width: 'min(288px, calc(100vw - 40px))' }"
+    header="Navegación"
+    ariaCloseLabel="Cerrar menú"
+    appendTo="body"
+  >
+    <nav class="groups" aria-label="Módulos">
+      <ng-container *ngTemplateOutlet="groups; context: { flyout: flyout }" />
+    </nav>
+  </p-drawer>
+}
+
+<p-popover #account appendTo="body" ariaLabel="Cuenta" (onShow)="userOpen.set(true)" (onHide)="userOpen.set(false)">
+  <div class="account">
+    <strong>{{ auth.displayName }}</strong>
+    <span>Administrador</span>
+    <button type="button" (click)="auth.signOut()">Cerrar sesión</button>
+  </div>
+</p-popover>
+
+<p-popover #flyout appendTo="body" ariaLabel="Módulo">
+  @if (flyoutGroup(); as group) {
+    <div class="flyout">
+      <strong>{{ group.label }}</strong>
+      @for (item of group.items; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-current"
+          ariaCurrentWhenActive="page"
+          (click)="closeFlyout(flyout)"
+        >
+          <app-nav-icon [name]="item.icon" />
+          {{ item.label }}
+        </a>
+      }
+    </div>
+  }
+</p-popover>
+
+<ng-template #groups let-flyout="flyout">
+  <div>
+    @for (group of navigationGroups; track group.label) {
+      <section class="group">
+        <button
+          class="group-toggle"
+          type="button"
+          [class.is-current]="activeGroup() === group.label"
+          [attr.aria-expanded]="rail() ? null : isOpen(group.label)"
+          [attr.aria-controls]="rail() ? null : 'panel-' + group.label"
+          [attr.aria-label]="rail() ? group.label : null"
+          [pTooltip]="rail() ? group.label : ''"
+          [tooltipDisabled]="!rail()"
+          tooltipPosition="right"
+          (click)="toggleGroup(group, flyout, $event)"
+        >
+          <app-nav-icon [name]="group.icon" />
+          @if (!rail()) {
+            <span>{{ group.label }}</span>
+            <app-nav-icon class="chevron" name="chevron" [class.is-closed]="!isOpen(group.label)" />
+          }
+        </button>
+        @if (!rail() && isOpen(group.label)) {
+          <div class="items" [id]="'panel-' + group.label" role="group" [attr.aria-label]="group.label">
+            @for (item of group.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="is-current"
+                ariaCurrentWhenActive="page"
+                (click)="drawerOpen.set(false)"
+              >
+                <app-nav-icon [name]="item.icon" />
+                {{ item.label }}
+              </a>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,185 @@
+- generic [ref=f23e3]:
+  - link "Saltar al contenido" [ref=f23e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - generic [ref=f23e6]:
+    - banner [ref=f23e7]:
+      - button "Abrir menú" [ref=f23e8] [cursor=pointer]
+      - link "Qualitas Systems, inicio" [ref=f23e12] [cursor=pointer]:
+        - /url: /dashboard
+      - generic [ref=f23e13]:
+        - generic [ref=f23e15]: Ambiente
+        - text: DEMO
+      - button "Cuenta de Administrador" [ref=f23e16] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f23e17]: AD
+    - main [ref=f23e18]:
+      - generic [ref=f23e206]:
+        - generic [ref=f23e207]:
+          - generic [ref=f23e208]:
+            - generic [ref=f23e209]:
+              - link "Workspace" [ref=f23e210] [cursor=pointer]:
+                - /url: /dashboard
+              - generic [ref=f23e211]: /
+              - link "Catálogos" [ref=f23e212] [cursor=pointer]:
+                - /url: /catalogos/technology
+              - generic [ref=f23e213]: /
+              - strong [ref=f23e214]: Tecnologías
+            - heading "Tecnologías" [level=1] [ref=f23e215]
+            - paragraph [ref=f23e216]: Catálogo de lenguajes, frameworks, mensajería y herramientas.
+          - button "＋ Nuevo registro" [ref=f23e217] [cursor=pointer]:
+            - generic [ref=f23e218]: ＋
+            - text: Nuevo registro
+        - generic [ref=f23e219]:
+          - generic [ref=f23e220]:
+            - generic [ref=f23e221]: ▤
+            - strong [ref=f23e222]: Tecnologías
+            - generic [ref=f23e223]: 21 registros
+          - generic [ref=f23e224]:
+            - generic [ref=f23e225]:
+              - generic [ref=f23e226]: ⌕
+              - textbox "Buscar registros" [ref=f23e227]:
+                - /placeholder: Buscar registros...
+              - generic [ref=f23e228]: ⌘ K
+            - button "☷ Limpiar" [ref=f23e229] [cursor=pointer]
+        - generic [ref=f23e230]:
+          - table [ref=f23e232]:
+            - rowgroup [ref=f23e233]:
+              - row [ref=f23e234]:
+                - columnheader "ID" [ref=f23e235]
+                - columnheader "Categoría" [ref=f23e236]
+                - columnheader "Nombre" [ref=f23e237]
+                - columnheader "Acciones" [ref=f23e238]
+            - rowgroup [ref=f23e239]:
+              - row [ref=f23e240]:
+                - cell "12" [ref=f23e241]
+                - cell "BASE DE DATOS" [ref=f23e242]
+                - cell "GOLDEN GATE" [ref=f23e243]
+                - cell [ref=f23e244]:
+                  - button "Editar GOLDEN GATE" [ref=f23e245] [cursor=pointer]: ✎
+              - row [ref=f23e246]:
+                - cell "24" [ref=f23e247]
+                - cell "BASE DE DATOS" [ref=f23e248]
+                - cell "MongoDB" [ref=f23e249]
+                - cell [ref=f23e250]:
+                  - button "Editar MongoDB" [ref=f23e251] [cursor=pointer]: ✎
+              - row [ref=f23e252]:
+                - cell "23" [ref=f23e253]
+                - cell "BASE DE DATOS" [ref=f23e254]
+                - cell "MySQL" [ref=f23e255]
+                - cell [ref=f23e256]:
+                  - button "Editar MySQL" [ref=f23e257] [cursor=pointer]: ✎
+              - row [ref=f23e258]:
+                - cell "3" [ref=f23e259]
+                - cell "BASE DE DATOS" [ref=f23e260]
+                - cell "Oracle 12c" [ref=f23e261]
+                - cell [ref=f23e262]:
+                  - button "Editar Oracle 12c" [ref=f23e263] [cursor=pointer]: ✎
+              - row [ref=f23e264]:
+                - cell "6" [ref=f23e265]
+                - cell "FRAMEWORK" [ref=f23e266]
+                - cell "Angular 17" [ref=f23e267]
+                - cell [ref=f23e268]:
+                  - button "Editar Angular 17" [ref=f23e269] [cursor=pointer]: ✎
+              - row [ref=f23e270]:
+                - cell "5" [ref=f23e271]
+                - cell "FRAMEWORK" [ref=f23e272]
+                - cell "Angular CLI" [ref=f23e273]
+                - cell [ref=f23e274]:
+                  - button "Editar Angular CLI" [ref=f23e275] [cursor=pointer]: ✎
+              - row [ref=f23e276]:
+                - cell "8" [ref=f23e277]
+                - cell "FRAMEWORK" [ref=f23e278]
+                - cell "ChartJS" [ref=f23e279]
+                - cell [ref=f23e280]:
+                  - button "Editar ChartJS" [ref=f23e281] [cursor=pointer]: ✎
+              - row [ref=f23e282]:
+                - cell "7" [ref=f23e283]
+                - cell "FRAMEWORK" [ref=f23e284]
+                - cell "CryptoJS" [ref=f23e285]
+                - cell [ref=f23e286]:
+                  - button "Editar CryptoJS" [ref=f23e287] [cursor=pointer]: ✎
+              - row [ref=f23e288]:
+                - cell "11" [ref=f23e289]
+                - cell "FRAMEWORK" [ref=f23e290]
+                - cell "JUnit 5.8.2" [ref=f23e291]
+                - cell [ref=f23e292]:
+                  - button "Editar JUnit 5.8.2" [ref=f23e293] [cursor=pointer]: ✎
+              - row [ref=f23e294]:
+                - cell "21" [ref=f23e295]
+                - cell "FRAMEWORK" [ref=f23e296]
+                - cell "JasperReports" [ref=f23e297]
+                - cell [ref=f23e298]:
+                  - button "Editar JasperReports" [ref=f23e299] [cursor=pointer]: ✎
+              - row [ref=f23e300]:
+                - cell "13" [ref=f23e301]
+                - cell "FRAMEWORK" [ref=f23e302]
+                - cell "JavaFX / OpenJFX" [ref=f23e303]
+                - cell [ref=f23e304]:
+                  - button "Editar JavaFX / OpenJFX" [ref=f23e305] [cursor=pointer]: ✎
+              - row [ref=f23e306]:
+                - cell "10" [ref=f23e307]
+                - cell "FRAMEWORK" [ref=f23e308]
+                - cell "MyBatis" [ref=f23e309]
+                - cell [ref=f23e310]:
+                  - button "Editar MyBatis" [ref=f23e311] [cursor=pointer]: ✎
+              - row [ref=f23e312]:
+                - cell "29" [ref=f23e313]
+                - cell "FRAMEWORK" [ref=f23e314]
+                - cell "PrimeNG" [ref=f23e315]
+                - cell [ref=f23e316]:
+                  - button "Editar PrimeNG" [ref=f23e317] [cursor=pointer]: ✎
+              - row [ref=f23e318]:
+                - cell "4" [ref=f23e319]
+                - cell "FRAMEWORK" [ref=f23e320]
+                - cell "Spring Boot 2.7" [ref=f23e321]
+                - cell [ref=f23e322]:
+                  - button "Editar Spring Boot 2.7" [ref=f23e323] [cursor=pointer]: ✎
+              - row [ref=f23e324]:
+                - cell "9" [ref=f23e325]
+                - cell "FRAMEWORK" [ref=f23e326]
+                - cell "Spring Secuity 5.7" [ref=f23e327]
+                - cell [ref=f23e328]:
+                  - button "Editar Spring Secuity 5.7" [ref=f23e329] [cursor=pointer]: ✎
+              - row [ref=f23e330]:
+                - cell "26" [ref=f23e331]
+                - cell "FRAMEWORK" [ref=f23e332]
+                - cell "Vue 2" [ref=f23e333]
+                - cell [ref=f23e334]:
+                  - button "Editar Vue 2" [ref=f23e335] [cursor=pointer]: ✎
+              - row [ref=f23e336]:
+                - cell "27" [ref=f23e337]
+                - cell "FRAMEWORK" [ref=f23e338]
+                - cell "Vue 3" [ref=f23e339]
+                - cell [ref=f23e340]:
+                  - button "Editar Vue 3" [ref=f23e341] [cursor=pointer]: ✎
+              - row [ref=f23e342]:
+                - cell "1" [ref=f23e343]
+                - cell "LENGUAJE" [ref=f23e344]
+                - cell "Java 8" [ref=f23e345]
+                - cell [ref=f23e346]:
+                  - button "Editar Java 8" [ref=f23e347] [cursor=pointer]: ✎
+              - row [ref=f23e348]:
+                - cell "22" [ref=f23e349]
+                - cell "LENGUAJE" [ref=f23e350]
+                - cell "PHP 4" [ref=f23e351]
+                - cell [ref=f23e352]:
+                  - button "Editar PHP 4" [ref=f23e353] [cursor=pointer]: ✎
+              - row [ref=f23e354]:
+                - cell "28" [ref=f23e355]
+                - cell "LENGUAJE" [ref=f23e356]
+                - cell "React" [ref=f23e357]
+                - cell [ref=f23e358]:
+                  - button "Editar React" [ref=f23e359] [cursor=pointer]: ✎
+              - row [ref=f23e360]:
+                - cell "25" [ref=f23e361]
+                - cell "MENSAJERÍA" [ref=f23e362]
+                - cell "API Google Maps 17" [ref=f23e363]
+                - cell [ref=f23e364]:
+                  - button "Editar API Google Maps 17" [ref=f23e365] [cursor=pointer]: ✎
+          - generic [ref=f23e367]:
+            - text: Mostrando
+            - strong [ref=f23e368]: "21"
+            - text: de
+            - strong [ref=f23e369]: "21"
+            - text: registros
+    - contentinfo [ref=f23e61]:
+      - generic [ref=f23e62]: © 2026 Qualitas Systems · v1.2.0
