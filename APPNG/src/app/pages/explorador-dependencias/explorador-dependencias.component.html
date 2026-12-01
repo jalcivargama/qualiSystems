@@ -47,37 +47,52 @@
 
 <ng-template #nodeTemplate let-node>
   <li class="tree-node" [class.cycle-node]="node.cycle" [attr.data-flow-tipe]="node.dependency?.['flow_tipe']">
-    <article class="component-card">
-      @if (node.component['resource_type'] === 'I') {
-        <img class="resource-icon" src="assets/internal.jpg" alt="Recurso interno" title="Recurso interno">
-      } @else if (node.component['resource_type'] === 'E') {
-        <img class="resource-icon" src="assets/external.png" alt="Proveedor" title="Proveedor">
-      }
-      @if (node.dependency) {
-        <div class="edge-label">
-          <span>{{ explorer.dependencyType(node.dependency) }}</span>
-          @if (node.dependency['criticality']) { <b>{{ readable(String(node.dependency['criticality'])) }}</b> }
-        </div>
-      } @else {
-        <div class="root-label"><i></i> INICIO DEL RECORRIDO</div>
+    @if (diagramMode && node.dependency) {
+      <div class="diagram-edge-label">
+        <span>{{ node.dependency['dependency_type_code'] }}</span>
+        <span>{{ explorer.dependencyType(node.dependency) }}</span>
+      </div>
+    }
+    <article class="component-card" [class.diagram-card]="diagramMode"
+      [attr.tabindex]="diagramMode && (node.cycle || node.loading) ? 0 : null"
+      [attr.aria-describedby]="diagramMode && (node.cycle || node.loading) ? 'diagram-info-' + node.path : null">
+      @if (!diagramMode) {
+        @if (node.component['resource_type'] === 'I') {
+          <img class="resource-icon" src="assets/internal.jpg" alt="Recurso interno" title="Recurso interno">
+        } @else if (node.component['resource_type'] === 'E') {
+          <img class="resource-icon" src="assets/external.png" alt="Proveedor" title="Proveedor">
+        }
+        @if (node.dependency) {
+          <div class="edge-label">
+            <span>{{ explorer.dependencyType(node.dependency) }}</span>
+            @if (node.dependency['criticality']) { <b>{{ readable(String(node.dependency['criticality'])) }}</b> }
+          </div>
+        } @else {
+          <div class="root-label"><i></i> INICIO DEL RECORRIDO</div>
+        }
       }
 
       <button class="component-card-trigger" [class.diagram-summary]="diagramMode" type="button" (click)="toggle(node)"
         [disabled]="node.cycle || node.loading"
         [attr.aria-busy]="node.loading || null"
         [attr.aria-label]="diagramMode ? (node.expanded ? 'Contraer dependencias de ' : 'Expandir dependencias de ') + node.component['name'] : null"
+        [attr.aria-describedby]="diagramMode ? 'diagram-info-' + node.path : null"
         [attr.aria-expanded]="node.expanded">
-        @if (diagramMode && componentImage(node.component); as image) {
-          <img class="diagram-type-icon" [src]="image" alt="">
-        }
-        <span class="component-type">{{ explorer.componentType(node.component) }}</span>
-        <strong class="component-title">{{ node.component['name'] }}</strong>
-        <span class="component-summary">
-          <span><small>Nombre</small><b>{{ node.component['name'] || '—' }}</b></span>
-          <span><small>Acrónimo</small><b>{{ node.component['acronym'] || '—' }}</b></span>
-          <span><small>Estatus</small><b class="status" [class.inactive]="node.component['is_active'] === 'N'"><i></i>{{ explorer.componentStatus(node.component) }}</b></span>
-        </span>
-        @if (!diagramMode) {
+        @if (diagramMode) {
+          @if (componentImage(node.component); as image) {
+            <img class="diagram-type-icon" [src]="image" alt="">
+          } @else {
+            <span class="diagram-type-icon diagram-icon-placeholder" aria-hidden="true">▣</span>
+          }
+          <strong class="diagram-acronym">{{ node.component['acronym'] || '—' }}</strong>
+        } @else {
+          <span class="component-type">{{ explorer.componentType(node.component) }}</span>
+          <strong class="component-title">{{ node.component['name'] }}</strong>
+          <span class="component-summary">
+            <span><small>Nombre</small><b>{{ node.component['name'] || '—' }}</b></span>
+            <span><small>Acrónimo</small><b>{{ node.component['acronym'] || '—' }}</b></span>
+            <span><small>Estatus</small><b class="status" [class.inactive]="node.component['is_active'] === 'N'"><i></i>{{ explorer.componentStatus(node.component) }}</b></span>
+          </span>
           <span class="expand-prompt">
             @if (node.loading) {
               Cargando dependencias...
@@ -92,8 +107,39 @@
         }
       </button>
 
-      @if (diagramMode && node.loading) {
-        <div class="leaf-note" role="status">Cargando dependencias...</div>
+      @if (diagramMode) {
+        <div class="diagram-tooltip" [id]="'diagram-info-' + node.path" role="tooltip">
+          <div><b>Nombre:</b> {{ node.component['name'] || '—' }}</div>
+          <div><b>Tipo:</b> {{ explorer.componentType(node.component) }}</div>
+          <div><b>Estatus:</b> {{ explorer.componentStatus(node.component) }}</div>
+          @if (node.component['resource_type'] === 'I') {
+            <div><b>Recurso:</b> Recurso interno</div>
+          } @else if (node.component['resource_type'] === 'E') {
+            <div><b>Recurso:</b> Proveedor</div>
+          }
+          @if (node.dependency) {
+            <div><b>Dependencia:</b> {{ explorer.dependencyType(node.dependency) }}</div>
+            @if (node.dependency['criticality']) {
+              <div><b>Criticidad:</b> {{ readable(String(node.dependency['criticality'])) }}</div>
+            }
+          } @else {
+            <div>Inicio del recorrido</div>
+          }
+          @if (node.loading) {
+            <div>Cargando dependencias...</div>
+          } @else if (node.cycle) {
+            <div>Este componente ya aparece en la ruta; se detuvo aquí para evitar un ciclo infinito.</div>
+          } @else if (node.expanded && node.children?.length === 0) {
+            <div>No tiene dependencias salientes registradas.</div>
+          }
+        </div>
+        <span class="diagram-status" role="status">
+          @if (node.loading) {
+            Cargando dependencias...
+          } @else if (node.expanded && node.children?.length === 0) {
+            No tiene dependencias salientes registradas.
+          }
+        </span>
       }
       @if (!diagramMode) {
         <button
@@ -158,10 +204,10 @@
           }
         </div>
       }
-      @if (node.expanded && node.children?.length === 0) {
+      @if (!diagramMode && node.expanded && node.children?.length === 0) {
         <div class="leaf-note"><span>✓</span> No tiene dependencias salientes registradas.</div>
       }
-      @if (node.cycle) {
+      @if (!diagramMode && node.cycle) {
         <div class="cycle-note">Este componente ya aparece en la ruta; se detuvo aquí para evitar un ciclo infinito.</div>
       }
     </article>

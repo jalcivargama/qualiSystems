@@ -42,7 +42,7 @@ describe('ComponentDiagramComponent', () => {
     outgoingDependencies: targets.map((target, index) => ({
       dependencyId: index + 1,
       flowTipe: 'O',
-      dependencyType: { dependencyTypeId: 1, typeCode: 'API', typeName: 'API' },
+      dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
       dependencyScope: 'INTERNAL',
       criticality: null,
       description: null,
@@ -84,7 +84,7 @@ describe('ComponentDiagramComponent', () => {
       .toBe(ComponentDiagramComponent);
   });
 
-  it('shows summary cards with type images and expands using the explorer API', () => {
+  it('shows compact cards with details in tooltips and expands using the explorer API', () => {
     const fixture = TestBed.createComponent(ComponentDiagramComponent);
     fixture.detectChanges();
     const explorer = fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))
@@ -95,7 +95,18 @@ describe('ComponentDiagramComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('h1')?.textContent).toBe('Arquitectura');
     expect(host.querySelector('.diagram-type-icon')?.getAttribute('src')).toBe('assets/system.png');
-    expect(host.querySelector('.resource-icon')?.getAttribute('title')).toBe('Recurso interno');
+    expect(host.querySelector('.resource-icon')).toBeNull();
+    expect(host.querySelector('.diagram-acronym')?.textContent).toBe('C1');
+    expect(host.querySelector('.component-type')).toBeNull();
+    expect(host.querySelector('.component-title')).toBeNull();
+    expect(host.querySelector('.component-summary')).toBeNull();
+    const rootTooltip = host.querySelector<HTMLElement>('.diagram-tooltip')!;
+    expect(rootTooltip.textContent).toContain('Componente 1');
+    expect(rootTooltip.textContent).toContain('SYSTEM');
+    expect(rootTooltip.textContent).toContain('Activo');
+    expect(rootTooltip.textContent).toContain('Recurso interno');
+    expect(host.querySelector('.component-card-trigger')?.getAttribute('aria-describedby'))
+      .toBe(rootTooltip.id);
     expect(host.querySelector('.details-toggle')).toBeNull();
     expect(host.querySelector('.component-details')).toBeNull();
     expect(host.querySelector('.expand-prompt')).toBeNull();
@@ -104,16 +115,25 @@ describe('ComponentDiagramComponent', () => {
     fixture.detectChanges();
     const cards = host.querySelectorAll<HTMLElement>('.component-card');
     expect(cards).toHaveLength(5);
-    expect(Array.from(cards, (card) => card.querySelector('.diagram-type-icon')?.getAttribute('src') ?? null))
+    expect(Array.from(cards, (card) => card.querySelector('img.diagram-type-icon')?.getAttribute('src') ?? null))
       .toEqual(['assets/system.png', 'assets/database.png', 'assets/api.png', 'assets/server.png', null]);
-    expect(cards[1].querySelector('.resource-icon')?.getAttribute('title')).toBe('Proveedor');
-    expect(cards[1].textContent).toContain('C2');
+    expect(cards[4].querySelector('.diagram-icon-placeholder')).not.toBeNull();
+    expect(cards[1].querySelector('.diagram-acronym')?.textContent).toBe('C2');
+    expect(cards[1].querySelector('.diagram-tooltip')?.textContent).toContain('Proveedor');
+    expect(cards[1].querySelector('.diagram-tooltip')?.textContent).toContain('Dependencia: API REST');
     expect(host.querySelector('.dependency-connections')).not.toBeNull();
+    const labels = host.querySelectorAll<HTMLElement>('.diagram-edge-label');
+    expect(labels).toHaveLength(4);
+    for (const label of labels) {
+      expect(Array.from(label.querySelectorAll('span'), (span) => span.textContent?.trim()))
+        .toEqual(['REST_API', 'API REST']);
+      expect(label.nextElementSibling?.classList.contains('component-card')).toBe(true);
+    }
 
     cards[1].querySelector<HTMLButtonElement>('.component-card-trigger')!.click();
     fixture.detectChanges();
     expect(getComponent.mock.calls.map(([id]) => id)).toEqual([1, 2]);
-    expect(cards[1].textContent).toContain('No tiene dependencias salientes');
+    expect(cards[1].querySelector('.diagram-tooltip')?.textContent).toContain('No tiene dependencias salientes');
 
     explorer.root!.children![2].component['component_type'] = 'INFRAESTRUCTURE';
     fixture.detectChanges();
