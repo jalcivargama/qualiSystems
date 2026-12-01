@@ -119,11 +119,43 @@
 .shell.is-rail .group-toggle { justify-content: center; padding: 0; }
 
 .group-toggle:hover,
-.items a:hover,
-.flyout a:hover { background: #f6f3f6; }
+.items a:hover:not(.is-current),
+.flyout a:hover:not(.is-current) {
+  background: #f6f3f6;
+}
 
-.group-toggle.is-current { color: var(--brand-primary-dark); }
-.shell.is-rail .group-toggle.is-current { background: var(--brand-primary-soft); }
+.group-toggle:focus,
+.items a:focus,
+.flyout a:focus {
+  outline: none;
+}
+
+.group-toggle:focus:not(:hover),
+.items a:focus:not(.is-current):not(:hover),
+.flyout a:focus:not(.is-current):not(:hover) {
+  background: transparent;
+}
+
+.group-toggle:focus-visible,
+.items a:focus-visible,
+.flyout a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+
+/* Selección persistente solo en la ruta activa (o el grupo en modo rail). */
+.group-toggle.is-current {
+  color: inherit;
+}
+
+.shell.is-rail .group-toggle.is-current {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+}
+
+.shell.is-rail .group-toggle.is-current:focus {
+  background: var(--brand-primary-soft);
+}
 
 .chevron {
   margin-left: auto;

@@ -1,152 +1,358 @@
-<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Inicio</a><span>/</span>
-      <strong>Búsqueda de componentes</strong>
-    </div>
-    <span class="page-eyebrow">LOCALIZACIÓN DE ARQUITECTURA</span>
-    <h1>Búsqueda de componentes</h1>
-    <p>Encuentra componentes por cualquier dato general, tecnología o responsable.</p>
-  </div>
-</div>
+<app-catalog-header
+  title="Búsqueda de componentes"
+  description="Encuentra componentes por cualquier dato general, tecnología o responsable."
+  icon="search"
+  [count]="resultCount"
+/>
 
-<form class="search-card" (ngSubmit)="search()">
-  <div class="filter-grid">
-    <label class="filter-field type-filter">
-      <span>Tipo de componente</span>
-      <select multiple name="componentTypes" [(ngModel)]="form.componentTypes" size="6">
-        @for (type of componentTypes; track type.value) {
-          <option [value]="type.value">{{ type.label }}</option>
-        }
-      </select>
-      <small>Puedes seleccionar varios.</small>
-    </label>
-
-    <label class="filter-field">
-      <span>Nombre</span>
-      <input name="name" [(ngModel)]="form.name" placeholder="Ej. Portal, SAC..." maxlength="200" />
-    </label>
-
-    <label class="filter-field">
-      <span>Acrónimo</span>
-      <input name="acronym" [(ngModel)]="form.acronym" placeholder="Ej. API-C..." maxlength="50" />
-    </label>
-
-    <label class="filter-field">
-      <span>Tecnología</span>
-      <input
-        name="technologyFilter"
-        [(ngModel)]="technologyFilter"
-        placeholder="Buscar tecnología…"
-        [disabled]="loadingOptions"
-      />
-      <select
-        multiple
-        name="technologyIds"
-        [(ngModel)]="form.technologyIds"
-        [disabled]="loadingOptions"
-        size="6"
-      >
-        @for (technology of filteredTechnologies; track technology.technologyId) {
-          <option [value]="technology.technologyId!">{{ technology.name }}</option>
-        }
-      </select>
-      <small>{{ form.technologyIds.length }} seleccionada(s)</small>
-    </label>
-
-    <label class="filter-field">
-      <span>Responsable</span>
-      <input
-        name="peopleFilter"
-        [(ngModel)]="peopleFilter"
-        placeholder="Buscar responsable…"
-        [disabled]="loadingOptions"
-      />
-      <select
-        multiple
-        name="personIds"
-        [(ngModel)]="form.personIds"
-        [disabled]="loadingOptions"
-        size="6"
-      >
-        @for (person of filteredPeople; track person.personId) {
-          <option [value]="person.personId!">{{ person.fullName }}</option>
-        }
-      </select>
-      <small>{{ form.personIds.length }} seleccionado(s)</small>
-    </label>
-  </div>
-
-  <div class="search-actions">
-    <span class="match-note">Los criterios se combinan con coincidencia OR.</span>
-    <button class="secondary-button" type="button" (click)="clear()" [disabled]="searching">Limpiar</button>
-    <button class="primary-button" type="submit" [disabled]="searching || loadingOptions">
-      {{ searching ? 'Buscando...' : 'Buscar componentes' }}
-    </button>
-  </div>
-</form>
-
-<section class="results-card">
-  <div class="results-heading">
-    <div><span class="table-icon">▤</span><strong>Resultados</strong></div>
-    <span>{{ results.length }} componente(s)</span>
-  </div>
-
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Tipo</th>
-          <th>Nombre</th>
-          <th>Acrónimo</th>
-          <th>Descripción</th>
-          <th>Tecnologías</th>
-          <th>Responsables</th>
-          <th>Estatus</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (searching) {
-          <tr><td class="empty-cell" colspan="8">Buscando componentes...</td></tr>
-        } @else if (hasSearched && !results.length) {
-          <tr>
-            <td class="empty-cell" colspan="8">
-              <strong>No se encontraron componentes</strong>
-              <small>Ajusta alguno de los criterios y vuelve a buscar.</small>
-            </td>
-          </tr>
-        } @else if (!hasSearched) {
-          <tr>
-            <td class="empty-cell" colspan="8">
-              <strong>Configura los criterios y ejecuta la búsqueda</strong>
-              <small>Doble clic sobre un resultado para abrirlo en el explorador.</small>
-            </td>
-          </tr>
-        } @else {
-          @for (result of results; track result.componentId) {
-            <tr
-              tabindex="0"
-              title="Doble clic para abrir en el explorador"
-              (dblclick)="openComponent(result)"
-              (keydown.enter)="openComponent(result)"
+<section class="search-panel" aria-label="Criterios de búsqueda">
+  <form class="search-form" (ngSubmit)="search()">
+    <div class="search-filters">
+      <div class="catalog-field">
+        <label for="search-types">Tipo de componente</label>
+        <p-multiSelect
+          inputId="search-types"
+          name="componentTypes"
+          [options]="componentTypes"
+          [(ngModel)]="form.componentTypes"
+          optionLabel="label"
+          optionValue="value"
+          display="chip"
+          [maxSelectedLabels]="maxSelectedLabels"
+          [selectedItemsLabel]="selectedItemsLabel"
+          [showClear]="true"
+          placeholder="Seleccionar…"
+          [fluid]="true"
+          size="small"
+          appendTo="body"
+          styleClass="search-multiselect"
+          panelStyleClass="search-multiselect-panel"
+        >
+          <ng-template #chipicon>
+            <svg
+              class="search-chip-remove"
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              <td>{{ result.componentId }}</td>
-              <td>{{ result.componentTypeLabel }}</td>
-              <td><strong class="component-name">{{ result.name }}</strong></td>
-              <td>{{ result.acronym || '—' }}</td>
-              <td>{{ result.description || '—' }}</td>
-              <td>{{ technologySummary(result) || 'Sin tecnologías' }}</td>
-              <td>{{ responsibilitySummary(result) || 'Sin responsables' }}</td>
-              <td>
-                <span class="status" [class.inactive]="result.isActive === 'N'">
-                  <i></i>{{ result.isActive === 'Y' ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </div>
+              <path [attr.d]="closeIcon" />
+            </svg>
+          </ng-template>
+        </p-multiSelect>
+      </div>
+
+      <div class="catalog-field">
+        <label for="search-name">Nombre</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="search-name"
+          name="name"
+          type="text"
+          [(ngModel)]="form.name"
+          maxlength="200"
+          placeholder="Ej. Portal, SAC…"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="catalog-field">
+        <label for="search-acronym">Acrónimo</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="search-acronym"
+          name="acronym"
+          type="text"
+          [(ngModel)]="form.acronym"
+          maxlength="50"
+          placeholder="Ej. API-C…"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="catalog-field">
+        <label for="search-tech">Tecnología</label>
+        <p-multiSelect
+          inputId="search-tech"
+          name="technologyIds"
+          [options]="technologies"
+          [(ngModel)]="form.technologyIds"
+          optionLabel="name"
+          optionValue="technologyId"
+          display="chip"
+          [maxSelectedLabels]="maxSelectedLabels"
+          [selectedItemsLabel]="selectedItemsLabel"
+          [filter]="true"
+          filterBy="name,category"
+          filterPlaceHolder="Buscar tecnología…"
+          [showClear]="true"
+          placeholder="Seleccionar…"
+          [fluid]="true"
+          size="small"
+          appendTo="body"
+          [disabled]="loadingOptions"
+          styleClass="search-multiselect"
+          panelStyleClass="search-multiselect-panel"
+        >
+          <ng-template #chipicon>
+            <svg
+              class="search-chip-remove"
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path [attr.d]="closeIcon" />
+            </svg>
+          </ng-template>
+        </p-multiSelect>
+      </div>
+
+      <div class="catalog-field">
+        <label for="search-people">Responsable</label>
+        <p-multiSelect
+          inputId="search-people"
+          name="personIds"
+          [options]="people"
+          [(ngModel)]="form.personIds"
+          optionLabel="fullName"
+          optionValue="personId"
+          display="chip"
+          [maxSelectedLabels]="maxSelectedLabels"
+          [selectedItemsLabel]="selectedItemsLabel"
+          [filter]="true"
+          filterBy="fullName,email"
+          filterPlaceHolder="Buscar responsable…"
+          [showClear]="true"
+          placeholder="Seleccionar…"
+          [fluid]="true"
+          size="small"
+          appendTo="body"
+          [disabled]="loadingOptions"
+          styleClass="search-multiselect"
+          panelStyleClass="search-multiselect-panel"
+        >
+          <ng-template #chipicon>
+            <svg
+              class="search-chip-remove"
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path [attr.d]="closeIcon" />
+            </svg>
+          </ng-template>
+        </p-multiSelect>
+      </div>
+    </div>
+
+    <div class="search-actions">
+      <p class="match-note">
+        Se mostrarán los componentes que coincidan con al menos uno de los criterios.
+      </p>
+      <div class="search-actions-end">
+        <p-button
+          type="button"
+          label="Limpiar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="searching"
+          (onClick)="clear()"
+        />
+        <p-button
+          type="submit"
+          label="Buscar componentes"
+          size="small"
+          [loading]="searching"
+          [disabled]="loadingOptions"
+        />
+      </div>
+    </div>
+  </form>
 </section>
+
+<app-catalog-surface [busy]="searching">
+  <p-table
+    [value]="results"
+    [loading]="searching"
+    styleClass="catalog-grid search-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '56rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Tipo</th>
+        <th>Nombre</th>
+        <th>Acrónimo</th>
+        <th>Descripción</th>
+        <th>Tecnologías</th>
+        <th>Responsables</th>
+        <th>Estatus</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-result>
+      <tr
+        class="search-row"
+        tabindex="0"
+        title="Doble clic para abrir en el explorador"
+        (dblclick)="openComponent(result)"
+        (keydown.enter)="openComponent(result)"
+      >
+        <td>
+          <span class="search-type">
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path [attr.d]="typeIconPath(result.componentType)" />
+            </svg>
+            {{ result.componentTypeLabel }}
+          </span>
+        </td>
+        <td>
+          <strong class="search-name">{{ result.name }}</strong>
+        </td>
+        <td>{{ result.acronym || '—' }}</td>
+        <td class="search-description" [title]="result.description || ''">
+          {{ result.description || '—' }}
+        </td>
+        <td class="search-cell-tags">
+          @if (result.technologies.length) {
+            <div class="search-tag-list">
+              @for (technology of visibleTechnologies(result); track technology.technologyId) {
+                <span class="search-tag" [title]="technologyLabel(technology)">
+                  {{ technologyLabel(technology) }}
+                </span>
+              }
+              @if (hiddenTechnologyCount(result) > 0) {
+                <button
+                  type="button"
+                  class="search-tag search-tag-more"
+                  [attr.aria-label]="'Ver ' + hiddenTechnologyCount(result) + ' tecnologías más'"
+                  (click)="openTechnologyDetails($event, result, detailPopover)"
+                >
+                  +{{ hiddenTechnologyCount(result) }}
+                </button>
+              }
+            </div>
+          } @else {
+            <span class="search-muted">Sin tecnologías</span>
+          }
+        </td>
+        <td class="search-cell-tags">
+          @if (result.responsibilities.length) {
+            <div class="search-tag-list">
+              @for (person of visibleResponsibilities(result); track person.personId) {
+                <button
+                  type="button"
+                  class="search-tag search-tag-button"
+                  [title]="responsibilityLabel(person)"
+                  [attr.aria-label]="'Ver responsable ' + responsibilityLabel(person)"
+                  (click)="openResponsibilityDetails($event, result, detailPopover)"
+                >
+                  {{ responsibilityLabel(person) }}
+                </button>
+              }
+              @if (hiddenResponsibilityCount(result) > 0) {
+                <button
+                  type="button"
+                  class="search-tag search-tag-more"
+                  [attr.aria-label]="'Ver ' + hiddenResponsibilityCount(result) + ' responsables más'"
+                  (click)="openResponsibilityDetails($event, result, detailPopover)"
+                >
+                  +{{ hiddenResponsibilityCount(result) }}
+                </button>
+              }
+            </div>
+          } @else {
+            <span class="search-muted">Sin responsables</span>
+          }
+        </td>
+        <td>
+          <span
+            class="search-status"
+            [class.is-active]="result.isActive === 'Y'"
+            [class.is-inactive]="result.isActive !== 'Y'"
+          >
+            <i aria-hidden="true"></i>
+            {{ result.isActive === 'Y' ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Abrir ' + result.name + ' en el explorador'"
+            (click)="openComponent(result, $event)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path [attr.d]="exploreIcon" />
+            </svg>
+            <span>Abrir</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="8">
+          @if (searching) {
+            <app-catalog-state heading="Buscando componentes…" />
+          } @else if (!hasSearched) {
+            <app-catalog-state
+              heading="Configura los criterios y ejecuta la búsqueda"
+              detail="Usa Abrir o el doble clic sobre un resultado para verlo en el explorador."
+            />
+          } @else {
+            <app-catalog-state
+              heading="No se encontraron componentes"
+              detail="Ajusta alguno de los criterios y vuelve a buscar."
+            />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
+
+<p-popover #detailPopover appendTo="body" styleClass="search-detail-popover">
+  <div class="search-detail">
+    <strong>{{ detailTitle }}</strong>
+    <ul>
+      @for (item of detailItems; track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  </div>
+</p-popover>
