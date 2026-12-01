@@ -24,11 +24,10 @@
     [loading]="loading()"
     styleClass="catalog-grid"
     responsiveLayout="scroll"
-    [tableStyle]="{ 'min-width': '40rem' }"
+    [tableStyle]="{ 'min-width': '32rem' }"
   >
     <ng-template #header>
       <tr>
-        <th>ID</th>
         <th>Código</th>
         <th>Nombre</th>
         <th class="catalog-col-actions">Acciones</th>
@@ -36,7 +35,6 @@
     </ng-template>
     <ng-template #body let-row>
       <tr>
-        <td [title]="row.dependencyTypeId">{{ row.dependencyTypeId || '—' }}</td>
         <td [title]="row.typeCode || ''">{{ row.typeCode || '—' }}</td>
         <td [title]="row.typeName || ''">{{ row.typeName || '—' }}</td>
         <td class="catalog-col-actions">
@@ -56,7 +54,7 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="4">
+        <td colspan="3">
           @if (loading()) {
             <app-catalog-state heading="Cargando tipos de dependencia..." />
           } @else if (searchTerm()) {

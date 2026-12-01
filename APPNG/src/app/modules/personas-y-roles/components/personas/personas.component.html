@@ -24,11 +24,10 @@
     [loading]="loading()"
     styleClass="catalog-grid"
     responsiveLayout="scroll"
-    [tableStyle]="{ 'min-width': '58rem' }"
+    [tableStyle]="{ 'min-width': '52rem' }"
   >
     <ng-template #header>
       <tr>
-        <th>ID</th>
         <th>Nombre completo</th>
         <th>Correo</th>
         <th>Organización</th>
@@ -39,7 +38,6 @@
     </ng-template>
     <ng-template #body let-row>
       <tr>
-        <td [title]="row.personId">{{ row.personId || '—' }}</td>
         <td [title]="row.fullName">{{ row.fullName || '—' }}</td>
         <td [title]="row.email || ''">{{ row.email || '—' }}</td>
         <td [title]="row.organization || ''">{{ row.organization || '—' }}</td>
@@ -70,7 +68,7 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="7">
+        <td colspan="6">
           @if (loading()) {
             <app-catalog-state heading="Cargando personas..." />
           } @else if (searchTerm()) {
