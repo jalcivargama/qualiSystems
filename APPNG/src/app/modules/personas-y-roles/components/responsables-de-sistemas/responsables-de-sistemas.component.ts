@@ -7,7 +7,10 @@ import { ToastService } from '../../../../core/toast.service';
 import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
-import { CatalogComponent } from '../../../catalogo-principal/components/componentes/models/component.model';
+import {
+  CatalogComponent,
+  ComponentType,
+} from '../../../catalogo-principal/components/componentes/models/component.model';
 import { PeopleService } from '../personas/people.service';
 import { Person } from '../personas/models/person.model';
 import { ResponsibilityRolesService } from '../roles-de-responsabilidad/responsibility-roles.service';
@@ -52,13 +55,14 @@ export class ResponsablesDeSistemasComponent implements OnInit {
   readonly selectedPersonId = signal<number | null>(null);
   form: SystemResponsibilityForm = this.emptyForm();
 
-  readonly systemComponents = computed(() =>
-    this.components().filter((component) => {
-      const type = String(component.componentType ?? '').trim().toUpperCase();
-      const id = Number(component.componentId);
-      return type === 'SYSTEM' && Number.isFinite(id);
-    }),
-  );
+  private readonly componentTypeLabels: Record<ComponentType, string> = {
+    SYSTEM: 'SISTEMA',
+    API: 'API',
+    DATABASE: 'BASE DE DATOS',
+    INFRASTRUCTURE: 'INFRAESTRUCTURA',
+    EXTERNAL_SERVICE: 'SERVICIO EXTERNO',
+    MESSAGING: 'MENSAJERÍA',
+  };
 
   readonly filteredRows = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
@@ -97,13 +101,18 @@ export class ResponsablesDeSistemasComponent implements OnInit {
     });
   });
 
-  readonly systemComponentOptions = computed<SearchableSelectOption[]>(() =>
-    this.systemComponents().map((component) => ({
-      value: Number(component.componentId),
-      label: component.name?.trim() || String(component.componentId),
-      group: 'SISTEMA',
-      searchText: component.acronym?.trim() || '',
-    })),
+  readonly componentOptions = computed<SearchableSelectOption[]>(() =>
+    this.components()
+      .filter((component) => Number.isFinite(Number(component.componentId)))
+      .map((component) => {
+        const typeLabel = this.labelForComponentType(component.componentType);
+        return {
+          value: Number(component.componentId),
+          label: component.name?.trim() || String(component.componentId),
+          group: typeLabel,
+          searchText: `${component.acronym ?? ''} ${typeLabel}`,
+        };
+      }),
   );
 
   readonly peopleOptions = computed<SearchableSelectOption[]>(() =>
@@ -166,6 +175,11 @@ export class ResponsablesDeSistemasComponent implements OnInit {
       (component) => Number(component.componentId) === Number(componentId),
     );
     return match?.name?.trim() || String(componentId);
+  }
+
+  labelForComponentType(value: string | null | undefined): string {
+    if (!value) return 'OTRO';
+    return this.componentTypeLabels[value as ComponentType] ?? value;
   }
 
   personName(personId: number | null | undefined): string {

@@ -5,7 +5,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../core/toast.service';
 import { PeopleService } from './people.service';
-import { ActiveFlag, Person, PersonRequest } from './models/person.model';
+import {
+  ActiveFlag,
+  PERSON_RESOURCE_TYPE_OPTIONS,
+  Person,
+  PersonRequest,
+  PersonResourceType,
+} from './models/person.model';
 
 type PersonRow = Person & { _rowId: string };
 
@@ -14,6 +20,7 @@ type PersonForm = {
   email: string;
   organization: string;
   isActive: ActiveFlag;
+  resourceType: PersonResourceType | '';
 };
 
 @Component({
@@ -31,9 +38,15 @@ export class PersonasComponent implements OnInit {
     { value: 'N', label: 'NO' },
   ];
 
+  readonly resourceTypeOptions = PERSON_RESOURCE_TYPE_OPTIONS;
+
   private readonly activeFlagLabels = Object.fromEntries(
     this.activeFlagOptions.map((option) => [option.value, option.label]),
   ) as Record<ActiveFlag, string>;
+
+  private readonly resourceTypeLabels = Object.fromEntries(
+    this.resourceTypeOptions.map((option) => [option.value, option.label]),
+  ) as Record<PersonResourceType, string>;
 
   readonly rows = signal<PersonRow[]>([]);
   readonly loading = signal(false);
@@ -56,6 +69,7 @@ export class PersonasComponent implements OnInit {
         row.email,
         row.organization,
         this.labelForActiveFlag(row.isActive),
+        this.labelForResourceType(row.resourceType),
       ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)),
     );
   });
@@ -67,6 +81,11 @@ export class PersonasComponent implements OnInit {
   labelForActiveFlag(value: string | null | undefined): string {
     if (!value) return '—';
     return this.activeFlagLabels[value as ActiveFlag] ?? value;
+  }
+
+  labelForResourceType(value: string | null | undefined): string {
+    if (!value) return '—';
+    return this.resourceTypeLabels[value as PersonResourceType] ?? value;
   }
 
   clearSearch(): void {
@@ -102,6 +121,7 @@ export class PersonasComponent implements OnInit {
       email: row.email ?? '',
       organization: row.organization ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
+      resourceType: this.toResourceType(row.resourceType),
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -177,6 +197,8 @@ export class PersonasComponent implements OnInit {
       return;
     }
 
+    const resourceType = this.toResourceType(this.form.resourceType);
+
     this.saving.set(true);
     this.formError.set('');
 
@@ -193,6 +215,7 @@ export class PersonasComponent implements OnInit {
         email,
         organization: organization || null,
         isActive: this.form.isActive,
+        resourceType: resourceType || null,
       };
 
       this.peopleService.updatePerson(id, updateBody).subscribe({
@@ -215,6 +238,7 @@ export class PersonasComponent implements OnInit {
       isActive: this.form.isActive,
     };
     if (organization) createBody.organization = organization;
+    if (resourceType) createBody.resourceType = resourceType;
 
     this.peopleService.createPerson(createBody).subscribe({
       next: () => {
@@ -257,7 +281,13 @@ export class PersonasComponent implements OnInit {
       email: '',
       organization: '',
       isActive: 'Y',
+      resourceType: '',
     };
+  }
+
+  private toResourceType(value: string | null | undefined): PersonResourceType | '' {
+    if (value === 'INTERNAL' || value === 'EXTERNAL') return value;
+    return '';
   }
 
   private resolveErrorMessage(

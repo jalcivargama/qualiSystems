@@ -506,7 +506,7 @@ export class DependenciasComponent implements OnInit {
     if (error.status === 409) {
       return action === 'delete'
         ? 'No se puede eliminar: la dependencia tiene flujos de datos u otras relaciones asociadas.'
-        : 'Conflicto: revisa que origen, destino y tipo existan y no violen restricciones.';
+        : 'Conflicto: Esta dependencia ya existe.';
     }
     if (error.status === 400) return 'Datos inválidos. Revisa el formulario.';
     if (action === 'list') return 'No fue posible cargar las dependencias.';
