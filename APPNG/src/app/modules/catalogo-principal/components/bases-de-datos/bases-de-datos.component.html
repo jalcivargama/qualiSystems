@@ -123,21 +123,16 @@
         <div class="form-grid">
           <div class="form-field full-width">
             <label for="field-componentId">Componente BASE DE DATOS <i>*</i></label>
-            <select
+            <app-searchable-select
               id="field-componentId"
               name="componentId"
+              [options]="databaseComponentOptions()"
+              placeholder="Selecciona un componente"
               [ngModel]="form.componentId"
               (ngModelChange)="onComponentIdChange($event)"
+              [disabled]="isEditing()"
               required
-            >
-              <option [ngValue]="null">Selecciona un componente</option>
-              <option
-                *ngFor="let component of availableDatabaseComponents()"
-                [ngValue]="+component.componentId!"
-              >
-                {{ component.name }}
-              </option>
-            </select>
+            />
             <small class="field-hint">Solo componentes tipo BASE DE DATOS activos y sin detalle asociado.</small>
             @if (availableDatabaseComponents().length === 0) {
               <small class="field-hint">No hay componentes BASE DE DATOS activos disponibles para asociar.</small>
@@ -146,15 +141,17 @@
 
           <div class="form-field">
             <label for="field-engine">Motor <i>*</i></label>
-            <input
+            <app-searchable-select
               id="field-engine"
               name="engine"
-              type="text"
-              [(ngModel)]="form.engine"
-              maxlength="100"
+              [options]="databaseEngineOptions()"
+              placeholder="Selecciona un motor"
+              [ngModel]="form.engine || null"
+              (ngModelChange)="onEngineChange($event)"
+              [clearable]="false"
               required
-              placeholder="Ej. Oracle"
             />
+            <small class="field-hint">Tecnologías del catálogo con categoría BASE DE DATOS.</small>
           </div>
 
           <div class="form-field">
@@ -177,7 +174,9 @@
               type="text"
               [(ngModel)]="form.instanceName"
               maxlength="200"
-              placeholder="Ej. PRODDB"
+              placeholder="ej. proddb"
+              (keydown)="transformToLowerCase($event, 200)"
+              (paste)="transformPasteToLower($event, 200)"
             />
           </div>
 

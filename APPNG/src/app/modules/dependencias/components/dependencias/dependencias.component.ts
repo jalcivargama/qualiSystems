@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../core/toast.service';
+import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
 import {
   CatalogComponent,
@@ -17,6 +19,7 @@ import {
   Dependency,
   DependencyRequest,
   DependencyScope,
+  FlowTipe,
 } from './models/dependency.model';
 
 type DependencyRow = Dependency & { _rowId: string };
@@ -26,13 +29,14 @@ type DependencyForm = {
   targetComponentId: number | null;
   dependencyTypeId: number | null;
   dependencyScope: DependencyScope | '';
+  flowTipe: FlowTipe | '';
   criticality: Criticality | '';
   description: string;
 };
 
 @Component({
   selector: 'app-dependencias',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
   templateUrl: './dependencias.component.html',
   styleUrl: './dependencias.component.css',
 })
@@ -45,6 +49,12 @@ export class DependenciasComponent implements OnInit {
   readonly scopeOptions: { value: DependencyScope; label: string }[] = [
     { value: 'INTERNAL', label: 'INTERNA' },
     { value: 'EXTERNAL', label: 'EXTERNA' },
+  ];
+
+  readonly flowTipeOptions: { value: FlowTipe; label: string }[] = [
+    { value: 'O', label: 'Saliente' },
+    { value: 'I', label: 'Entrante' },
+    { value: 'B', label: 'Bidireccional' },
   ];
 
   readonly criticalityOptions: { value: Criticality; label: string }[] = [
@@ -67,6 +77,10 @@ export class DependenciasComponent implements OnInit {
     this.scopeOptions.map((option) => [option.value, option.label]),
   ) as Record<DependencyScope, string>;
 
+  private readonly flowTipeLabels = Object.fromEntries(
+    this.flowTipeOptions.map((option) => [option.value, option.label]),
+  ) as Record<FlowTipe, string>;
+
   private readonly criticalityLabels = Object.fromEntries(
     this.criticalityOptions.map((option) => [option.value, option.label]),
   ) as Record<Criticality, string>;
@@ -76,6 +90,9 @@ export class DependenciasComponent implements OnInit {
   readonly dependencyTypes = signal<DependencyType[]>([]);
   readonly loading = signal(false);
   readonly searchTerm = signal('');
+  readonly filterOriginId = signal<number | null>(null);
+  readonly filterTargetId = signal<number | null>(null);
+  readonly filterDependencyTypeId = signal<number | null>(null);
   readonly modalOpen = signal(false);
   readonly isEditing = signal(false);
   readonly editingDependencyId = signal<number | null>(null);
@@ -85,22 +102,37 @@ export class DependenciasComponent implements OnInit {
   readonly selectedOriginId = signal<number | null>(null);
   form: DependencyForm = this.emptyForm();
 
+  readonly hasActiveFilters = computed(
+    () =>
+      !!this.searchTerm().trim() ||
+      this.filterOriginId() != null ||
+      this.filterTargetId() != null ||
+      this.filterDependencyTypeId() != null,
+  );
+
   readonly filteredRows = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
-    const rows = this.rows();
-    if (!query) return rows;
-    return rows.filter((row) =>
-      [
+    const originId = this.filterOriginId();
+    const targetId = this.filterTargetId();
+    const typeId = this.filterDependencyTypeId();
+
+    return this.rows().filter((row) => {
+      if (originId != null && Number(row.originComponentId) !== originId) return false;
+      if (targetId != null && Number(row.targetComponentId) !== targetId) return false;
+      if (typeId != null && Number(row.dependencyTypeId) !== typeId) return false;
+      if (!query) return true;
+      return [
         row.dependencyId,
         this.componentName(row.originComponentId),
         this.componentName(row.targetComponentId),
         this.dependencyTypeName(row.dependencyTypeId),
         this.labelForScope(row.dependencyScope),
+        this.labelForFlowTipe(row.flowTipe),
         this.labelForCriticality(row.criticality),
         row.description,
         row.createdAt,
-      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)),
-    );
+      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query));
+    });
   });
 
   readonly availableTargetComponents = computed(() => {
@@ -109,6 +141,24 @@ export class DependenciasComponent implements OnInit {
       (component) => Number(component.componentId) !== Number(originId),
     );
   });
+
+  readonly originComponentOptions = computed(() =>
+    this.toComponentOptions(this.components()),
+  );
+
+  readonly targetComponentOptions = computed(() =>
+    this.toComponentOptions(this.availableTargetComponents()),
+  );
+
+  readonly dependencyTypeOptions = computed<SearchableSelectOption[]>(() =>
+    this.dependencyTypes()
+      .filter((type) => type.dependencyTypeId != null)
+      .map((type) => ({
+        value: Number(type.dependencyTypeId),
+        label: type.typeName?.trim() || String(type.dependencyTypeId),
+        searchText: type.typeCode?.trim() || '',
+      })),
+  );
 
   ngOnInit(): void {
     this.loadDependencies();
@@ -122,6 +172,7 @@ export class DependenciasComponent implements OnInit {
       this.form.targetComponentId != null &&
       this.form.dependencyTypeId != null &&
       !!this.form.dependencyScope &&
+      !!this.form.flowTipe &&
       this.form.originComponentId !== this.form.targetComponentId
     );
   }
@@ -143,6 +194,18 @@ export class DependenciasComponent implements OnInit {
 
   onDependencyTypeIdChange(value: number | string | null): void {
     this.form.dependencyTypeId = this.toId(value);
+  }
+
+  onFilterOriginChange(value: number | string | null): void {
+    this.filterOriginId.set(this.toId(value));
+  }
+
+  onFilterTargetChange(value: number | string | null): void {
+    this.filterTargetId.set(this.toId(value));
+  }
+
+  onFilterDependencyTypeChange(value: number | string | null): void {
+    this.filterDependencyTypeId.set(this.toId(value));
   }
 
   componentName(componentId: number | null | undefined): string {
@@ -177,6 +240,11 @@ export class DependenciasComponent implements OnInit {
     return this.scopeLabels[value as DependencyScope] ?? value;
   }
 
+  labelForFlowTipe(value: string | null | undefined): string {
+    if (!value) return '—';
+    return this.flowTipeLabels[value as FlowTipe] ?? value;
+  }
+
   labelForCriticality(value: string | null | undefined): string {
     if (!value) return '—';
     return this.criticalityLabels[value as Criticality] ?? value;
@@ -184,6 +252,9 @@ export class DependenciasComponent implements OnInit {
 
   clearSearch(): void {
     this.searchTerm.set('');
+    this.filterOriginId.set(null);
+    this.filterTargetId.set(null);
+    this.filterDependencyTypeId.set(null);
   }
 
   openCreate(): void {
@@ -206,6 +277,7 @@ export class DependenciasComponent implements OnInit {
       targetComponentId: this.toId(row.targetComponentId),
       dependencyTypeId: this.toId(row.dependencyTypeId),
       dependencyScope: row.dependencyScope ?? 'INTERNAL',
+      flowTipe: (row.flowTipe as FlowTipe | null) ?? '',
       criticality: (row.criticality as Criticality | null) ?? '',
       description: row.description ?? '',
     };
@@ -265,12 +337,14 @@ export class DependenciasComponent implements OnInit {
     const targetComponentId = this.toId(this.form.targetComponentId);
     const dependencyTypeId = this.toId(this.form.dependencyTypeId);
     const dependencyScope = this.form.dependencyScope;
+    const flowTipe = this.form.flowTipe;
 
     if (
       originComponentId == null ||
       targetComponentId == null ||
       dependencyTypeId == null ||
-      !dependencyScope
+      !dependencyScope ||
+      !flowTipe
     ) {
       this.formError.set('Completa los campos obligatorios.');
       return;
@@ -299,6 +373,7 @@ export class DependenciasComponent implements OnInit {
         targetComponentId,
         dependencyTypeId,
         dependencyScope,
+        flowTipe,
         criticality: this.form.criticality || null,
         description: description || null,
       };
@@ -322,6 +397,7 @@ export class DependenciasComponent implements OnInit {
       targetComponentId,
       dependencyTypeId,
       dependencyScope,
+      flowTipe,
     };
     if (this.form.criticality) createBody.criticality = this.form.criticality;
     if (description) createBody.description = description;
@@ -389,9 +465,24 @@ export class DependenciasComponent implements OnInit {
       targetComponentId: null,
       dependencyTypeId: null,
       dependencyScope: 'INTERNAL',
+      flowTipe: 'O',
       criticality: '',
       description: '',
     };
+  }
+
+  private toComponentOptions(components: CatalogComponent[]): SearchableSelectOption[] {
+    return components
+      .filter((component) => component.componentId != null)
+      .map((component) => {
+        const typeLabel = this.labelForComponentType(component.componentType);
+        return {
+          value: Number(component.componentId),
+          label: component.name?.trim() || String(component.componentId),
+          group: typeLabel,
+          searchText: `${component.acronym ?? ''} ${typeLabel}`,
+        };
+      });
   }
 
   private toId(value: number | string | null | undefined): number | null {
@@ -415,7 +506,7 @@ export class DependenciasComponent implements OnInit {
     if (error.status === 409) {
       return action === 'delete'
         ? 'No se puede eliminar: la dependencia tiene flujos de datos u otras relaciones asociadas.'
-        : 'Conflicto: revisa que origen, destino y tipo existan y no violen restricciones.';
+        : 'Conflicto: Esta dependencia ya existe.';
     }
     if (error.status === 400) return 'Datos inválidos. Revisa el formulario.';
     if (action === 'list') return 'No fue posible cargar las dependencias.';

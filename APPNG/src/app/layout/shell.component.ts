@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { AuthService } from '../pages/login/auth.service';
 
 interface NavigationItem {
@@ -21,6 +22,7 @@ interface NavigationGroup {
 })
 export class ShellComponent {
   openMenu: string | null = null;
+  readonly appVersion = environment.version;
   readonly navigationGroups: NavigationGroup[] = [
     {
       label: 'Inicio',
@@ -28,6 +30,7 @@ export class ShellComponent {
       items: [
         { label: 'Dashboard', route: '/dashboard' },
         { label: 'Explorar dependencias', route: '/explorador-dependencias' },
+        { label: 'Arquitectura', route: '/component-diagram' },
         { label: 'Búsqueda de componentes', route: '/busqueda-componentes' },
       ],
     },
@@ -39,6 +42,7 @@ export class ShellComponent {
         { label: 'Tipos de dependencia', route: '/catalogos/dependency_type' },
         { label: 'Personas', route: '/catalogos/person' },
         { label: 'Roles de responsabilidad', route: '/catalogos/responsibility_role' },
+        { label: 'Áreas', route: '/catalogos/area' },
       ],
     },
     {
@@ -47,7 +51,6 @@ export class ShellComponent {
       items: [
         { label: 'Componentes', route: '/catalogos/catalog_component' },
         { label: 'Sistemas', route: '/catalogos/system_detail' },
-        { label: 'Responsables de sistema', route: '/system_responsibility' },
         { label: 'APIs', route: '/catalogos/api_detail' },
         { label: 'Bases de datos', route: '/catalogos/database_detail' },
         { label: 'Infraestructura', route: '/catalogos/infrastructure_detail' },
@@ -61,6 +64,7 @@ export class ShellComponent {
         { label: 'Dependencias', route: '/catalogos/dependency' },
         { label: 'Flujos de datos', route: '/catalogos/data_flow' },
         { label: 'Despliegues', route: '/catalogos/system_deployment' },
+        { label: 'Responsables de sistemas', route: '/catalogos/system_responsibility' },
       ],
     },
   ];

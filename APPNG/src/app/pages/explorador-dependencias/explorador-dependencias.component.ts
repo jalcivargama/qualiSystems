@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
@@ -11,7 +11,10 @@ import {
   DependencyTreeNode,
 } from '../../core/dependency-explorer.service';
 import { MockRecord } from '../../core/catalog-store.service';
+import { SearchableSelectComponent } from '../../shared/ui/searchable-select/searchable-select.component';
+import { SearchableSelectOption } from '../../shared/ui/searchable-select/searchable-select.models';
 import { DependencyExplorerApiService } from './dependency-explorer-api.service';
+import { DependencyConnectionsDirective } from './dependency-connections.directive';
 import {
   DependencyExplorerComponent,
   DependencyExplorerResponse,
@@ -20,17 +23,24 @@ import {
 
 @Component({
   selector: 'app-explorador-dependencias',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    DependencyConnectionsDirective,
+    SearchableSelectComponent,
+  ],
   templateUrl: './explorador-dependencias.component.html',
-  styleUrl: './explorador-dependencias.component.css',
+  styleUrls: ['./explorador-dependencias.component.css', './dependency-connections.css', './diagram-card.css'],
 })
 export class ExploradorDependenciasComponent implements OnInit {
+  @Input() diagramMode = false;
   private readonly api = inject(DependencyExplorerApiService);
   private readonly toastService = inject(ToastService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
 
-  components: MockRecord[] = [];
+  readonly components = signal<MockRecord[]>([]);
   selectedId = '';
   root: DependencyTreeNode | null = null;
   loadingComponents = false;
@@ -38,6 +48,20 @@ export class ExploradorDependenciasComponent implements OnInit {
   private readonly responseCache = new Map<string, DependencyExplorerResponse>();
   private readonly expandedDetails = new Set<string>();
   private initialComponentId = '';
+
+  readonly componentOptions = computed<SearchableSelectOption[]>(() =>
+    this.components().map((component) => {
+      const typeLabel = this.explorer.componentType(component);
+      const name = String(component['name'] ?? '');
+      const acronym = String(component['acronym'] ?? '');
+      return {
+        value: String(component['component_id'] ?? ''),
+        label: name,
+        group: typeLabel,
+        searchText: `${acronym} ${typeLabel}`,
+      };
+    }),
+  );
 
   constructor(readonly explorer: DependencyExplorerService) {}
 
@@ -50,6 +74,12 @@ export class ExploradorDependenciasComponent implements OnInit {
 
   String(value: unknown): string {
     return String(value ?? '');
+  }
+
+  onComponentSelected(value: string | number | null): void {
+    const id = value == null || value === '' ? '' : String(value);
+    this.selectedId = id;
+    this.selectComponent(id);
   }
 
   selectComponent(id: string): void {
@@ -154,24 +184,37 @@ export class ExploradorDependenciasComponent implements OnInit {
     return value.toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 
+  componentImage(component: MockRecord): string | null {
+    switch (component['component_type']) {
+      case 'DATABASE': return 'assets/database.png';
+      case 'SYSTEM': return 'assets/system.png';
+      case 'API': return 'assets/api.png';
+      case 'INFRASTRUCTURE':
+      case 'INFRAESTRUCTURE': return 'assets/server.png';
+      default: return null;
+    }
+  }
+
   private loadComponents(): void {
     this.loadingComponents = true;
     this.api.getComponents().subscribe({
       next: (components) => {
-        this.components = components.map((component) => ({
-          _mockId: `api-${component.componentId}`,
-          component_id: component.componentId,
-          component_type: component.componentType,
-          component_type_label: component.componentTypeLabel,
-          name: component.name,
-          acronym: component.acronym ?? '',
-          description: '',
-          is_active: component.isActive,
-        }));
+        this.components.set(
+          components.map((component) => ({
+            _mockId: `api-${component.componentId}`,
+            component_id: component.componentId,
+            component_type: component.componentType,
+            component_type_label: component.componentTypeLabel,
+            name: component.name,
+            acronym: component.acronym ?? '',
+            description: '',
+            is_active: component.isActive,
+          })),
+        );
         this.loadingComponents = false;
         if (
           this.initialComponentId &&
-          this.components.some(
+          this.components().some(
             (component) =>
               String(component['component_id']) === this.initialComponentId,
           )
@@ -184,7 +227,7 @@ export class ExploradorDependenciasComponent implements OnInit {
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
-        this.components = [];
+        this.components.set([]);
         this.loadingComponents = false;
         this.toastService.error(
           'No se pudieron cargar los componentes',
@@ -229,6 +272,7 @@ export class ExploradorDependenciasComponent implements OnInit {
         dependency: {
           _mockId: `api-dependency-${dependency.dependencyId}`,
           dependency_id: dependency.dependencyId,
+          flow_tipe: dependency.flowTipe ?? null,
           origin_component_id: Number(currentId),
           target_component_id: target.componentId,
           dependency_type_id: dependency.dependencyType.dependencyTypeId,
@@ -254,6 +298,7 @@ export class ExploradorDependenciasComponent implements OnInit {
       component_id: component.componentId,
       component_type: component.componentType,
       component_type_label: component.componentTypeLabel,
+      resource_type: component.resourceType ?? null,
       name: component.name,
       acronym: component.acronym ?? '',
       description: component.description,

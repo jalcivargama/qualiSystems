@@ -6,6 +6,7 @@ import { ShellComponent } from './layout/shell.component';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { ExploradorDependenciasComponent } from './pages/explorador-dependencias/explorador-dependencias.component';
+import { ComponentDiagramComponent } from './pages/component-diagram/component-diagram.component';
 import { ComponentesComponent } from './modules/catalogo-principal/components/componentes/components/componentes.component';
 import { SistemasComponent } from './modules/catalogo-principal/components/sistemas/sistemas.component';
 import { ApisComponent } from './modules/catalogo-principal/components/apis/components/apis.component';
@@ -15,6 +16,7 @@ import { DesplieguesComponent } from './modules/operacion/components/despliegues
 import { PersonasComponent } from './modules/personas-y-roles/components/personas/personas.component';
 import { RolesDeResponsabilidadComponent } from './modules/personas-y-roles/components/roles-de-responsabilidad/roles-de-responsabilidad.component';
 import { ResponsablesDeSistemasComponent } from './modules/personas-y-roles/components/responsables-de-sistemas/responsables-de-sistemas.component';
+import { AreasComponent } from './modules/areas/components/areas/areas.component';
 import { TecnologiasComponent } from './modules/tecnologia/components/tecnologias/tecnologias.component';
 import { StackTecnologicoComponent } from './modules/tecnologia/components/stack-tecnologico/stack-tecnologico.component';
 import { TiposDeDependenciaComponent } from './modules/dependencias/components/tipos-de-dependencia/tipos-de-dependencia.component';
@@ -39,6 +41,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'busqueda-componentes', component: BusquedaComponentesComponent },
       { path: 'explorador-dependencias', component: ExploradorDependenciasComponent },
+      { path: 'component-diagram', component: ComponentDiagramComponent },
       { path: 'catalogos/catalog_component', component: ComponentesComponent },
       { path: 'catalogos/system_detail', component: SistemasComponent },
       { path: 'catalogos/api_detail', component: ApisComponent },
@@ -49,6 +52,7 @@ export const routes: Routes = [
       { path: 'catalogos/responsibility_role', component: RolesDeResponsabilidadComponent },
       { path: 'catalogos/system_responsibility', component: ResponsablesDeSistemasComponent },
       { path: 'system_responsibility', component: ResponsablesDeSistemasComponent },
+      { path: 'catalogos/area', component: AreasComponent },
       { path: 'catalogos/technology', component: TecnologiasComponent },
       { path: 'catalogos/component_technology', component: StackTecnologicoComponent },
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },

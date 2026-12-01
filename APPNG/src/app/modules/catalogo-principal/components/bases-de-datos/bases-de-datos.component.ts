@@ -4,6 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../core/toast.service';
+import {
+  transformInputToLowerCase,
+  transformPasteToLowerCase,
+} from '../../../../shared/functions/input.functions';
+import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
+import { TechnologiesService } from '../../../tecnologia/components/tecnologias/technologies.service';
+import { Technology } from '../../../tecnologia/components/tecnologias/models/technology.model';
 import { ComponentsService } from '../componentes/components.service';
 import { CatalogComponent } from '../componentes/models/component.model';
 import { DatabaseDetailsService } from './database-details.service';
@@ -25,17 +33,22 @@ type DatabaseForm = {
 
 @Component({
   selector: 'app-bases-de-datos',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
   templateUrl: './bases-de-datos.component.html',
   styleUrl: './bases-de-datos.component.css',
 })
 export class BasesDeDatosComponent implements OnInit {
   private readonly databaseDetailsService = inject(DatabaseDetailsService);
   private readonly componentsService = inject(ComponentsService);
+  private readonly technologiesService = inject(TechnologiesService);
   private readonly toastService = inject(ToastService);
+
+  readonly transformToLowerCase = transformInputToLowerCase;
+  readonly transformPasteToLower = transformPasteToLowerCase;
 
   readonly rows = signal<DatabaseRow[]>([]);
   readonly components = signal<CatalogComponent[]>([]);
+  readonly technologies = signal<Technology[]>([]);
   readonly loading = signal(false);
   readonly searchTerm = signal('');
   readonly modalOpen = signal(false);
@@ -61,6 +74,30 @@ export class BasesDeDatosComponent implements OnInit {
     });
   });
 
+  readonly databaseComponentOptions = computed<SearchableSelectOption[]>(() =>
+    this.availableDatabaseComponents().map((component) => ({
+      value: Number(component.componentId),
+      label: component.name?.trim() || String(component.componentId),
+      group: 'BASE DE DATOS',
+      searchText: component.acronym?.trim() || '',
+    })),
+  );
+
+  readonly databaseEngineOptions = computed<SearchableSelectOption[]>(() =>
+    this.technologies()
+      .filter(
+        (technology) =>
+          String(technology.category ?? '')
+            .trim()
+            .toUpperCase() === 'DATABASE' && !!technology.name?.trim(),
+      )
+      .map((technology) => ({
+        value: technology.name.trim(),
+        label: technology.name.trim(),
+        searchText: String(technology.technologyId ?? ''),
+      })),
+  );
+
   readonly filteredRows = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
     const rows = this.rows();
@@ -79,6 +116,7 @@ export class BasesDeDatosComponent implements OnInit {
   ngOnInit(): void {
     this.loadDatabaseDetails();
     this.loadComponents();
+    this.loadDatabaseTechnologies();
   }
 
   get canSubmit(): boolean {
@@ -88,6 +126,10 @@ export class BasesDeDatosComponent implements OnInit {
 
   onComponentIdChange(value: number | string | null): void {
     this.form.componentId = this.toComponentId(value);
+  }
+
+  onEngineChange(value: number | string | null): void {
+    this.form.engine = value == null || value === '' ? '' : String(value);
   }
 
   componentName(componentId: number | null | undefined): string {
@@ -109,6 +151,7 @@ export class BasesDeDatosComponent implements OnInit {
     this.formError.set('');
     this.modalOpen.set(true);
     this.loadComponents();
+    this.loadDatabaseTechnologies();
   }
 
   openEdit(row: DatabaseRow): void {
@@ -119,11 +162,12 @@ export class BasesDeDatosComponent implements OnInit {
       componentId,
       engine: row.engine ?? '',
       engineVersion: row.engineVersion ?? '',
-      instanceName: row.instanceName ?? '',
+      instanceName: (row.instanceName ?? '').toLowerCase(),
       schemaName: row.schemaName ?? '',
     };
     this.formError.set('');
     this.modalOpen.set(true);
+    this.loadDatabaseTechnologies();
   }
 
   closeModal(): void {
@@ -176,15 +220,12 @@ export class BasesDeDatosComponent implements OnInit {
 
     const engine = this.form.engine.trim();
     const engineVersion = this.form.engineVersion.trim();
-    const instanceName = this.form.instanceName.trim();
+    const instanceName = this.form.instanceName.trim().toLowerCase();
     const schemaName = this.form.schemaName.trim();
+    this.form.instanceName = instanceName;
 
     if (!engine) {
       this.formError.set('Completa los campos obligatorios.');
-      return;
-    }
-    if (engine.length > 100) {
-      this.formError.set('El motor no puede superar 100 caracteres.');
       return;
     }
     if (engineVersion.length > 100) {
@@ -267,6 +308,17 @@ export class BasesDeDatosComponent implements OnInit {
       },
       error: () => {
         this.components.set([]);
+      },
+    });
+  }
+
+  private loadDatabaseTechnologies(): void {
+    this.technologiesService.getAllTechnologies().subscribe({
+      next: (technologies) => {
+        this.technologies.set(Array.isArray(technologies) ? technologies : []);
+      },
+      error: () => {
+        this.technologies.set([]);
       },
     });
   }

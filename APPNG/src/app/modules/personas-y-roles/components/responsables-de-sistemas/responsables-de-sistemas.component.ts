@@ -4,8 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../core/toast.service';
+import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
-import { CatalogComponent } from '../../../catalogo-principal/components/componentes/models/component.model';
+import {
+  CatalogComponent,
+  ComponentType,
+} from '../../../catalogo-principal/components/componentes/models/component.model';
 import { PeopleService } from '../personas/people.service';
 import { Person } from '../personas/models/person.model';
 import { ResponsibilityRolesService } from '../roles-de-responsabilidad/responsibility-roles.service';
@@ -24,7 +29,7 @@ type SystemResponsibilityForm = {
 
 @Component({
   selector: 'app-responsables-de-sistemas',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
   templateUrl: './responsables-de-sistemas.component.html',
   styleUrl: './responsables-de-sistemas.component.css',
 })
@@ -50,13 +55,14 @@ export class ResponsablesDeSistemasComponent implements OnInit {
   readonly selectedPersonId = signal<number | null>(null);
   form: SystemResponsibilityForm = this.emptyForm();
 
-  readonly systemComponents = computed(() =>
-    this.components().filter((component) => {
-      const type = String(component.componentType ?? '').trim().toUpperCase();
-      const id = Number(component.componentId);
-      return type === 'SYSTEM' && Number.isFinite(id);
-    }),
-  );
+  private readonly componentTypeLabels: Record<ComponentType, string> = {
+    SYSTEM: 'SISTEMA',
+    API: 'API',
+    DATABASE: 'BASE DE DATOS',
+    INFRASTRUCTURE: 'INFRAESTRUCTURA',
+    EXTERNAL_SERVICE: 'SERVICIO EXTERNO',
+    MESSAGING: 'MENSAJERÍA',
+  };
 
   readonly filteredRows = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
@@ -94,6 +100,40 @@ export class ResponsablesDeSistemasComponent implements OnInit {
       return Number.isFinite(id) && !usedRoleIds.has(id);
     });
   });
+
+  readonly componentOptions = computed<SearchableSelectOption[]>(() =>
+    this.components()
+      .filter((component) => Number.isFinite(Number(component.componentId)))
+      .map((component) => {
+        const typeLabel = this.labelForComponentType(component.componentType);
+        return {
+          value: Number(component.componentId),
+          label: component.name?.trim() || String(component.componentId),
+          group: typeLabel,
+          searchText: `${component.acronym ?? ''} ${typeLabel}`,
+        };
+      }),
+  );
+
+  readonly peopleOptions = computed<SearchableSelectOption[]>(() =>
+    this.people()
+      .filter((person) => person.personId != null)
+      .map((person) => ({
+        value: Number(person.personId),
+        label: person.fullName?.trim() || String(person.personId),
+        searchText: person.email?.trim() || '',
+      })),
+  );
+
+  readonly roleOptions = computed<SearchableSelectOption[]>(() =>
+    this.availableRoles()
+      .filter((role) => role.roleId != null)
+      .map((role) => ({
+        value: Number(role.roleId),
+        label: role.roleName?.trim() || String(role.roleId),
+        searchText: role.roleCode?.trim() || '',
+      })),
+  );
 
   ngOnInit(): void {
     this.loadSystemResponsibilities();
@@ -135,6 +175,11 @@ export class ResponsablesDeSistemasComponent implements OnInit {
       (component) => Number(component.componentId) === Number(componentId),
     );
     return match?.name?.trim() || String(componentId);
+  }
+
+  labelForComponentType(value: string | null | undefined): string {
+    if (!value) return 'OTRO';
+    return this.componentTypeLabels[value as ComponentType] ?? value;
   }
 
   personName(personId: number | null | undefined): string {

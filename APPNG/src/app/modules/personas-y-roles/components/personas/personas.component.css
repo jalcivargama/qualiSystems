@@ -200,6 +200,12 @@ td {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.resource-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
 tbody tr:last-child td {
   border-bottom: 0;
 }

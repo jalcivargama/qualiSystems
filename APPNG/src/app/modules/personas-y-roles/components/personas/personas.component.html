@@ -41,6 +41,7 @@
           <th>Nombre completo</th>
           <th>Correo</th>
           <th>Organización</th>
+          <th>Tipo</th>
           <th>Activo</th>
           <th class="actions-header">Acciones</th>
         </tr>
@@ -48,7 +49,7 @@
       <tbody>
         @if (loading()) {
           <tr>
-            <td class="empty-cell" colspan="6">
+            <td class="empty-cell" colspan="7">
               <strong>Cargando personas...</strong>
             </td>
           </tr>
@@ -59,6 +60,25 @@
               <td [title]="row.fullName">{{ row.fullName || '—' }}</td>
               <td [title]="row.email || ''">{{ row.email || '—' }}</td>
               <td [title]="row.organization || ''">{{ row.organization || '—' }}</td>
+              <td [title]="labelForResourceType(row.resourceType)">
+                @if (row.resourceType === 'INTERNAL') {
+                  <img
+                    class="resource-icon"
+                    src="assets/internal.jpg"
+                    alt="Recurso interno"
+                    title="Interno"
+                  />
+                } @else if (row.resourceType === 'EXTERNAL') {
+                  <img
+                    class="resource-icon"
+                    src="assets/external.png"
+                    alt="Proveedor"
+                    title="Externo"
+                  />
+                } @else {
+                  —
+                }
+              </td>
               <td [title]="labelForActiveFlag(row.isActive)">{{ labelForActiveFlag(row.isActive) }}</td>
               <td class="row-actions">
                 <button
@@ -74,7 +94,7 @@
             </tr>
           } @empty {
             <tr>
-              <td class="empty-cell" colspan="6">
+              <td class="empty-cell" colspan="7">
                 <span class="empty-illustration">▤</span>
                 <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
                 <small>{{ searchTerm() ? 'Prueba con otro término de búsqueda.' : 'Crea la primera persona para comenzar.' }}</small>
@@ -164,6 +184,20 @@
               maxlength="200"
               placeholder="Ingresa organización"
             />
+          </div>
+
+          <div class="form-field">
+            <label for="field-resourceType">Tipo</label>
+            <select
+              id="field-resourceType"
+              name="resourceType"
+              [(ngModel)]="form.resourceType"
+            >
+              <option value="">Selecciona tipo…</option>
+              @for (option of resourceTypeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
           </div>
         </div>
 

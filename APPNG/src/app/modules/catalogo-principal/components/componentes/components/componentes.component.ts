@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../../core/toast.service';
+import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
 import { ComponentsService } from '../components.service';
 import {
   ActiveFlag,
@@ -11,6 +12,10 @@ import {
   ComponentRequest,
   ComponentType,
 } from '../models/component.model';
+import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
+import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
+import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
+import { NuevoComponenteForm } from '../nuevo-componente-modal/nuevo-componente-modal.models';
 
 type ComponentRow = CatalogComponent & { _rowId: string };
 
@@ -18,13 +23,20 @@ type CreateForm = {
   componentType: ComponentType;
   name: string;
   acronym: string;
+  resourceType: string;
   description: string;
   isActive: ActiveFlag;
 };
 
 @Component({
   selector: 'app-componentes',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    NuevoSistemaModalComponent,
+    NuevoComponenteModalComponent,
+  ],
   templateUrl: './componentes.component.html',
   styleUrl: './componentes.component.css',
 })
@@ -46,6 +58,8 @@ export class ComponentesComponent implements OnInit {
     { value: 'N', label: 'NO' },
   ];
 
+  readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
+
   private readonly componentTypeLabels = Object.fromEntries(
     this.componentTypeOptions.map((option) => [option.value, option.label]),
   ) as Record<ComponentType, string>;
@@ -57,7 +71,10 @@ export class ComponentesComponent implements OnInit {
   readonly rows = signal<ComponentRow[]>([]);
   readonly loading = signal(false);
   readonly searchTerm = signal('');
+  readonly selectedType = signal<ComponentType | ''>('');
   readonly modalOpen = signal(false);
+  readonly nuevoSistemaModalOpen = signal(false);
+  readonly nuevoComponenteModalOpen = signal(false);
   readonly isEditing = signal(false);
   readonly editingComponentId = signal<number | null>(null);
   readonly saving = signal(false);
@@ -67,8 +84,17 @@ export class ComponentesComponent implements OnInit {
 
   readonly filteredRows = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
-    const rows = this.rows();
+    const type = this.selectedType();
+    let rows = this.rows();
+
+    if (type) {
+      rows = rows.filter(
+        (row) => String(row.componentType ?? '').trim().toUpperCase() === type,
+      );
+    }
+
     if (!query) return rows;
+
     return rows.filter((row) =>
       [
         this.labelForComponentType(row.componentType),
@@ -102,6 +128,31 @@ export class ComponentesComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  openNuevoSistema(): void {
+    this.nuevoSistemaModalOpen.set(true);
+  }
+
+  closeNuevoSistema(): void {
+    this.nuevoSistemaModalOpen.set(false);
+  }
+
+  onNuevoSistemaSaved(_payload: NuevoSistemaForm): void {
+    this.nuevoSistemaModalOpen.set(false);
+  }
+
+  openNuevoComponente(): void {
+    this.nuevoComponenteModalOpen.set(true);
+  }
+
+  closeNuevoComponente(): void {
+    this.nuevoComponenteModalOpen.set(false);
+  }
+
+  onNuevoComponenteSaved(_payload: NuevoComponenteForm[]): void {
+    this.nuevoComponenteModalOpen.set(false);
+    this.loadComponents();
+  }
+
   openEdit(row: ComponentRow): void {
     this.isEditing.set(true);
     this.editingComponentId.set(row.componentId ?? null);
@@ -109,6 +160,7 @@ export class ComponentesComponent implements OnInit {
       componentType: row.componentType,
       name: row.name ?? '',
       acronym: row.acronym ?? '',
+      resourceType: row.resourceType ?? '',
       description: row.description ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
     };
@@ -127,6 +179,7 @@ export class ComponentesComponent implements OnInit {
 
   clearSearch(): void {
     this.searchTerm.set('');
+    this.selectedType.set('');
   }
 
   deleteCurrent(): void {
@@ -178,6 +231,7 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
+    const resourceType = this.form.resourceType.trim();
     const description = this.form.description.trim();
     this.saving.set(true);
     this.formError.set('');
@@ -194,6 +248,7 @@ export class ComponentesComponent implements OnInit {
         componentType: this.form.componentType,
         name,
         acronym: acronym || null,
+        resourceType: resourceType || null,
         description: description || null,
         isActive: this.form.isActive,
       };
@@ -218,6 +273,7 @@ export class ComponentesComponent implements OnInit {
       isActive: this.form.isActive,
     };
     if (acronym) body.acronym = acronym;
+    if (resourceType) body.resourceType = resourceType;
     if (description) body.description = description;
 
     this.componentsService.createNewComponent(body).subscribe({
@@ -260,6 +316,7 @@ export class ComponentesComponent implements OnInit {
       componentType: 'SYSTEM',
       name: '',
       acronym: '',
+      resourceType: '',
       description: '',
       isActive: 'Y',
     };
