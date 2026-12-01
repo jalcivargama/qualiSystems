@@ -29,6 +29,15 @@ export const NAV_ICONS: Record<string, string> = {
   expand: 'M2.4 3h11.2v10H2.4zM6.2 3v10M8.2 6.4 10.8 8 8.2 9.6',
   menu: 'M2.8 4h10.4M2.8 8h10.4M2.8 12h10.4',
   chevron: 'M3.8 6 8 10.2 12.2 6',
+  close: 'M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8',
+};
+
+/** Iconos outline 16×16 para notificaciones toast (mismo trazo que el catálogo). */
+export const TOAST_ICONS: Record<'success' | 'error' | 'warning' | 'info', string> = {
+  success: 'M3.2 8.2 6.4 11.4 12.8 4.6',
+  error: 'M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8',
+  warning: 'M8 3.2 13.4 12.8H2.6L8 3.2zM8 7v2.4M8 11.2h.01',
+  info: 'M8 2.8a5.2 5.2 0 1 0 .01 0M8 7.2v3.2M8 5.2h.01',
 };
 
 export function navIconPath(name: string): string {
