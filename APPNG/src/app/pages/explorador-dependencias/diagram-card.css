@@ -3,6 +3,124 @@
   overflow: visible;
 }
 
+.diagram-graph {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  min-height: 115px;
+}
+
+.diagram-graph-nodes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  margin-inline: auto;
+  gap: 55px;
+}
+
+.diagram-graph-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 115px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(36px, 6vw, 88px);
+}
+
+.diagram-graph-card {
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.diagram-graph-card:focus-visible {
+  outline: 2px solid var(--explorer-primary);
+  outline-offset: 3px;
+}
+
+.diagram-card-dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 8px 22px rgba(43, 34, 46, .2);
+}
+
+.dependency-graph-connections {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.diagram-graph-edge {
+  display: none;
+}
+
+.explorer-canvas {
+  position: relative;
+}
+
+.diagram-print-button {
+  flex: none;
+  padding: 7px 10px;
+  border: 1px solid #e3d3e1;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--explorer-primary);
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.diagram-print-button:hover:not(:disabled) {
+  background: var(--explorer-primary-soft);
+}
+
+.diagram-print-button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.diagram-loading-overlay {
+  position: absolute;
+  inset: 43px 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, .9);
+  color: #647168;
+  font-size: 11px;
+  text-align: center;
+}
+
+.diagram-loading-overlay strong {
+  color: #3d4b42;
+  font-size: 13px;
+}
+
+.diagram-loader {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #eadfea;
+  border-top-color: var(--explorer-primary);
+  border-radius: 50%;
+  animation: diagram-spin .75s linear infinite;
+}
+
+@keyframes diagram-spin {
+  to { transform: rotate(360deg); }
+}
+
 .diagram-edge-label {
   position: relative;
   z-index: 1;
@@ -87,11 +205,20 @@
 }
 
 @media (max-width: 760px) {
+  .canvas-caption > span:nth-child(2) {
+    display: none;
+  }
+
   .diagram-card {
     width: 69.5px;
   }
 
   .diagram-edge-label {
     width: 69.5px;
+  }
+
+  .diagram-print-button {
+    padding: 6px 8px;
+    font-size: 8px;
   }
 }

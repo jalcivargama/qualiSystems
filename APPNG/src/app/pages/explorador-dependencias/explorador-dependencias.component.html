@@ -22,25 +22,114 @@
   <div class="direction-note"><span>↘</span> Origen → proveedor / destino</div>
 </section>
 
-<section class="explorer-canvas" aria-label="Árbol navegable de componentes">
+<section class="explorer-canvas"
+  [attr.aria-label]="diagramMode ? 'Diagrama de dependencias de componentes' : 'Árbol navegable de componentes'"
+  [attr.aria-busy]="diagramMode && diagramLoading ? 'true' : null">
   @if (root) {
     <div class="canvas-caption">
       <span><i></i> Componente seleccionado</span>
-      <span>Selecciona una tarjeta para expandir o contraer sus dependencias.</span>
+      <span>{{ diagramMode ? 'Filas centradas. Arrastra las tarjetas para reubicarlas; las conexiones se actualizan.' : 'Selecciona una tarjeta para expandir o contraer sus dependencias.' }}</span>
+      @if (diagramMode) {
+        <button class="diagram-print-button" type="button" (click)="printDiagram()"
+          [disabled]="diagramLoading || diagramNodes.length === 0">
+          Imprimir diagrama
+        </button>
+      }
     </div>
-    <div class="tree-viewport">
-      <ul class="dependency-tree">
-        <ng-container
-          [ngTemplateOutlet]="nodeTemplate"
-          [ngTemplateOutletContext]="{ $implicit: root }">
-        </ng-container>
-      </ul>
-    </div>
+    @if (diagramMode) {
+      <div class="tree-viewport">
+        <div class="diagram-graph" appDependencyGraphConnections
+          (diagramDrawn)="onDiagramDrawn()">
+          <svg class="dependency-graph-connections" aria-hidden="true"></svg>
+          @for (edge of diagramEdges; track edge.dependency['dependency_id']) {
+            <span class="diagram-graph-edge"
+              [attr.data-origin-id]="edge.originId"
+              [attr.data-target-id]="edge.targetId"
+              [attr.data-flow-tipe]="edge.dependency['flow_tipe']"
+              [attr.data-type-code]="edge.dependency['dependency_type_code']"
+              [attr.data-type-name]="explorer.dependencyType(edge.dependency)">
+            </span>
+          }
+          <div class="diagram-graph-nodes">
+            @for (row of diagramRows; track $index) {
+              <div class="diagram-graph-row">
+                @for (node of row; track node.id) {
+                  <article class="component-card diagram-card diagram-graph-card"
+                    [class.diagram-card-dragging]="node.dragging"
+                    [attr.data-diagram-component-id]="node.id"
+                    [attr.aria-describedby]="'diagram-info-' + node.id"
+                    [attr.aria-label]="'Componente ' + node.component['name'] + '. Usa las flechas para reubicarlo.'"
+                    [attr.tabindex]="0"
+                    [style.transform]="'translate(' + node.offsetX + 'px, ' + node.offsetY + 'px)'"
+                    (pointerdown)="startDiagramDrag($event, node)"
+                    (pointermove)="moveDiagramDrag($event, node)"
+                    (pointerup)="endDiagramDrag($event)"
+                    (pointercancel)="endDiagramDrag($event)"
+                    (lostpointercapture)="endDiagramDrag($event)"
+                    (keydown)="moveDiagramByKeyboard($event, node)">
+                <div class="component-card-trigger diagram-summary">
+                  @if (componentImage(node.component); as image) {
+                    <img class="diagram-type-icon" [src]="image" alt="">
+                  } @else {
+                    <span class="diagram-type-icon diagram-icon-placeholder" aria-hidden="true">▣</span>
+                  }
+                  <strong class="diagram-acronym">{{ node.component['acronym'] || '—' }}</strong>
+                </div>
+                <div class="diagram-tooltip" [id]="'diagram-info-' + node.id" role="tooltip">
+                  <div><b>Nombre:</b> {{ node.component['name'] || '—' }}</div>
+                  <div><b>Tipo:</b> {{ explorer.componentType(node.component) }}</div>
+                  <div><b>Estatus:</b> {{ explorer.componentStatus(node.component) }}</div>
+                  @if (node.component['resource_type'] === 'I') {
+                    <div><b>Recurso:</b> Recurso interno</div>
+                  } @else if (node.component['resource_type'] === 'E') {
+                    <div><b>Recurso:</b> Proveedor</div>
+                  }
+                  @if (node.loading) {
+                    <div>Cargando dependencias...</div>
+                  } @else if (node.failed) {
+                    <div>No se pudieron cargar las dependencias.</div>
+                  } @else if (node.loaded && !hasDiagramDependencies(node.id)) {
+                    <div>No tiene dependencias salientes registradas.</div>
+                  }
+                </div>
+                <span class="diagram-status" role="status">
+                  @if (node.loading) {
+                    Cargando dependencias...
+                  } @else if (node.failed) {
+                    Error al cargar dependencias.
+                  } @else if (node.loaded && !hasDiagramDependencies(node.id)) {
+                    No tiene dependencias salientes registradas.
+                  }
+                </span>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="tree-viewport">
+        <ul class="dependency-tree">
+          <ng-container
+            [ngTemplateOutlet]="nodeTemplate"
+            [ngTemplateOutletContext]="{ $implicit: root }">
+          </ng-container>
+        </ul>
+      </div>
+    }
   } @else {
     <div class="explorer-empty">
       <div class="empty-graphic"><span>▣</span><i></i><b></b><em></em></div>
       <h2>Comienza por elegir un componente</h2>
       <p>El árbol se construirá al seleccionar el componente inicial y expandir sus tarjetas.</p>
+    </div>
+  }
+  @if (diagramMode && diagramLoading) {
+    <div class="diagram-loading-overlay" role="status" aria-live="polite">
+      <span class="diagram-loader" aria-hidden="true"></span>
+      <strong>Construyendo diagrama...</strong>
+      <span>Recorriendo dependencias y dibujando conexiones</span>
     </div>
   }
 </section>
