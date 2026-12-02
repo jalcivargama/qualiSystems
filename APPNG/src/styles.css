@@ -128,3 +128,76 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .description-section p { margin: 0; color: #79857e; font-size: 8px; line-height: 1.45; }
 
 .p-drawer.qs-nav-drawer .p-drawer-content { padding: 4px 8px 12px; overscroll-behavior: contain; }
+
+@media print {
+  @page { size: landscape; margin: 10mm; }
+
+  body.printing-component-diagram *,
+  body.printing-component-diagram *::before,
+  body.printing-component-diagram *::after {
+    visibility: hidden !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias,
+  body.printing-component-diagram app-explorador-dependencias * {
+    visibility: visible !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .explorer-heading,
+  body.printing-component-diagram app-explorador-dependencias .explorer-toolbar,
+  body.printing-component-diagram app-explorador-dependencias .canvas-caption,
+  body.printing-component-diagram app-explorador-dependencias .diagram-tooltip,
+  body.printing-component-diagram app-explorador-dependencias .diagram-status,
+  body.printing-component-diagram app-explorador-dependencias .diagram-loading-overlay {
+    display: none !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .explorer-canvas {
+    min-height: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .tree-viewport {
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph,
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-nodes,
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-row {
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph,
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-nodes,
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-row {
+    width: 100% !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-nodes {
+    gap: 42px !important;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-row {
+    break-inside: avoid;
+    flex-wrap: wrap;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-card {
+    break-inside: avoid;
+  }
+
+  body.printing-component-diagram app-explorador-dependencias .diagram-graph-card {
+    box-shadow: none !important;
+  }
+}

@@ -1,17 +1,224 @@
-.diagram-type-icon {
-  float: left;
-  width: 36px;
-  height: 36px;
-  margin: 0 9px 5px 0;
-  object-fit: contain;
+.diagram-card {
+  width: 75px;
+  overflow: visible;
+}
+
+.diagram-graph {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  min-height: 115px;
+}
+
+.diagram-graph-nodes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  margin-inline: auto;
+  gap: 55px;
+}
+
+.diagram-graph-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 115px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(36px, 6vw, 88px);
+}
+
+.diagram-graph-card {
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.diagram-graph-card:focus-visible {
+  outline: 2px solid var(--explorer-primary);
+  outline-offset: 3px;
+}
+
+.diagram-card-dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 8px 22px rgba(43, 34, 46, .2);
+}
+
+.dependency-graph-connections {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.diagram-graph-edge {
+  display: none;
+}
+
+.explorer-canvas {
+  position: relative;
+}
+
+.diagram-print-button {
+  flex: none;
+  padding: 7px 10px;
+  border: 1px solid #e3d3e1;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--explorer-primary);
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.diagram-print-button:hover:not(:disabled) {
+  background: var(--explorer-primary-soft);
+}
+
+.diagram-print-button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.diagram-loading-overlay {
+  position: absolute;
+  inset: 43px 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: rgba(255, 255, 255, .9);
+  color: #647168;
+  font-size: 11px;
+  text-align: center;
+}
+
+.diagram-loading-overlay strong {
+  color: #3d4b42;
+  font-size: 13px;
+}
+
+.diagram-loader {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #eadfea;
+  border-top-color: var(--explorer-primary);
+  border-radius: 50%;
+  animation: diagram-spin .75s linear infinite;
+}
+
+@keyframes diagram-spin {
+  to { transform: rotate(360deg); }
+}
+
+.diagram-edge-label {
+  position: relative;
+  z-index: 1;
+  width: 75px;
+  margin: 0 auto 4px;
+  background: #fff;
+  color: #427f83;
+  font-size: 9px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.diagram-edge-label span {
+  display: block;
+}
+
+.tree-node:has(> .diagram-card:hover),
+.tree-node:has(> .diagram-card:focus-within),
+.diagram-card:hover,
+.diagram-card:focus-within {
+  z-index: 2;
 }
 
 .diagram-summary {
-  padding-bottom: 12px;
+  padding: 0;
+  text-align: center;
 }
 
-.diagram-summary .component-summary {
-  clear: both;
-  padding-bottom: 0;
-  border-bottom: 0;
+.diagram-type-icon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.diagram-icon-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--explorer-primary);
+  font-size: 32px;
+}
+
+.diagram-acronym {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 2px 3px 4px;
+  color: #29352f;
+  font-size: 6.5px;
+}
+
+.diagram-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #29352f;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.diagram-card:hover .diagram-tooltip,
+.diagram-card:focus-within .diagram-tooltip {
+  visibility: visible;
+}
+
+.diagram-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .canvas-caption > span:nth-child(2) {
+    display: none;
+  }
+
+  .diagram-card {
+    width: 69.5px;
+  }
+
+  .diagram-edge-label {
+    width: 69.5px;
+  }
+
+  .diagram-print-button {
+    padding: 6px 8px;
+    font-size: 8px;
+  }
 }

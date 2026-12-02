@@ -1,6 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  Input,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
@@ -15,11 +25,30 @@ import { SearchableSelectComponent } from '../../shared/ui/searchable-select/sea
 import { SearchableSelectOption } from '../../shared/ui/searchable-select/searchable-select.models';
 import { DependencyExplorerApiService } from './dependency-explorer-api.service';
 import { DependencyConnectionsDirective } from './dependency-connections.directive';
+import { DependencyGraphConnectionsDirective } from './dependency-graph-connections.directive';
 import {
   DependencyExplorerComponent,
   DependencyExplorerResponse,
   DependencyExplorerSubtype,
 } from './models/dependency-explorer-option.model';
+
+interface DiagramNode {
+  id: string;
+  component: MockRecord;
+  depth: number;
+  offsetX: number;
+  offsetY: number;
+  loading: boolean;
+  loaded: boolean;
+  failed: boolean;
+  dragging: boolean;
+}
+
+interface DiagramEdge {
+  originId: string;
+  targetId: string;
+  dependency: MockRecord;
+}
 
 @Component({
   selector: 'app-explorador-dependencias',
@@ -28,6 +57,7 @@ import {
     FormsModule,
     RouterLink,
     DependencyConnectionsDirective,
+    DependencyGraphConnectionsDirective,
     SearchableSelectComponent,
   ],
   templateUrl: './explorador-dependencias.component.html',
@@ -39,6 +69,8 @@ export class ExploradorDependenciasComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
+  @ViewChild(DependencyGraphConnectionsDirective)
+  private diagramConnections?: DependencyGraphConnectionsDirective;
 
   readonly components = signal<MockRecord[]>([]);
   selectedId = '';
@@ -48,6 +80,33 @@ export class ExploradorDependenciasComponent implements OnInit {
   private readonly responseCache = new Map<string, DependencyExplorerResponse>();
   private readonly expandedDetails = new Set<string>();
   private initialComponentId = '';
+  diagramNodes: DiagramNode[] = [];
+  diagramEdges: DiagramEdge[] = [];
+  diagramLoading = false;
+  private readonly diagramNodeById = new Map<string, DiagramNode>();
+  private readonly diagramVisited = new Set<string>();
+  private diagramPendingRequests = 0;
+  private diagramWaitingForRender = false;
+  private activeDiagramDrag: {
+    nodeId: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    offsetX: number;
+    offsetY: number;
+  } | null = null;
+
+  get diagramRows(): DiagramNode[][] {
+    const rows: DiagramNode[][] = [];
+    for (const node of this.diagramNodes) {
+      (rows[node.depth] ??= []).push(node);
+    }
+    return rows;
+  }
+
+  hasDiagramDependencies(componentId: string): boolean {
+    return this.diagramEdges.some((edge) => edge.originId === componentId);
+  }
 
   readonly componentOptions = computed<SearchableSelectOption[]>(() =>
     this.components().map((component) => {
@@ -87,11 +146,21 @@ export class ExploradorDependenciasComponent implements OnInit {
     this.responseCache.clear();
     this.expandedDetails.clear();
     this.root = null;
+    this.diagramNodes = [];
+    this.diagramEdges = [];
+    this.diagramNodeById.clear();
+    this.diagramVisited.clear();
+    this.activeDiagramDrag = null;
+    this.diagramLoading = false;
+    this.diagramPendingRequests = 0;
+    this.diagramWaitingForRender = false;
     if (!id) return;
 
     const componentId = Number(id);
     if (!Number.isInteger(componentId) || componentId <= 0) return;
 
+    this.diagramLoading = this.diagramMode;
+    this.diagramPendingRequests = this.diagramMode ? 1 : 0;
     this.loadingComponents = true;
     this.api.getComponent(componentId).subscribe({
       next: (response) => {
@@ -102,7 +171,15 @@ export class ExploradorDependenciasComponent implements OnInit {
         }
         this.cacheResponse(response);
         this.root = this.explorer.createRoot(this.toComponentRecord(response.component));
+        if (this.diagramMode) {
+          const rootNode = this.addDiagramNode(response.component, 0);
+          rootNode.loading = false;
+          rootNode.loaded = true;
+          this.diagramVisited.add(rootNode.id);
+          this.loadDiagramBranches(response, rootNode, id);
+        }
         this.changeDetector.markForCheck();
+        this.completeDiagramRequest();
       },
       error: (error: HttpErrorResponse) => {
         this.loadingComponents = false;
@@ -114,6 +191,8 @@ export class ExploradorDependenciasComponent implements OnInit {
           'No se pudo cargar el componente',
           this.resolveErrorMessage(error),
         );
+        this.diagramPendingRequests = 0;
+        this.diagramLoading = false;
         this.changeDetector.markForCheck();
       },
     });
@@ -165,6 +244,78 @@ export class ExploradorDependenciasComponent implements OnInit {
 
   detailsOpen(node: DependencyTreeNode): boolean {
     return this.expandedDetails.has(node.path);
+  }
+
+  startDiagramDrag(event: PointerEvent, node: DiagramNode): void {
+    if (event.button !== 0 || this.activeDiagramDrag) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.activeDiagramDrag = {
+      nodeId: node.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: node.offsetX,
+      offsetY: node.offsetY,
+    };
+    node.dragging = true;
+  }
+
+  moveDiagramDrag(event: PointerEvent, node: DiagramNode): void {
+    const drag = this.activeDiagramDrag;
+    if (!drag || drag.nodeId !== node.id || drag.pointerId !== event.pointerId) return;
+    node.offsetX = drag.offsetX + event.clientX - drag.startX;
+    node.offsetY = drag.offsetY + event.clientY - drag.startY;
+    this.diagramConnections?.redraw();
+  }
+
+  endDiagramDrag(event: PointerEvent): void {
+    const drag = this.activeDiagramDrag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const node = this.diagramNodeById.get(drag.nodeId);
+    if (node) node.dragging = false;
+    this.activeDiagramDrag = null;
+    this.diagramConnections?.redraw();
+  }
+
+  moveDiagramByKeyboard(event: KeyboardEvent, node: DiagramNode): void {
+    const movement = 12;
+    const offsets: Record<string, [number, number]> = {
+      ArrowUp: [0, -movement],
+      ArrowDown: [0, movement],
+      ArrowLeft: [-movement, 0],
+      ArrowRight: [movement, 0],
+    };
+    const offset = offsets[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    node.offsetX += offset[0];
+    node.offsetY += offset[1];
+    this.diagramConnections?.redraw();
+  }
+
+  onDiagramDrawn(): void {
+    if (!this.diagramWaitingForRender || this.diagramPendingRequests > 0) return;
+    this.diagramWaitingForRender = false;
+    this.diagramLoading = false;
+    this.changeDetector.markForCheck();
+  }
+
+  printDiagram(): void {
+    if (!this.diagramMode || this.diagramLoading || this.diagramNodes.length === 0) return;
+    document.body.classList.add('printing-component-diagram');
+    try {
+      window.print();
+    } finally {
+      document.body.classList.remove('printing-component-diagram');
+    }
+  }
+
+  @HostListener('window:beforeprint')
+  prepareDiagramForPrint(): void {
+    if (this.diagramMode && !this.diagramLoading) {
+      this.diagramConnections?.redrawImmediately();
+    }
   }
 
   detailsFor(component: MockRecord): ComponentCardDetails {
@@ -290,6 +441,110 @@ export class ExploradorDependenciasComponent implements OnInit {
       };
     });
     node.expanded = true;
+  }
+
+  private loadDiagramBranches(
+    response: DependencyExplorerResponse,
+    origin: DiagramNode,
+    selectedId: string,
+  ): void {
+    for (const dependency of response.outgoingDependencies) {
+      const target = dependency.targetComponent;
+      const targetId = String(target.componentId);
+      this.diagramEdges.push({
+        originId: String(response.component.componentId),
+        targetId,
+        dependency: this.toDependencyRecord(dependency, response.component.componentId),
+      });
+
+      let targetNode = this.diagramNodeById.get(targetId);
+      if (!targetNode) {
+        targetNode = this.addDiagramNode(target, origin.depth + 1);
+      }
+
+      if (this.diagramVisited.has(targetId)) continue;
+      this.diagramVisited.add(targetId);
+      targetNode.loading = true;
+      this.diagramPendingRequests++;
+      this.api.getComponent(target.componentId).subscribe({
+        next: (branchResponse) => {
+          if (this.selectedId !== selectedId) return;
+          this.cacheResponse(branchResponse);
+          targetNode!.component = this.toComponentRecord(branchResponse.component);
+          targetNode!.loading = false;
+          targetNode!.loaded = true;
+          this.loadDiagramBranches(branchResponse, targetNode!, selectedId);
+          this.changeDetector.markForCheck();
+          this.completeDiagramRequest();
+        },
+        error: (error: HttpErrorResponse) => {
+          if (this.selectedId !== selectedId) return;
+          targetNode!.loading = false;
+          targetNode!.failed = true;
+          this.toastService.error(
+            'No se pudieron cargar las dependencias',
+            this.resolveErrorMessage(error),
+          );
+          this.changeDetector.markForCheck();
+          this.completeDiagramRequest();
+        },
+      });
+    }
+  }
+
+  private completeDiagramRequest(): void {
+    if (!this.diagramMode || this.diagramPendingRequests === 0) return;
+    this.diagramPendingRequests--;
+    if (this.diagramPendingRequests > 0) return;
+    if (!this.root || this.diagramNodes.length === 0) {
+      this.diagramLoading = false;
+      return;
+    }
+
+    this.diagramWaitingForRender = true;
+    this.changeDetector.markForCheck();
+    this.diagramConnections?.redraw();
+  }
+
+  private addDiagramNode(
+    component: DependencyExplorerComponent,
+    depth: number,
+  ): DiagramNode {
+    const id = String(component.componentId);
+    const node: DiagramNode = {
+      id,
+      component: this.toComponentRecord(component),
+      depth,
+      offsetX: 0,
+      offsetY: 0,
+      loading: false,
+      loaded: false,
+      failed: false,
+      dragging: false,
+    };
+    this.diagramNodes.push(node);
+    this.diagramNodeById.set(id, node);
+    return node;
+  }
+
+  private toDependencyRecord(
+    dependency: DependencyExplorerResponse['outgoingDependencies'][number],
+    originComponentId: number,
+  ): MockRecord {
+    return {
+      _mockId: `api-dependency-${dependency.dependencyId}`,
+      dependency_id: dependency.dependencyId,
+      flow_tipe: dependency.flowTipe ?? null,
+      origin_component_id: originComponentId,
+      target_component_id: dependency.targetComponent.componentId,
+      dependency_type_id: dependency.dependencyType.dependencyTypeId,
+      dependency_type_code: dependency.dependencyType.typeCode,
+      dependency_type_name: dependency.dependencyType.typeName,
+      dependency_scope: dependency.dependencyScope,
+      criticality: dependency.criticality,
+      description: dependency.description,
+      created_at: dependency.createdAt,
+    };
   }
 
   private toComponentRecord(component: DependencyExplorerComponent): MockRecord {
