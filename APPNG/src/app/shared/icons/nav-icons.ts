@@ -4,6 +4,7 @@ export const NAV_ICONS: Record<string, string> = {
   dashboard: 'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z',
   explore: 'M8 2.5v11M8 4.5h5.2M8 11.5h5.2M3 4.5h2.2M3 11.5h2.2',
   architecture: 'M2 3h5.2v3.4H2zM8.8 9.6H14V13H8.8zM4.6 6.4v2.2h6.8V9.6',
+  'architecture-diagram': 'M2.2 3.2h3.6v3.6H2.2zM10.2 9.2h3.6v3.6h-3.6zM5.8 5h2.6M8.4 5v2.8M8.4 7.8h1.8',
   search: 'M7.1 3.1a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4M10.2 10.2 13.4 13.4',
   catalogs: 'M3 2.5h8.2A1.8 1.8 0 0 1 13 4.3V13.5H5.2A2.2 2.2 0 0 0 3 15.7V2.5zM3 2.5v11',
   technology:

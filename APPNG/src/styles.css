@@ -169,6 +169,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   }
 
   body.printing-component-diagram app-explorador-dependencias .explorer-heading,
+  body.printing-component-diagram app-explorador-dependencias app-catalog-header,
   body.printing-component-diagram app-explorador-dependencias .explorer-toolbar,
   body.printing-component-diagram app-explorador-dependencias .canvas-caption,
   body.printing-component-diagram app-explorador-dependencias .diagram-tooltip,

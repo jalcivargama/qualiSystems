@@ -11,9 +11,9 @@ import { ExploradorDependenciasComponent } from '../explorador-dependencias/expl
 import type { ArchitectureGraphResponse } from '../explorador-dependencias/models/architecture-graph-response.model';
 import type { DependencyExplorerOption } from '../explorador-dependencias/models/dependency-explorer-option.model';
 import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
-import { ComponentDiagramComponent } from './component-diagram.component';
+import { DiagramaArquitecturaComponent } from './diagrama-arquitectura.component';
 
-describe('ComponentDiagramComponent', () => {
+describe('DiagramaArquitecturaComponent', () => {
   const option = (
     id: number,
     componentType: ComponentType,
@@ -137,7 +137,7 @@ describe('ComponentDiagramComponent', () => {
       },
     );
     TestBed.configureTestingModule({
-      imports: [ComponentDiagramComponent, ShellComponent],
+      imports: [DiagramaArquitecturaComponent, ShellComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: {} },
@@ -162,21 +162,21 @@ describe('ComponentDiagramComponent', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('registers the architecture route in the Inicio menu', () => {
+  it('registers the architecture diagram route in the Inicio menu', () => {
     const shell = TestBed.createComponent(ShellComponent).componentInstance;
     expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items).toContainEqual({
-      label: 'Arquitectura',
-      route: '/component-diagram',
-      icon: 'architecture',
+      label: 'Diagrama de Arquitectura',
+      route: '/diagrama-arquitectura',
+      icon: 'architecture-diagram',
     });
     const shellRoute = routes.find((route) => route.component === ShellComponent);
     expect(
-      shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component,
-    ).toBe(ComponentDiagramComponent);
+      shellRoute?.children?.find((route) => route.path === 'diagrama-arquitectura')?.component,
+    ).toBe(DiagramaArquitecturaComponent);
   });
 
   it('loads architecture from consolidated /graph without BFS or explorer host', async () => {
-    const fixture = TestBed.createComponent(ComponentDiagramComponent);
+    const fixture = TestBed.createComponent(DiagramaArquitecturaComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -184,7 +184,7 @@ describe('ComponentDiagramComponent', () => {
     expect(fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))).toBeNull();
 
     const host: HTMLElement = fixture.nativeElement;
-    expect(host.querySelector('h1')?.textContent).toBe('Arquitectura');
+    expect(host.querySelector('h1')?.textContent).toBe('Diagrama de Arquitectura');
     expect(host.querySelector('.diagram-print-button')).toBeNull();
 
     const diagram = fixture.componentInstance;

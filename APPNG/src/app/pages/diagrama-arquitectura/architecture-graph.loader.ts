@@ -12,7 +12,7 @@ export class ArchitectureLoadCancelledError extends Error {
 }
 
 /**
- * Carga el grafo consolidado de Arquitectura (una petición `/graph` por selección).
+ * Carga el grafo consolidado de Diagrama de Arquitectura (una petición `/graph` por selección).
  * Cancela la petición en curso al cambiar de componente y descarta respuestas obsoletas.
  */
 @Injectable()

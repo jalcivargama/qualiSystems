@@ -61,7 +61,7 @@ type ArchitectureViewState =
 
 export type ArchitectureOrientation = 'vertical' | 'horizontal';
 
-/** Espaciado ELK un poco mayor solo en Arquitectura (grafos densos reales). */
+/** Espaciado ELK un poco mayor solo en Diagrama de Arquitectura (grafos densos reales). */
 const ARCHITECTURE_ELK_OVERRIDES: Record<string, string> = {
   'elk.spacing.edgeEdge': '40',
   'elk.spacing.edgeNode': '44',
@@ -70,7 +70,7 @@ const ARCHITECTURE_ELK_OVERRIDES: Record<string, string> = {
 };
 
 @Component({
-  selector: 'app-component-diagram',
+  selector: 'app-diagrama-arquitectura',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
@@ -82,10 +82,10 @@ const ARCHITECTURE_ELK_OVERRIDES: Record<string, string> = {
     DiagramViewportToolbarComponent,
   ],
   providers: [provideDiagramEngine(), ArchitectureGraphLoader],
-  templateUrl: './component-diagram.component.html',
-  styleUrl: './component-diagram.component.css',
+  templateUrl: './diagrama-arquitectura.component.html',
+  styleUrl: './diagrama-arquitectura.component.css',
 })
-export class ComponentDiagramComponent implements OnInit {
+export class DiagramaArquitecturaComponent implements OnInit {
   private readonly api = inject(DependencyExplorerApiService);
   private readonly loader = inject(ArchitectureGraphLoader);
   private readonly layoutService = inject(DiagramLayoutService);
