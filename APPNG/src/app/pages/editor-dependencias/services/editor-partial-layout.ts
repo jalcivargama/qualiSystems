@@ -1,7 +1,7 @@
 import type { Edge, Node, Point } from 'ng-diagram';
-import { resolveElkOptions } from '../../shared/diagram/layout/diagram-layout.config';
-import { layoutWithElk } from '../../shared/diagram/layout/diagram-layout.service';
-import { EDITOR_NODE_SIZE } from './editor-node.models';
+import { resolveElkOptions } from '../../../shared/diagram/layout/diagram-layout.config';
+import { layoutWithElk } from '../../../shared/diagram/layout/diagram-layout.service';
+import { EDITOR_NODE_SIZE } from '../models/editor-node.models';
 
 const NODE_GAP = 28;
 

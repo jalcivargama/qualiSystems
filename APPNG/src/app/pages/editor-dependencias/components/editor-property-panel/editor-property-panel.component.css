@@ -1,0 +1,222 @@
+:host {
+  display: block;
+  min-height: 0;
+  height: 100%;
+}
+
+.editor-props {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.editor-props-head {
+  flex: none;
+  padding: 12px 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.editor-props-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.editor-props-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.editor-props-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+
+.editor-props-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--wash);
+}
+
+.editor-props-readonly strong {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.editor-props-readonly span {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.editor-props-flow-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.editor-flow-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.editor-flow-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-flow-option__icon {
+  display: inline-flex;
+  color: currentColor;
+}
+
+.editor-flow-option__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.editor-flow-option:hover:not(:disabled) {
+  background: var(--wash);
+  color: var(--text);
+}
+
+.editor-flow-option--active {
+  border-color: color-mix(in srgb, var(--brand-primary) 45%, var(--line));
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+}
+
+.editor-flow-option:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.editor-flow-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.editor-props-actions {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.editor-props-actions-end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .editor-props-delete.p-button {
+  box-sizing: border-box;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--status-danger);
+  border-color: var(--status-danger);
+  background: #fff;
+}
+
+:host ::ng-deep .editor-props-delete.p-button:not(:disabled):hover {
+  color: var(--status-danger);
+  border-color: var(--status-danger);
+  background: color-mix(in srgb, var(--status-danger) 8%, #fff);
+}
+
+:host ::ng-deep .editor-props-delete.p-button:not(:disabled):active {
+  background: color-mix(in srgb, var(--status-danger) 12%, #fff);
+}
+
+:host ::ng-deep .editor-props-delete .p-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+:host ::ng-deep .editor-props-delete .p-button-icon svg,
+:host ::ng-deep .editor-props-delete svg.p-button-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .editor-props-action-btn.p-button {
+  height: 32px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .editor-props-action-btn .p-button-label {
+  white-space: nowrap;
+}
+
+.catalog-form-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--status-danger, #b42318) 35%, var(--line));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--status-danger, #b42318) 8%, #fff);
+  color: var(--status-danger, #b42318);
+  font-size: 12px;
+  line-height: 1.4;
+}

@@ -7,31 +7,31 @@ import {
   type Point,
 } from 'ng-diagram';
 import { firstValueFrom } from 'rxjs';
-import { ToastService } from '../../core/toast.service';
-import type { CatalogComponent } from '../../modules/catalogo-principal/components/componentes/models/component.model';
-import { DependenciesService } from '../../modules/dependencias/components/dependencias/dependencies.service';
-import type { Dependency } from '../../modules/dependencias/components/dependencias/models/dependency.model';
-import { arrowheadsForFlowTipe } from '../../shared/diagram/mapping/diagram-mapper';
-import { EditorCanvasSession } from './editor-canvas-session.service';
+import { ToastService } from '../../../core/toast.service';
+import type { CatalogComponent } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
+import { DependenciesService } from '../../../modules/dependencias/components/dependencias/dependencies.service';
+import type { Dependency } from '../../../modules/dependencias/components/dependencias/models/dependency.model';
+import { arrowheadsForFlowTipe } from '../../../shared/diagram/mapping/diagram-mapper';
 import {
   EDITOR_COMPONENT_TYPE_LABELS,
   editorDisplayAcronym,
   editorTypeIcon,
   editorTypeLabel,
-} from './editor-component-type';
+} from '../models/editor-component-type';
 import {
   EDITOR_EDGE_TYPE,
   editorEdgeId,
   parallelEdgeStyle,
   toEditorFlowTipe,
   type EditorEdgeData,
-} from './editor-edge.models';
+} from '../models/editor-edge.models';
 import {
   EDITOR_NODE_SIZE,
   EDITOR_NODE_TYPE,
   editorNodeId,
   type EditorNodeData,
-} from './editor-node.models';
+} from '../models/editor-node.models';
+import { EditorCanvasSession } from './editor-canvas-session.service';
 import { layoutNewNodesAroundAnchor } from './editor-partial-layout';
 
 export interface CatalogLookup {

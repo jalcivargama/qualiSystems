@@ -57,15 +57,21 @@ import { CatalogStateComponent } from '../../shared/catalog/catalog-state.compon
 import { provideDiagramEngine } from '../../shared/diagram/diagram.providers';
 import { DiagramLayoutService } from '../../shared/diagram/layout/diagram-layout.service';
 import { arrowheadsForFlowTipe } from '../../shared/diagram/mapping/diagram-mapper';
-import { createDiagramEditorConfig } from './diagram-editor.config';
-import { EditorCanvasSession } from './editor-canvas-session.service';
+import { EditorComponentNodeComponent } from './components/editor-component-node/editor-component-node.component';
+import { EditorDependencyEdgeComponent } from './components/editor-dependency-edge/editor-dependency-edge.component';
+import {
+  EditorPropertyPanelComponent,
+  type EditorPropertyForm,
+  type EditorPropertyPanelContext,
+} from './components/editor-property-panel/editor-property-panel.component';
+import { createDiagramEditorConfig } from './config/diagram-editor.config';
 import {
   EDITOR_COMPONENT_TYPE_LABELS,
   EDITOR_COMPONENT_TYPE_OPTIONS,
   editorDisplayAcronym,
   editorTypeIcon,
   editorTypeLabel,
-} from './editor-component-type';
+} from './models/editor-component-type';
 import {
   EDITOR_EDGE_TYPE,
   editorDraftEdgeId,
@@ -73,22 +79,16 @@ import {
   toEditorFlowTipe,
   toFlowTipeOrDefault,
   type EditorEdgeData,
-} from './editor-edge.models';
-import { EditorNeighborhoodLoader } from './editor-neighborhood.loader';
+} from './models/editor-edge.models';
 import {
   buildEditorPaletteItem,
   EDITOR_NODE_SIZE,
   EDITOR_NODE_TYPE,
   type EditorNodeData,
   type EditorPaletteItem,
-} from './editor-node.models';
-import {
-  EditorPropertyPanelComponent,
-  type EditorPropertyForm,
-  type EditorPropertyPanelContext,
-} from './editor-property-panel.component';
-import { EditorDependencyEdgeComponent } from './edges/editor-dependency-edge.component';
-import { EditorComponentNodeComponent } from './nodes/editor-component-node.component';
+} from './models/editor-node.models';
+import { EditorCanvasSession } from './services/editor-canvas-session.service';
+import { EditorNeighborhoodLoader } from './services/editor-neighborhood.loader';
 
 type CatalogViewState = 'loading' | 'ready' | 'error';
 

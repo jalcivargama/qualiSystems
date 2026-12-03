@@ -1,5 +1,5 @@
 import type { BasePaletteItemData, NgDiagramPaletteItem } from 'ng-diagram';
-import type { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
+import type { ComponentType } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
 
 /** Clave de plantilla propia del editor (no reutiliza el visor de arquitectura). */
 export const EDITOR_NODE_TYPE = 'qsEditorComponent';

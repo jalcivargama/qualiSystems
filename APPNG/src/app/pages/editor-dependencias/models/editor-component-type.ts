@@ -1,4 +1,4 @@
-import type { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
+import type { ComponentType } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
 
 export const EDITOR_COMPONENT_TYPE_OPTIONS: { value: ComponentType | ''; label: string }[] = [
   { value: '', label: 'Todos los tipos' },

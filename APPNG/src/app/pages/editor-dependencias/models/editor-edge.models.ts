@@ -1,5 +1,5 @@
-import type { FlowTipe } from '../../modules/dependencias/components/dependencias/models/dependency.model';
-import type { DiagramFlowTipe } from '../../shared/diagram/models/diagram.models';
+import type { FlowTipe } from '../../../modules/dependencias/components/dependencias/models/dependency.model';
+import type { DiagramFlowTipe } from '../../../shared/diagram/models/diagram.models';
 
 export const EDITOR_EDGE_TYPE = 'qsEditorDependency';
 

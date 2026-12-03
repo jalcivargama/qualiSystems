@@ -1,6 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import type { Dependency } from '../../modules/dependencias/components/dependencias/models/dependency.model';
+import type { Dependency } from '../../../modules/dependencias/components/dependencias/models/dependency.model';
 
 export type NeighborhoodStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
