@@ -1,0 +1,120 @@
+<section class="editor-page">
+  <app-catalog-header
+    title="Editor de dependencias"
+    description="Consulta y administra las relaciones entre componentes"
+    icon="dependency-editor"
+    [count]="catalogCount()"
+  />
+
+  <div class="editor-workspace">
+    <aside class="editor-catalog" aria-label="Catálogo de componentes">
+      <div class="editor-catalog-head">
+        <h2>Componentes</h2>
+        <p>Busca y filtra los componentes registrados en el catálogo.</p>
+      </div>
+
+      <div class="editor-catalog-filters">
+        <div class="catalog-field">
+          <label for="editor-component-search">Buscar</label>
+          <input
+            pInputText
+            pSize="small"
+            fluid
+            id="editor-component-search"
+            name="editorComponentSearch"
+            type="search"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Nombre o acrónimo…"
+            autocomplete="off"
+            [disabled]="catalogState() === 'loading'"
+          />
+        </div>
+
+        <div class="catalog-field editor-catalog-type">
+          <label for="editor-component-type">Tipo</label>
+          <p-select
+            inputId="editor-component-type"
+            name="editorComponentType"
+            size="small"
+            [options]="componentTypeOptions"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="selectedType()"
+            (ngModelChange)="onTypeChange($event)"
+            [disabled]="catalogState() === 'loading'"
+            appendTo="body"
+            styleClass="editor-type-select"
+            panelStyleClass="catalog-filter-panel"
+          />
+        </div>
+
+        @if (searchTerm() || selectedType()) {
+          <button class="editor-clear" type="button" (click)="clearFilters()">Limpiar</button>
+        }
+      </div>
+
+      <div class="editor-catalog-body" aria-live="polite">
+        @if (catalogState() === 'loading') {
+          <app-catalog-state heading="Cargando componentes…" />
+        } @else if (catalogState() === 'error') {
+          <app-catalog-state [heading]="catalogError()" [alert]="true" />
+        } @else if (components().length === 0) {
+          <app-catalog-state
+            heading="Sin componentes"
+            detail="No hay componentes registrados en el catálogo."
+          />
+        } @else if (filteredComponents().length === 0) {
+          <app-catalog-state
+            heading="No encontramos resultados"
+            detail="Prueba con otro nombre o tipo de componente."
+          />
+        } @else {
+          <ul class="editor-catalog-list" role="list">
+            @for (item of filteredComponents(); track item.componentId) {
+              <li
+                class="editor-catalog-item"
+                [attr.data-component-id]="item.componentId"
+                [attr.data-component-type]="item.componentType"
+              >
+                <span
+                  class="editor-catalog-icon"
+                  [attr.data-type]="item.componentType"
+                  aria-hidden="true"
+                >
+                  <app-nav-icon [name]="item.icon" />
+                </span>
+                <span class="editor-catalog-copy">
+                  <span class="editor-catalog-name">{{ item.name }}</span>
+                  <span class="editor-catalog-meta">
+                    {{ item.typeLabel }}
+                    @if (item.acronym) {
+                      <span aria-hidden="true">·</span>
+                      <span>{{ item.acronym }}</span>
+                    }
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </aside>
+
+    <div
+      class="editor-canvas-wrap"
+      aria-label="Lienzo del editor de dependencias"
+    >
+      <div class="editor-canvas">
+        <ng-diagram [model]="model()" [config]="config">
+          <ng-diagram-background type="dots" />
+        </ng-diagram>
+      </div>
+
+      <div class="editor-empty" role="status">
+        <strong>Comienza a construir</strong>
+        <span>Arrastra un componente para visualizar o registrar sus dependencias.</span>
+      </div>
+    </div>
+  </div>
+</section>

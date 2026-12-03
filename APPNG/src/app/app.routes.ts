@@ -25,6 +25,7 @@ import { TiposDeDependenciaComponent } from './modules/dependencias/components/t
 import { DependenciasComponent } from './modules/dependencias/components/dependencias/dependencias.component';
 import { FlujosDeDatosComponent } from './modules/dependencias/components/flujos-de-datos/flujos-de-datos.component';
 import { BusquedaComponentesComponent } from './pages/busqueda-componentes/busqueda-componentes.component';
+import { EditorDependenciasComponent } from './pages/editor-dependencias/editor-dependencias.component';
 
 const requireSession = () => {
   const auth = inject(AuthService);
@@ -71,6 +72,7 @@ export const routes: Routes = [
       { path: 'catalogos/component_technology', component: StackTecnologicoComponent },
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },
       { path: 'catalogos/dependency', component: DependenciasComponent },
+      { path: 'editor-dependencias', component: EditorDependenciasComponent },
       { path: 'catalogos/data_flow', component: FlujosDeDatosComponent },
       ...diagramPocRoutes,
     ],
