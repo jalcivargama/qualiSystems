@@ -1,21 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
 import type {
-  DependencyExplorerComponent,
-  DependencyExplorerResponse,
-} from '../explorador-dependencias/models/dependency-explorer-option.model';
+  ArchitectureGraphComponentDto,
+  ArchitectureGraphResponse,
+} from '../explorador-dependencias/models/architecture-graph-response.model';
 import {
-  buildArchitectureGraph,
   mapArchitectureComponentType,
+  mapArchitectureGraphResponse,
   toArchitectureNodeInput,
 } from './architecture-graph.builder';
 
 describe('architecture-graph.builder', () => {
   const component = (
     id: number,
-    componentType: ComponentType,
-    overrides: Partial<DependencyExplorerComponent> = {},
-  ): DependencyExplorerComponent => ({
+    componentType: string,
+    overrides: Partial<ArchitectureGraphComponentDto> = {},
+  ): ArchitectureGraphComponentDto => ({
     componentId: id,
     componentType,
     componentTypeLabel: componentType,
@@ -23,31 +22,29 @@ describe('architecture-graph.builder', () => {
     name: `Componente ${id}`,
     acronym: `C${id}`,
     isActive: 'Y',
-    description: 'Descripción',
-    subtype: null,
-    responsibilities: [],
-    technologies: [],
-    deployments: [],
     ...overrides,
   });
 
   const dependency = (
     dependencyId: number,
-    target: DependencyExplorerComponent,
+    originComponentId: number,
+    targetComponentId: number,
     flowTipe: 'O' | 'I' | 'B' | null = 'O',
+    typeCode = 'REST_API',
   ) => ({
     dependencyId,
+    originComponentId,
+    targetComponentId,
     flowTipe,
     dependencyType: {
       dependencyTypeId: 1,
-      typeCode: 'REST_API',
-      typeName: 'API REST',
+      typeCode,
+      typeName: typeCode,
     },
     dependencyScope: 'INTERNAL' as const,
     criticality: null,
     description: null,
     createdAt: null,
-    targetComponent: target,
   });
 
   it('maps geometric types and keeps EXTERNAL_SERVICE as GENERIC', () => {
@@ -72,45 +69,27 @@ describe('architecture-graph.builder', () => {
     expect(node.tooltipLines?.join(' ')).not.toContain('10');
   });
 
-  it('builds unique nodes while retaining converging and cyclic edges', () => {
-    const root = component(1, 'SYSTEM');
-    const db = component(2, 'DATABASE');
-    const api = component(3, 'API');
-    const infra = component(4, 'INFRASTRUCTURE');
-    const external = component(5, 'EXTERNAL_SERVICE');
+  it('maps consolidated /graph payload with unique nodes and cyclic edges', () => {
+    const response: ArchitectureGraphResponse = {
+      rootComponentId: 1,
+      components: [
+        component(1, 'SYSTEM', { resourceType: 'I' }),
+        component(2, 'DATABASE'),
+        component(3, 'API'),
+        component(4, 'INFRASTRUCTURE'),
+        component(5, 'EXTERNAL_SERVICE', { resourceType: 'E' }),
+      ],
+      dependencies: [
+        dependency(1, 1, 2, 'O'),
+        dependency(2, 1, 3, 'B'),
+        dependency(3, 1, 4, 'I'),
+        dependency(4, 1, 5, null),
+        dependency(5, 2, 3, 'O'),
+        dependency(6, 3, 1, 'O'),
+      ],
+    };
 
-    const responses = new Map<string, DependencyExplorerResponse>([
-      [
-        '1',
-        {
-          component: root,
-          outgoingDependencies: [
-            dependency(1, db, 'O'),
-            dependency(2, api, 'B'),
-            dependency(3, infra, 'I'),
-            dependency(4, external, null),
-          ],
-        },
-      ],
-      [
-        '2',
-        {
-          component: db,
-          outgoingDependencies: [dependency(5, api, 'O')],
-        },
-      ],
-      [
-        '3',
-        {
-          component: api,
-          outgoingDependencies: [dependency(6, root, 'O')],
-        },
-      ],
-      ['4', { component: infra, outgoingDependencies: [] }],
-      ['5', { component: external, outgoingDependencies: [] }],
-    ]);
-
-    const graph = buildArchitectureGraph('1', responses);
+    const graph = mapArchitectureGraphResponse(response);
 
     expect(graph.nodes.map((node) => node.componentId)).toEqual(['1', '2', '3', '4', '5']);
     expect(graph.nodes.find((node) => node.componentId === '1')?.isRoot).toBe(true);
@@ -145,31 +124,17 @@ describe('architecture-graph.builder', () => {
   });
 
   it('keeps multiple dependencies between the same pair with distinct ids', () => {
-    const root = component(1, 'SYSTEM');
-    const api = component(2, 'API');
-    const responses = new Map<string, DependencyExplorerResponse>([
-      [
-        '1',
-        {
-          component: root,
-          outgoingDependencies: [
-            dependency(10, api, 'O'),
-            {
-              ...dependency(11, api, 'I'),
-              dependencyType: {
-                dependencyTypeId: 2,
-                typeCode: 'DB_LINK',
-                typeName: 'Enlace BD',
-              },
-            },
-          ],
-        },
+    const response: ArchitectureGraphResponse = {
+      rootComponentId: 1,
+      components: [component(1, 'SYSTEM', { resourceType: 'I' }), component(2, 'API')],
+      dependencies: [
+        dependency(10, 1, 2, 'O', 'REST_API'),
+        dependency(11, 1, 2, 'I', 'DB_LINK'),
       ],
-      ['2', { component: api, outgoingDependencies: [] }],
-    ]);
+    };
 
-    const graph = buildArchitectureGraph('1', responses);
-    expect(graph.nodes).toHaveLength(1 + 1);
+    const graph = mapArchitectureGraphResponse(response);
+    expect(graph.nodes).toHaveLength(2);
     expect(graph.edges).toHaveLength(2);
     expect(graph.edges.map((edge) => edge.sourceId)).toEqual(['1', '1']);
     expect(graph.edges.map((edge) => edge.targetId)).toEqual(['2', '2']);
@@ -177,12 +142,13 @@ describe('architecture-graph.builder', () => {
     expect(graph.edges.every((edge) => typeof edge.labelPosition === 'number')).toBe(true);
   });
 
-  it('renders a lone root when there are no outgoing dependencies', () => {
-    const root = component(7, 'SYSTEM', { acronym: '', name: 'Solo' });
-    const graph = buildArchitectureGraph(
-      '7',
-      new Map([['7', { component: root, outgoingDependencies: [] }]]),
-    );
+  it('renders a lone root when there are no dependencies', () => {
+    const response: ArchitectureGraphResponse = {
+      rootComponentId: 7,
+      components: [component(7, 'SYSTEM', { acronym: '', name: 'Solo', resourceType: 'I' })],
+      dependencies: [],
+    };
+    const graph = mapArchitectureGraphResponse(response);
     expect(graph.nodes).toHaveLength(1);
     expect(graph.edges).toHaveLength(0);
     expect(graph.nodes[0].label).toBe('Solo');

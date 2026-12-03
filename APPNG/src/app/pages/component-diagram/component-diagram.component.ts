@@ -283,7 +283,7 @@ export class ComponentDiagramComponent implements OnInit {
   private async selectComponent(id: string): Promise<void> {
     const generation = ++this.loadGeneration;
     ++this.layoutGeneration;
-    this.loader.clearCache();
+    this.loader.cancel();
     this.ready.set(false);
     this.layoutBusy.set(false);
     this.layoutService.invalidate();

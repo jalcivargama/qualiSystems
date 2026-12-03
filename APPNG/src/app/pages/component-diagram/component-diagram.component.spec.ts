@@ -8,72 +8,126 @@ import { ShellComponent } from '../../layout/shell.component';
 import { AuthService } from '../login/auth.service';
 import { DependencyExplorerApiService } from '../explorador-dependencias/dependency-explorer-api.service';
 import { ExploradorDependenciasComponent } from '../explorador-dependencias/explorador-dependencias.component';
-import {
-  DependencyExplorerComponent,
-  DependencyExplorerResponse,
-} from '../explorador-dependencias/models/dependency-explorer-option.model';
+import type { ArchitectureGraphResponse } from '../explorador-dependencias/models/architecture-graph-response.model';
+import type { DependencyExplorerOption } from '../explorador-dependencias/models/dependency-explorer-option.model';
 import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
 import { ComponentDiagramComponent } from './component-diagram.component';
 
 describe('ComponentDiagramComponent', () => {
-  const component = (id: number, componentType: ComponentType): DependencyExplorerComponent => ({
+  const option = (
+    id: number,
+    componentType: ComponentType,
+    name = `Componente ${id}`,
+  ): DependencyExplorerOption => ({
     componentId: id,
     componentType,
     componentTypeLabel: componentType,
-    resourceType: id === 1 ? 'I' : 'E',
-    name: `Componente ${id}`,
+    name,
     acronym: `C${id}`,
     isActive: 'Y',
-    description: 'Descripción',
-    subtype: null,
-    responsibilities: [],
-    technologies: [],
-    deployments: [],
   });
-  const root = component(1, 'SYSTEM');
-  const targets = [
-    component(2, 'DATABASE'),
-    component(3, 'API'),
-    component(4, 'INFRASTRUCTURE'),
-    component(5, 'EXTERNAL_SERVICE'),
-  ];
-  const response: DependencyExplorerResponse = {
-    component: root,
-    outgoingDependencies: targets.map((target, index) => ({
-      dependencyId: index + 1,
-      flowTipe: 'O',
-      dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      dependencyScope: 'INTERNAL',
-      criticality: null,
-      description: null,
-      createdAt: null,
-      targetComponent: target,
-    })),
+
+  const graphResponse: ArchitectureGraphResponse = {
+    rootComponentId: 1,
+    components: [
+      {
+        componentId: 1,
+        componentType: 'SYSTEM',
+        componentTypeLabel: 'Sistema',
+        name: 'Componente 1',
+        acronym: 'C1',
+        isActive: 'Y',
+        resourceType: 'I',
+      },
+      {
+        componentId: 2,
+        componentType: 'DATABASE',
+        componentTypeLabel: 'Base de datos',
+        name: 'Componente 2',
+        acronym: 'C2',
+        isActive: 'Y',
+        resourceType: 'I',
+      },
+      {
+        componentId: 3,
+        componentType: 'API',
+        componentTypeLabel: 'API',
+        name: 'Componente 3',
+        acronym: 'C3',
+        isActive: 'Y',
+        resourceType: 'I',
+      },
+      {
+        componentId: 4,
+        componentType: 'INFRASTRUCTURE',
+        componentTypeLabel: 'Infraestructura',
+        name: 'Componente 4',
+        acronym: 'C4',
+        isActive: 'Y',
+        resourceType: 'I',
+      },
+      {
+        componentId: 5,
+        componentType: 'EXTERNAL_SERVICE',
+        componentTypeLabel: 'Servicio externo',
+        name: 'Componente 5',
+        acronym: 'C5',
+        isActive: 'Y',
+        resourceType: 'E',
+      },
+    ],
+    dependencies: [
+      {
+        dependencyId: 1,
+        originComponentId: 1,
+        targetComponentId: 2,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+      {
+        dependencyId: 2,
+        originComponentId: 1,
+        targetComponentId: 3,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+      {
+        dependencyId: 3,
+        originComponentId: 1,
+        targetComponentId: 4,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+      {
+        dependencyId: 4,
+        originComponentId: 1,
+        targetComponentId: 5,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+      {
+        dependencyId: 5,
+        originComponentId: 2,
+        targetComponentId: 3,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+      {
+        dependencyId: 6,
+        originComponentId: 3,
+        targetComponentId: 1,
+        flowTipe: 'O',
+        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
+      },
+    ],
   };
-  const dependency = (dependencyId: number, targetComponent: DependencyExplorerComponent) => ({
-    dependencyId,
-    flowTipe: 'O' as const,
-    dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-    dependencyScope: 'INTERNAL' as const,
-    criticality: null,
-    description: null,
-    createdAt: null,
-    targetComponent,
-  });
-  const getComponent = vi.fn((id: number) =>
-    of(
-      id === 1
-        ? response
-        : id === 2
-          ? { component: targets[0], outgoingDependencies: [dependency(5, targets[1])] }
-          : id === 3
-            ? { component: targets[1], outgoingDependencies: [dependency(6, root)] }
-            : { component: targets[id - 2], outgoingDependencies: [] },
-    ),
-  );
+
+  const getComponent = vi.fn();
+  const getComponentGraph = vi.fn(() => of(graphResponse));
 
   beforeEach(() => {
     getComponent.mockClear();
+    getComponentGraph.mockClear();
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -90,8 +144,16 @@ describe('ComponentDiagramComponent', () => {
         {
           provide: DependencyExplorerApiService,
           useValue: {
-            getComponents: () => of([root, ...targets]),
+            getComponents: () =>
+              of([
+                option(1, 'SYSTEM'),
+                option(2, 'DATABASE'),
+                option(3, 'API'),
+                option(4, 'INFRASTRUCTURE'),
+                option(5, 'EXTERNAL_SERVICE'),
+              ]),
             getComponent,
+            getComponentGraph,
           },
         },
       ],
@@ -113,7 +175,7 @@ describe('ComponentDiagramComponent', () => {
     ).toBe(ComponentDiagramComponent);
   });
 
-  it('loads a unique architecture graph without using the explorer host or print controls', async () => {
+  it('loads architecture from consolidated /graph without BFS or explorer host', async () => {
     const fixture = TestBed.createComponent(ComponentDiagramComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -131,7 +193,9 @@ describe('ComponentDiagramComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(getComponent.mock.calls.map(([id]) => id)).toEqual([1, 2, 3, 4, 5]);
+    expect(getComponent).not.toHaveBeenCalled();
+    expect(getComponentGraph).toHaveBeenCalledTimes(1);
+    expect(getComponentGraph).toHaveBeenCalledWith(1);
     expect(diagram.nodeCount()).toBe(5);
     expect(diagram.edgeCount()).toBe(6);
     expect(diagram.viewState()).toBe('layout');

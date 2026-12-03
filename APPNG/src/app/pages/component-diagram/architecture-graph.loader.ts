@@ -1,9 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Subscription } from 'rxjs';
 import type { DiagramGraphInput } from '../../shared/diagram/models/diagram.models';
 import { DependencyExplorerApiService } from '../explorador-dependencias/dependency-explorer-api.service';
-import type { DependencyExplorerResponse } from '../explorador-dependencias/models/dependency-explorer-option.model';
-import { buildArchitectureGraph } from './architecture-graph.builder';
+import { mapArchitectureGraphResponse } from './architecture-graph.builder';
 
 export class ArchitectureLoadCancelledError extends Error {
   constructor() {
@@ -13,59 +12,58 @@ export class ArchitectureLoadCancelledError extends Error {
 }
 
 /**
- * Carga recursiva de dependencias salientes para Arquitectura.
- * Conserva visitados para no reconsultar, caché de respuestas y cancelación por generación.
+ * Carga el grafo consolidado de Arquitectura (una petición `/graph` por selección).
+ * Cancela la petición en curso al cambiar de componente y descarta respuestas obsoletas.
  */
 @Injectable()
 export class ArchitectureGraphLoader {
   private readonly api = inject(DependencyExplorerApiService);
-  private readonly responseCache = new Map<string, DependencyExplorerResponse>();
+  private inflight: Subscription | null = null;
+  private rejectInflight: ((error: ArchitectureLoadCancelledError) => void) | null = null;
 
-  clearCache(): void {
-    this.responseCache.clear();
+  /** Cancela la petición HTTP en curso (p. ej. al cambiar o limpiar selección). */
+  cancel(): void {
+    const reject = this.rejectInflight;
+    this.inflight?.unsubscribe();
+    this.inflight = null;
+    this.rejectInflight = null;
+    reject?.(new ArchitectureLoadCancelledError());
   }
 
   async loadGraph(
     rootComponentId: number,
     isCurrent: () => boolean,
   ): Promise<DiagramGraphInput> {
-    const rootId = String(rootComponentId);
-    const responses = new Map<string, DependencyExplorerResponse>();
-    const visited = new Set<string>([rootId]);
-    const queue: number[] = [rootComponentId];
-
-    while (queue.length > 0) {
-      this.assertCurrent(isCurrent);
-      const componentId = queue.shift()!;
-      const response = await this.fetchComponent(componentId);
-      this.assertCurrent(isCurrent);
-
-      const responseId = String(response.component.componentId);
-      responses.set(responseId, response);
-
-      for (const dependency of response.outgoingDependencies) {
-        const targetId = String(dependency.targetComponent.componentId);
-        if (visited.has(targetId)) {
-          continue;
-        }
-        visited.add(targetId);
-        queue.push(dependency.targetComponent.componentId);
-      }
-    }
-
+    this.cancel();
     this.assertCurrent(isCurrent);
-    return buildArchitectureGraph(rootId, responses);
-  }
 
-  private async fetchComponent(componentId: number): Promise<DependencyExplorerResponse> {
-    const key = String(componentId);
-    const cached = this.responseCache.get(key);
-    if (cached) {
-      return cached;
-    }
-    const response = await firstValueFrom(this.api.getComponent(componentId));
-    this.responseCache.set(String(response.component.componentId), response);
-    return response;
+    return new Promise<DiagramGraphInput>((resolve, reject) => {
+      this.rejectInflight = reject;
+      this.inflight = this.api.getComponentGraph(rootComponentId).subscribe({
+        next: (response) => {
+          this.inflight = null;
+          this.rejectInflight = null;
+          if (!isCurrent()) {
+            reject(new ArchitectureLoadCancelledError());
+            return;
+          }
+          try {
+            resolve(mapArchitectureGraphResponse(response));
+          } catch (error) {
+            reject(error);
+          }
+        },
+        error: (error: unknown) => {
+          this.inflight = null;
+          this.rejectInflight = null;
+          if (!isCurrent()) {
+            reject(new ArchitectureLoadCancelledError());
+            return;
+          }
+          reject(error);
+        },
+      });
+    });
   }
 
   private assertCurrent(isCurrent: () => boolean): void {

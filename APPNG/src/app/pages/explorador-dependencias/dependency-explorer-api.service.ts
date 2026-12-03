@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../shared/models/response.type';
+import type { ArchitectureGraphResponse } from './models/architecture-graph-response.model';
 import {
   DependencyExplorerOption,
   DependencyExplorerResponse,
@@ -30,6 +31,15 @@ export class DependencyExplorerApiService {
       .pipe(map((response) => this.unwrap(response)));
   }
 
+  /** Grafo consolidado saliente para Arquitectura (BFS en servidor). */
+  getComponentGraph(componentId: number): Observable<ArchitectureGraphResponse> {
+    return this.http
+      .get<ArchitectureGraphResponse | ApiResponse<ArchitectureGraphResponse>>(
+        `${this.baseUrl}/catalogos/dependency-explorer/components/${componentId}/graph`,
+      )
+      .pipe(map((response) => this.unwrapGraph(response)));
+  }
+
   private unwrapList(
     response: DependencyExplorerOption[] | ApiResponse<DependencyExplorerOption[]>,
   ): DependencyExplorerOption[] {
@@ -48,6 +58,22 @@ export class DependencyExplorerApiService {
       throw new Error('El endpoint de componente no devolvió un detalle válido.');
     }
     return value as DependencyExplorerResponse;
+  }
+
+  private unwrapGraph(
+    response: ArchitectureGraphResponse | ApiResponse<ArchitectureGraphResponse>,
+  ): ArchitectureGraphResponse {
+    const value = this.payload(response);
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !('rootComponentId' in value) ||
+      !('components' in value) ||
+      !('dependencies' in value)
+    ) {
+      throw new Error('El endpoint de grafo no devolvió una estructura válida.');
+    }
+    return value as ArchitectureGraphResponse;
   }
 
   private payload<T>(response: T | ApiResponse<T>): T {

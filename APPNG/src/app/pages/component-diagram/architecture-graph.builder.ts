@@ -6,9 +6,10 @@ import type {
   DiagramNodeInput,
 } from '../../shared/diagram/models/diagram.models';
 import type {
-  DependencyExplorerComponent,
-  DependencyExplorerResponse,
-} from '../explorador-dependencias/models/dependency-explorer-option.model';
+  ArchitectureGraphComponentDto,
+  ArchitectureGraphDependencyDto,
+  ArchitectureGraphResponse,
+} from '../explorador-dependencias/models/architecture-graph-response.model';
 
 const TYPE_LABELS: Record<string, string> = {
   SYSTEM: 'Sistema',
@@ -20,49 +21,39 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 /**
- * Construye el grafo de Arquitectura a partir de respuestas ya cargadas.
- * Reglas: un nodo por componentId; todas las aristas válidas (convergentes/cíclicas);
- * identidad de dependencia por dependencyId; flowTipe sin invertir source/target.
+ * Adapta la respuesta consolidada `/graph` al modelo interno del motor.
+ * Reglas: un nodo por componentId; aristas por dependencyId; flowTipe sin invertir source/target.
  */
-export function buildArchitectureGraph(
-  rootComponentId: string,
-  responses: ReadonlyMap<string, DependencyExplorerResponse>,
+export function mapArchitectureGraphResponse(
+  response: ArchitectureGraphResponse,
 ): DiagramGraphInput {
+  const rootComponentId = String(response.rootComponentId);
   const nodesById = new Map<string, DiagramNodeInput>();
   const edges: DiagramEdgeInput[] = [];
   const seenEdgeIds = new Set<string>();
 
-  const upsertNode = (component: DependencyExplorerComponent): void => {
+  for (const component of response.components ?? []) {
     const id = String(component.componentId);
     nodesById.set(id, toArchitectureNodeInput(component));
-  };
-
-  for (const response of responses.values()) {
-    upsertNode(response.component);
-    const originId = String(response.component.componentId);
-
-    for (const dependency of response.outgoingDependencies) {
-      upsertNode(dependency.targetComponent);
-      const edgeId = `dep-${dependency.dependencyId}`;
-      if (seenEdgeIds.has(edgeId)) {
-        continue;
-      }
-      seenEdgeIds.add(edgeId);
-      edges.push({
-        id: edgeId,
-        sourceId: originId,
-        targetId: String(dependency.targetComponent.componentId),
-        label:
-          dependency.dependencyType.typeCode?.trim() ||
-          dependency.dependencyType.typeName?.trim() ||
-          'Dependencia',
-        flowTipe: normalizeFlowTipe(dependency.flowTipe),
-      });
-    }
   }
 
-  if (!nodesById.has(rootComponentId) && responses.has(rootComponentId)) {
-    upsertNode(responses.get(rootComponentId)!.component);
+  for (const dependency of response.dependencies ?? []) {
+    ensureDependencyEndpoints(nodesById, dependency);
+    const edgeId = `dep-${dependency.dependencyId}`;
+    if (seenEdgeIds.has(edgeId)) {
+      continue;
+    }
+    seenEdgeIds.add(edgeId);
+    edges.push({
+      id: edgeId,
+      sourceId: String(dependency.originComponentId),
+      targetId: String(dependency.targetComponentId),
+      label:
+        dependency.dependencyType?.typeCode?.trim() ||
+        dependency.dependencyType?.typeName?.trim() ||
+        'Dependencia',
+      flowTipe: normalizeFlowTipe(dependency.flowTipe),
+    });
   }
 
   for (const node of nodesById.values()) {
@@ -72,7 +63,6 @@ export function buildArchitectureGraph(
   staggerEdgeLabels(edges);
 
   const nodes = [...nodesById.values()];
-  // Raíz primero para favorecer anclaje ELK / MODEL_ORDER.
   nodes.sort((a, b) => {
     if (a.componentId === rootComponentId) return -1;
     if (b.componentId === rootComponentId) return 1;
@@ -83,7 +73,7 @@ export function buildArchitectureGraph(
 }
 
 export function toArchitectureNodeInput(
-  component: DependencyExplorerComponent,
+  component: ArchitectureGraphComponentDto,
 ): DiagramNodeInput {
   const acronym = component.acronym?.trim() ?? '';
   const name = component.name?.trim() || 'Sin nombre';
@@ -126,7 +116,39 @@ export function resolveTypeLabel(component: {
   return TYPE_LABELS[component.componentType] ?? readableToken(component.componentType);
 }
 
-function buildTooltipLines(component: DependencyExplorerComponent): string[] {
+function ensureDependencyEndpoints(
+  nodesById: Map<string, DiagramNodeInput>,
+  dependency: ArchitectureGraphDependencyDto,
+): void {
+  const originId = String(dependency.originComponentId);
+  const targetId = String(dependency.targetComponentId);
+  if (!nodesById.has(originId)) {
+    nodesById.set(
+      originId,
+      toArchitectureNodeInput({
+        componentId: dependency.originComponentId,
+        componentType: 'GENERIC',
+        name: originId,
+        acronym: null,
+        isActive: 'Y',
+      }),
+    );
+  }
+  if (!nodesById.has(targetId)) {
+    nodesById.set(
+      targetId,
+      toArchitectureNodeInput({
+        componentId: dependency.targetComponentId,
+        componentType: 'GENERIC',
+        name: targetId,
+        acronym: null,
+        isActive: 'Y',
+      }),
+    );
+  }
+}
+
+function buildTooltipLines(component: ArchitectureGraphComponentDto): string[] {
   const lines = [
     `Nombre: ${component.name?.trim() || '—'}`,
     `Tipo: ${resolveTypeLabel(component)}`,
@@ -140,9 +162,7 @@ function buildTooltipLines(component: DependencyExplorerComponent): string[] {
   return lines;
 }
 
-function normalizeFlowTipe(
-  flowTipe: DependencyExplorerResponse['outgoingDependencies'][number]['flowTipe'],
-): DiagramFlowTipe {
+function normalizeFlowTipe(flowTipe: ArchitectureGraphDependencyDto['flowTipe']): DiagramFlowTipe {
   if (flowTipe === 'O' || flowTipe === 'I' || flowTipe === 'B') {
     return flowTipe;
   }
@@ -166,7 +186,6 @@ function staggerEdgeLabels(edges: DiagramEdgeInput[]): void {
       continue;
     }
     group.forEach((edge, index) => {
-      // Separación más amplia para etiquetas de aristas paralelas.
       edge.labelPosition = 0.28 + (index / (group.length - 1)) * 0.44;
     });
   }
