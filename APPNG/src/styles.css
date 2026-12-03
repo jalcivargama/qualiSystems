@@ -1,6 +1,23 @@
 @import './styles/catalog-pattern.css';
 @import 'ng-diagram/styles.css';
 
+/* Arquitectura: overlay de orientación (appendTo=body; no afecta otros selects). */
+.p-select-overlay.arch-orientation-panel {
+  box-sizing: border-box;
+}
+
+.arch-orientation-panel .p-select-list {
+  padding: 4px;
+}
+
+.arch-orientation-panel .p-select-option,
+.arch-orientation-panel .p-select-list .p-select-option {
+  min-height: 0;
+  padding: 5px 8px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
 :root {
   --brand-primary: #902a7d;
   --brand-primary-dark: #702063;

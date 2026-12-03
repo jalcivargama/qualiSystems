@@ -16,6 +16,7 @@ import type { DiagramNodeData } from '../models/diagram.models';
   host: {
     '[class.poc-node]': 'true',
     '[class.poc-node--external]': 'node().data.external',
+    '[class.poc-node--root]': 'node().data.isRoot',
     '[class.poc-node--selected]': 'node().selected',
     '[attr.data-type]': 'node().data.componentType',
   },
@@ -93,6 +94,18 @@ import type { DiagramNodeData } from '../models/diagram.models';
       }
     </div>
 
+    @if (node().data.isRoot) {
+      <span class="poc-node__root-badge">Componente inicial</span>
+    }
+
+    @if (tooltipLines().length) {
+      <div class="poc-node__tooltip" role="tooltip">
+        @for (line of tooltipLines(); track line) {
+          <div>{{ line }}</div>
+        }
+      </div>
+    }
+
     <ng-diagram-port id="port-top" type="both" side="top" />
     <ng-diagram-port id="port-right" type="both" side="right" />
     <ng-diagram-port id="port-bottom" type="both" side="bottom" />
@@ -116,11 +129,26 @@ import type { DiagramNodeData } from '../models/diagram.models';
       height: 92px;
     }
 
+    /* Espacio extra para la etiqueta; ELK mide el host completo. */
+    :host.poc-node--root {
+      height: 90px;
+    }
+
+    :host.poc-node--root[data-type='DATABASE'] {
+      height: 110px;
+    }
+
+    /* Selección por clic: outline; el root usa borde SVG más marcado, no outline. */
     :host.poc-node--selected,
     :host.ng-diagram-node-selected {
       outline: 2px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
       outline-offset: 3px;
       border-radius: 4px;
+    }
+
+    :host.poc-node--root.poc-node--selected,
+    :host.poc-node--root.ng-diagram-node-selected {
+      outline-offset: 4px;
     }
 
     .poc-node__shape {
@@ -136,6 +164,39 @@ import type { DiagramNodeData } from '../models/diagram.models';
       fill: var(--brand-primary-soft);
       stroke: var(--brand-primary);
       stroke-width: 1.75;
+    }
+
+    :host.poc-node--root .poc-node__fill,
+    :host.poc-node--root .poc-node__rim {
+      stroke-width: 2.35;
+    }
+
+    .poc-node__root-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      z-index: 2;
+      transform: translateX(-50%);
+      padding: 1px 6px;
+      border: 1px solid color-mix(in srgb, var(--brand-primary) 55%, var(--line));
+      border-radius: 3px;
+      background: #fff;
+      color: var(--brand-primary);
+      font-size: 9px;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    :host.poc-node--root .poc-node__shape {
+      height: calc(100% - 18px);
+    }
+
+    :host.poc-node--root .poc-node__content {
+      height: calc(100% - 18px);
+      padding-bottom: 4px;
     }
 
     .poc-node__rim {
@@ -241,6 +302,36 @@ import type { DiagramNodeData } from '../models/diagram.models';
       background: color-mix(in srgb, var(--brand-secondary-soft) 80%, #fff);
     }
 
+    .poc-node__tooltip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      z-index: 5;
+      min-width: 180px;
+      max-width: 260px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 12%, transparent);
+      color: var(--text);
+      font-size: 11px;
+      line-height: 1.4;
+      text-align: left;
+      white-space: normal;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    :host:hover .poc-node__tooltip,
+    :host.poc-node--selected .poc-node__tooltip,
+    :host.ng-diagram-node-selected .poc-node__tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     :host ::ng-deep ng-diagram-port {
       opacity: 0;
       pointer-events: none;
@@ -254,4 +345,5 @@ export class ComponentShapeNodeComponent implements NgDiagramNodeTemplate<Diagra
     this.node().data.componentType === 'DATABASE' ? '0 0 172 92' : '0 0 160 72'
   );
   readonly dash = computed(() => (this.node().data.external ? '5 3.5' : null));
+  readonly tooltipLines = computed(() => this.node().data.tooltipLines ?? []);
 }

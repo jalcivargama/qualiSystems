@@ -60,31 +60,40 @@ describe('ComponentDiagramComponent', () => {
     createdAt: null,
     targetComponent,
   });
-  const getComponent = vi.fn((id: number) => of(
-    id === 1
-      ? response
-      : id === 2
-        ? { component: targets[0], outgoingDependencies: [dependency(5, targets[1])] }
-        : id === 3
-          ? { component: targets[1], outgoingDependencies: [dependency(6, root)] }
-          : { component: targets[id - 2], outgoingDependencies: [] },
-  ));
+  const getComponent = vi.fn((id: number) =>
+    of(
+      id === 1
+        ? response
+        : id === 2
+          ? { component: targets[0], outgoingDependencies: [dependency(5, targets[1])] }
+          : id === 3
+            ? { component: targets[1], outgoingDependencies: [dependency(6, root)] }
+            : { component: targets[id - 2], outgoingDependencies: [] },
+    ),
+  );
 
   beforeEach(() => {
     getComponent.mockClear();
-    vi.stubGlobal('ResizeObserver', class {
-      observe(): void {}
-      disconnect(): void {}
-    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      },
+    );
     TestBed.configureTestingModule({
       imports: [ComponentDiagramComponent, ShellComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: {} },
-        { provide: DependencyExplorerApiService, useValue: {
-          getComponents: () => of([root, ...targets]),
-          getComponent,
-        } },
+        {
+          provide: DependencyExplorerApiService,
+          useValue: {
+            getComponents: () => of([root, ...targets]),
+            getComponent,
+          },
+        },
       ],
     });
   });
@@ -93,74 +102,41 @@ describe('ComponentDiagramComponent', () => {
 
   it('registers the architecture route in the Inicio menu', () => {
     const shell = TestBed.createComponent(ShellComponent).componentInstance;
-    expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items)
-      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' });
+    expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items).toContainEqual({
+      label: 'Arquitectura',
+      route: '/component-diagram',
+      icon: 'architecture',
+    });
     const shellRoute = routes.find((route) => route.component === ShellComponent);
-    expect(shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component)
-      .toBe(ComponentDiagramComponent);
+    expect(
+      shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component,
+    ).toBe(ComponentDiagramComponent);
   });
 
-  it('recursively renders unique components while retaining converging and cyclic dependencies', async () => {
+  it('loads a unique architecture graph without using the explorer host or print controls', async () => {
     const fixture = TestBed.createComponent(ComponentDiagramComponent);
     fixture.detectChanges();
-    const explorer = fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))
-      .componentInstance as ExploradorDependenciasComponent;
-    explorer.onComponentSelected('1');
+    await fixture.whenStable();
     fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))).toBeNull();
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('h1')?.textContent).toBe('Arquitectura');
-    expect(host.querySelector('.diagram-type-icon')?.getAttribute('src')).toBe('assets/system.png');
-    expect(host.querySelector('.resource-icon')).toBeNull();
-    expect(host.querySelector('.diagram-acronym')?.textContent).toBe('C1');
-    expect(host.querySelector('.component-type')).toBeNull();
-    expect(host.querySelector('.component-title')).toBeNull();
-    expect(host.querySelector('.component-summary')).toBeNull();
-    const rootTooltip = host.querySelector<HTMLElement>('.diagram-tooltip')!;
-    expect(host.querySelector('.diagram-loading-overlay')).not.toBeNull();
-    expect(host.querySelector<HTMLButtonElement>('.diagram-print-button')?.disabled).toBe(true);
-    expect(rootTooltip.textContent).toContain('Componente 1');
-    expect(rootTooltip.textContent).toContain('SYSTEM');
-    expect(rootTooltip.textContent).toContain('Activo');
-    expect(rootTooltip.textContent).toContain('Recurso interno');
-    expect(host.querySelector('.diagram-graph-card')?.getAttribute('aria-describedby'))
-      .toBe(rootTooltip.id);
-    expect(host.querySelector('.details-toggle')).toBeNull();
-    expect(host.querySelector('.component-details')).toBeNull();
-    expect(host.querySelector('.expand-prompt')).toBeNull();
+    expect(host.querySelector('.diagram-print-button')).toBeNull();
 
-    const cards = host.querySelectorAll<HTMLElement>('.component-card');
-    expect(cards).toHaveLength(5);
-    expect(Array.from(cards, (card) => card.querySelector('img.diagram-type-icon')?.getAttribute('src') ?? null))
-      .toEqual(['assets/system.png', 'assets/database.png', 'assets/api.png', 'assets/server.png', null]);
-    expect(cards[4].querySelector('.diagram-icon-placeholder')).not.toBeNull();
-    expect(cards[1].querySelector('.diagram-acronym')?.textContent).toBe('C2');
-    expect(cards[1].querySelector('.diagram-tooltip')?.textContent).toContain('Proveedor');
-    expect(host.querySelector('.dependency-graph-connections')).not.toBeNull();
-    expect(host.querySelectorAll('.diagram-graph-edge')).toHaveLength(6);
-    expect(Array.from(host.querySelectorAll<HTMLElement>('[data-diagram-component-id]'),
-      (card) => card.dataset['diagramComponentId']))
-      .toEqual(['1', '2', '3', '4', '5']);
+    const diagram = fixture.componentInstance;
+    await diagram.onComponentSelected('1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(getComponent.mock.calls.map(([id]) => id)).toEqual([1, 2, 3, 4, 5]);
-    expect(cards[4].querySelector('.diagram-tooltip')?.textContent)
-      .toContain('No tiene dependencias salientes');
-
-    fixture.detectChanges();
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    fixture.detectChanges();
-    expect(host.querySelector('.diagram-loading-overlay')).toBeNull();
-    expect(host.querySelector<HTMLButtonElement>('.diagram-print-button')?.disabled).toBe(false);
-    expect(host.querySelectorAll('.dependency-graph-connections > path')).toHaveLength(6);
-    expect(host.querySelectorAll('.dependency-graph-connections > text')).toHaveLength(12);
-    expect(cards[3].querySelector('.diagram-type-icon')?.getAttribute('src')).toBe('assets/server.png');
-
-    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
-    host.querySelector<HTMLButtonElement>('.diagram-print-button')!.click();
-    expect(print).toHaveBeenCalledOnce();
-    expect(document.body.classList.contains('printing-component-diagram')).toBe(false);
-    print.mockRestore();
-
-    fixture.destroy();
+    expect(diagram.nodeCount()).toBe(5);
+    expect(diagram.edgeCount()).toBe(6);
+    expect(diagram.viewState()).toBe('layout');
+    expect(host.querySelector('ng-diagram')).not.toBeNull();
+    expect(host.querySelector('app-diagram-viewport-toolbar')).not.toBeNull();
+    expect(host.textContent).toContain('Construyendo diagrama');
   });
 });

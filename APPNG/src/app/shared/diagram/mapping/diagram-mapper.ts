@@ -50,6 +50,8 @@ function mapNode(
       typeLabel: input.typeLabel,
       componentType: input.componentType,
       external: input.external === true,
+      ...(input.isRoot ? { isRoot: true } : {}),
+      ...(input.tooltipLines?.length ? { tooltipLines: [...input.tooltipLines] } : {}),
     },
   };
 }
@@ -57,7 +59,8 @@ function mapNode(
 function mapEdge(
   input: DiagramEdgeInput,
   edgeType: string,
-  knownNodeIds: Set<string>
+  knownNodeIds: Set<string>,
+  defaultPorts: { sourcePort: string; targetPort: string }
 ): Edge<DiagramEdgeData> {
   if (!knownNodeIds.has(input.sourceId) || !knownNodeIds.has(input.targetId)) {
     throw new Error(
@@ -77,8 +80,8 @@ function mapEdge(
     type: edgeType,
     source: input.sourceId,
     target: input.targetId,
-    sourcePort: 'port-bottom',
-    targetPort: 'port-top',
+    sourcePort: defaultPorts.sourcePort,
+    targetPort: defaultPorts.targetPort,
     routing: 'orthogonal',
     routingMode: 'auto',
     data: {
@@ -101,6 +104,10 @@ export function buildDiagramModel(input: DiagramGraphInput): {
 } {
   const nodeType = input.nodeType ?? DIAGRAM_NODE_TYPE;
   const edgeType = input.edgeType ?? DIAGRAM_EDGE_TYPE;
+  const defaultPorts = input.defaultPorts ?? {
+    sourcePort: 'port-bottom',
+    targetPort: 'port-top',
+  };
   const nodes = input.nodes.map((node) => mapNode(node, nodeType));
   const knownNodeIds = new Set(nodes.map((node) => node.id));
 
@@ -108,6 +115,8 @@ export function buildDiagramModel(input: DiagramGraphInput): {
     throw new Error('Los ids visuales de nodo deben ser únicos en el diagrama.');
   }
 
-  const edges = input.edges.map((edge) => mapEdge(edge, edgeType, knownNodeIds));
+  const edges = input.edges.map((edge) =>
+    mapEdge(edge, edgeType, knownNodeIds, defaultPorts)
+  );
   return { nodes, edges };
 }

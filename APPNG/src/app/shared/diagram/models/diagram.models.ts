@@ -27,6 +27,10 @@ export interface DiagramNodeData {
   componentType: DiagramComponentType;
   /** Indicador visual adicional; no cambia la forma geométrica. */
   external: boolean;
+  /** Marca el componente inicial del recorrido (Arquitectura). Distinto de selected. */
+  isRoot?: boolean;
+  /** Detalle opcional para tooltip (p. ej. Arquitectura). No se muestra el id técnico. */
+  tooltipLines?: string[];
 }
 
 /** Datos asociados a una arista de dependencia. */
@@ -49,6 +53,8 @@ export interface DiagramNodeInput {
   typeLabel: string;
   componentType: DiagramComponentType;
   external?: boolean;
+  isRoot?: boolean;
+  tooltipLines?: string[];
 }
 
 /** Entrada de arista; `sourceId`/`targetId` son ids visuales de nodo. */
@@ -68,6 +74,11 @@ export interface DiagramGraphInput {
   nodeType?: string;
   /** Tipo de template de arista ng-diagram. */
   edgeType?: string;
+  /** Puertos por defecto (según orientación Vertical/Horizontal). */
+  defaultPorts?: {
+    sourcePort: string;
+    targetPort: string;
+  };
 }
 
 export const DIAGRAM_NODE_TYPE = 'qsComponent';

@@ -19,7 +19,9 @@ export {
 
 export {
   DIAGRAM_ELK_LAYERED_DOWN,
+  portsForLayoutDirection,
   resolveElkOptions,
+  type DiagramLayoutDirection,
   type DiagramLayoutSettings,
   type DiagramLayoutStrategy,
 } from './layout/diagram-layout.config';

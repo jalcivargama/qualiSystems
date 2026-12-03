@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  HostListener,
   inject,
   Injector,
   signal,
@@ -104,6 +105,11 @@ export class DiagramPocComponent {
 
   onSelectionMoved(event: SelectionMovedEvent): void {
     this.layoutService.releaseManualEdges(event);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    void this.selection.deselectAll();
   }
 
   async onScenarioChange(next: PocScenario): Promise<void> {

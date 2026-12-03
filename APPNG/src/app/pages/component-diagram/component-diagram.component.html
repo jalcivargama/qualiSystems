@@ -1,0 +1,90 @@
+<section class="arch-page">
+  <app-catalog-header
+    title="Arquitectura"
+    description="Selecciona un componente y visualiza sus dependencias salientes."
+    icon="architecture"
+  />
+
+  <section class="arch-panel" aria-label="Controles del diagrama">
+    <div class="arch-controls">
+      <div class="catalog-field arch-field-component">
+        <label for="architecture-component-selector">Componente inicial</label>
+        <app-searchable-select
+          id="architecture-component-selector"
+          name="architectureComponentSelector"
+          [options]="componentOptions()"
+          [placeholder]="viewState() === 'loading-list' ? 'Cargando componentes...' : 'Selecciona un componente del catálogo'"
+          [ngModel]="selectedId() || null"
+          (ngModelChange)="onComponentSelected($event)"
+          [disabled]="viewState() === 'loading-list'"
+        />
+      </div>
+
+      <div class="catalog-field arch-field-orientation">
+        <label for="architecture-orientation">Orientación</label>
+        <p-select
+          inputId="architecture-orientation"
+          size="small"
+          [options]="orientationOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="orientation()"
+          [disabled]="!selectedId() || layoutBusy() || viewState() === 'layout' || viewState() === 'loading-graph'"
+          (ngModelChange)="onOrientationChange($event)"
+          appendTo="body"
+          styleClass="arch-orientation-select"
+          panelStyleClass="arch-orientation-panel"
+        />
+      </div>
+
+      <p class="arch-note"><span aria-hidden="true">↘</span> Origen → proveedor / destino</p>
+
+      <div class="arch-controls-end">
+        @if (selectedId() && (viewState() === 'ready' || viewState() === 'layout')) {
+          <app-diagram-viewport-toolbar
+            class="arch-viewport-toolbar"
+            [ready]="ready()"
+            [layoutBusy]="layoutBusy()"
+            (reset)="resetLayout()"
+          />
+        }
+        <p class="arch-status" aria-live="polite">{{ statusMessage() }}</p>
+      </div>
+    </div>
+  </section>
+
+  <div
+    class="arch-canvas-wrap"
+    [class.arch-canvas-wrap--ready]="ready()"
+    [attr.aria-busy]="viewState() === 'loading-graph' || viewState() === 'layout' ? 'true' : null"
+    aria-label="Diagrama de dependencias de componentes"
+  >
+    @if (viewState() === 'idle') {
+      <div class="arch-state" role="status">
+        Selecciona un componente inicial para visualizar su arquitectura.
+      </div>
+    } @else if (viewState() === 'loading-list') {
+      <div class="arch-state" role="status">Cargando catálogo de componentes…</div>
+    } @else if (viewState() === 'loading-graph') {
+      <div class="arch-state arch-state--overlay" role="status">Cargando dependencias…</div>
+    } @else if (viewState() === 'error') {
+      <div class="arch-state arch-state--error" role="alert">{{ errorMessage() }}</div>
+    } @else {
+      @if (!ready()) {
+        <div class="arch-state arch-state--overlay" role="status">Construyendo diagrama…</div>
+      }
+      <div class="arch-canvas">
+        <ng-diagram
+          [model]="model()"
+          [config]="config"
+          [nodeTemplateMap]="nodeTemplateMap"
+          [edgeTemplateMap]="edgeTemplateMap"
+          (diagramInit)="onDiagramInit()"
+          (selectionMoved)="onSelectionMoved($event)"
+        >
+          <ng-diagram-background type="dots" />
+        </ng-diagram>
+      </div>
+    }
+  </div>
+</section>

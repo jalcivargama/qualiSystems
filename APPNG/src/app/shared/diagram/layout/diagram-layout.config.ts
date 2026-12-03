@@ -1,6 +1,7 @@
 /**
  * Configuración ELK aprobada en la PoC (Fase 2.x).
  * No alterar valores por defecto sin nueva aprobación visual.
+ * La dirección puede variar vía `DiagramLayoutSettings.direction`.
  */
 export const DIAGRAM_ELK_LAYERED_DOWN: Readonly<Record<string, string>> = {
   'elk.algorithm': 'layered',
@@ -21,9 +22,14 @@ export const DIAGRAM_ELK_LAYERED_DOWN: Readonly<Record<string, string>> = {
 
 export type DiagramLayoutStrategy = 'layered-down';
 
+/** Dirección layered ELK: Vertical = DOWN, Horizontal = RIGHT. */
+export type DiagramLayoutDirection = 'DOWN' | 'RIGHT';
+
 export interface DiagramLayoutSettings {
   /** Estrategia de distribución; hoy solo layered-down (PoC). */
   strategy?: DiagramLayoutStrategy;
+  /** Dirección del layered layout. Por defecto DOWN (vertical). */
+  direction?: DiagramLayoutDirection;
   /** Id visual del nodo raíz (layerConstraint FIRST). */
   rootNodeId?: string | null;
   /** Padding de zoomToFit tras el layout. */
@@ -38,5 +44,21 @@ export function resolveElkOptions(settings?: DiagramLayoutSettings): Record<stri
     strategy === 'layered-down'
       ? { ...DIAGRAM_ELK_LAYERED_DOWN }
       : { ...DIAGRAM_ELK_LAYERED_DOWN };
-  return { ...base, ...(settings?.elkOverrides ?? {}) };
+  const direction = settings?.direction ?? 'DOWN';
+  return {
+    ...base,
+    'elk.direction': direction,
+    ...(settings?.elkOverrides ?? {}),
+  };
+}
+
+/** Puertos de anclaje coherentes con la dirección del layout. */
+export function portsForLayoutDirection(direction: DiagramLayoutDirection = 'DOWN'): {
+  sourcePort: string;
+  targetPort: string;
+} {
+  if (direction === 'RIGHT') {
+    return { sourcePort: 'port-right', targetPort: 'port-left' };
+  }
+  return { sourcePort: 'port-bottom', targetPort: 'port-top' };
 }

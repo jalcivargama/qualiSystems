@@ -170,7 +170,7 @@ export class DiagramLayoutService {
   }
 
   /**
-   * Tras arrastrar, las aristas manuales de ELK quedan fijas.
+   * Tras arrastrar nodos, las aristas manuales de ELK quedan fijas.
    * Se liberan a routing auto para que sigan a los nodos.
    */
   releaseManualEdges(event: SelectionMovedEvent): void {
