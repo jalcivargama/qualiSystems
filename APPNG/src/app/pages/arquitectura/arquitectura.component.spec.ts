@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { vi } from 'vitest';
 import { routes } from '../../app.routes';
 import { ShellComponent } from '../../layout/shell.component';
@@ -13,9 +13,9 @@ import {
   DependencyExplorerResponse,
 } from '../explorador-dependencias/models/dependency-explorer-option.model';
 import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
-import { ComponentDiagramComponent } from './component-diagram.component';
+import { ArquitecturaComponent } from './arquitectura.component';
 
-describe('ComponentDiagramComponent', () => {
+describe('ArquitecturaComponent', () => {
   const component = (id: number, componentType: ComponentType): DependencyExplorerComponent => ({
     componentId: id,
     componentType,
@@ -60,7 +60,14 @@ describe('ComponentDiagramComponent', () => {
     createdAt: null,
     targetComponent,
   });
-  const getComponent = vi.fn((id: number) => of(
+  const emit = <T>(value: T) =>
+    new Observable<T>((subscriber) => {
+      queueMicrotask(() => {
+        subscriber.next(value);
+        subscriber.complete();
+      });
+    });
+  const getComponent = vi.fn((id: number) => emit(
     id === 1
       ? response
       : id === 2
@@ -77,7 +84,7 @@ describe('ComponentDiagramComponent', () => {
       disconnect(): void {}
     });
     TestBed.configureTestingModule({
-      imports: [ComponentDiagramComponent],
+      imports: [ArquitecturaComponent, ShellComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: {} },
@@ -92,20 +99,22 @@ describe('ComponentDiagramComponent', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('registers the architecture route in the Inicio menu', () => {
-    const shell = new ShellComponent(TestBed.inject(AuthService));
+    const shell = TestBed.createComponent(ShellComponent).componentInstance;
     expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items)
-      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram' });
+      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' });
     const shellRoute = routes.find((route) => route.component === ShellComponent);
     expect(shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component)
-      .toBe(ComponentDiagramComponent);
+      .toBe(ArquitecturaComponent);
   });
 
   it('recursively renders unique components while retaining converging and cyclic dependencies', async () => {
-    const fixture = TestBed.createComponent(ComponentDiagramComponent);
+    const fixture = TestBed.createComponent(ArquitecturaComponent);
     fixture.detectChanges();
     const explorer = fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))
       .componentInstance as ExploradorDependenciasComponent;
     explorer.onComponentSelected('1');
+    await Promise.resolve();
+    await Promise.resolve();
     fixture.detectChanges();
 
     const host: HTMLElement = fixture.nativeElement;

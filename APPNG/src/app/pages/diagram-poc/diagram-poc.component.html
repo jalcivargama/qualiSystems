@@ -1,0 +1,52 @@
+<section class="poc-page">
+  <header class="poc-header">
+    <div class="poc-header__text">
+      <p class="poc-eyebrow">Desarrollo · PoC</p>
+      <h1>Motor de diagramas (ngDiagram + ELK)</h1>
+      <p class="poc-desc">
+        Prueba aislada con grafo estático. No consume backend ni afecta Arquitectura ni el Explorador.
+      </p>
+    </div>
+    <p class="poc-selection" aria-live="polite">{{ selectedSummary() }}</p>
+  </header>
+
+  <app-diagram-viewport-toolbar
+    [ready]="ready()"
+    [layoutBusy]="layoutBusy()"
+    (reset)="resetLayout()"
+  >
+    <div class="poc-toolbar__scenario">
+      <label class="poc-scenario-label" for="poc-scenario">Escenario</label>
+      <p-select
+        inputId="poc-scenario"
+        size="small"
+        [options]="scenarioOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="scenario()"
+        [disabled]="layoutBusy()"
+        (ngModelChange)="onScenarioChange($event)"
+        appendTo="body"
+        styleClass="poc-scenario-select"
+      />
+    </div>
+  </app-diagram-viewport-toolbar>
+
+  <div class="poc-canvas-wrap" [class.poc-canvas-wrap--ready]="ready()">
+    @if (!ready()) {
+      <div class="poc-loading" role="status">Calculando distribución…</div>
+    }
+    <div class="poc-canvas">
+      <ng-diagram
+        [model]="model()"
+        [config]="config"
+        [nodeTemplateMap]="nodeTemplateMap"
+        [edgeTemplateMap]="edgeTemplateMap"
+        (diagramInit)="onDiagramInit()"
+        (selectionMoved)="onSelectionMoved($event)"
+      >
+        <ng-diagram-background type="dots" />
+      </ng-diagram>
+    </div>
+  </div>
+</section>

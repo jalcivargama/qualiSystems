@@ -1,0 +1,11 @@
+.catalog-state {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.catalog-state strong,
+.catalog-state span { display: block; }
+
+.catalog-state strong { color: var(--text); font-size: 14px; }
+.catalog-state span { margin-top: 4px; font-size: 13px; }

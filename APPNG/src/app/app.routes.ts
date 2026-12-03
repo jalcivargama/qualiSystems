@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { environment } from '../environments/environment';
 import { AuthService } from './pages/login/auth.service';
 import { ShellComponent } from './layout/shell.component';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { ExploradorDependenciasComponent } from './pages/explorador-dependencias/explorador-dependencias.component';
-import { ComponentDiagramComponent } from './pages/component-diagram/component-diagram.component';
+import { ArquitecturaComponent } from './pages/arquitectura/arquitectura.component';
+import { DiagramaArquitecturaComponent } from './pages/diagrama-arquitectura/diagrama-arquitectura.component';
 import { ComponentesComponent } from './modules/catalogo-principal/components/componentes/components/componentes.component';
 import { SistemasComponent } from './modules/catalogo-principal/components/sistemas/sistemas.component';
 import { ApisComponent } from './modules/catalogo-principal/components/apis/components/apis.component';
@@ -30,6 +32,17 @@ const requireSession = () => {
   return inject(Router).createUrlTree(['/login']);
 };
 
+/** PoC de diagramación: solo en builds no productivos y con sesión activa. */
+const diagramPocRoutes: Routes = environment.production
+  ? []
+  : [
+      {
+        path: 'diagram-poc',
+        loadComponent: () =>
+          import('./pages/diagram-poc/diagram-poc.component').then((m) => m.DiagramPocComponent),
+      },
+    ];
+
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
@@ -41,7 +54,8 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'busqueda-componentes', component: BusquedaComponentesComponent },
       { path: 'explorador-dependencias', component: ExploradorDependenciasComponent },
-      { path: 'component-diagram', component: ComponentDiagramComponent },
+      { path: 'component-diagram', component: ArquitecturaComponent },
+      { path: 'diagrama-arquitectura', component: DiagramaArquitecturaComponent },
       { path: 'catalogos/catalog_component', component: ComponentesComponent },
       { path: 'catalogos/system_detail', component: SistemasComponent },
       { path: 'catalogos/api_detail', component: ApisComponent },
@@ -58,6 +72,7 @@ export const routes: Routes = [
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },
       { path: 'catalogos/dependency', component: DependenciasComponent },
       { path: 'catalogos/data_flow', component: FlujosDeDatosComponent },
+      ...diagramPocRoutes,
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

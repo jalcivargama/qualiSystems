@@ -1,228 +1,244 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/system_responsibility">Catálogos</a><span>/</span>
-      <strong>Responsables de sistemas</strong>
-    </div>
-    <h1>Responsables de sistemas</h1>
-    <p>Asignaciones de personas y roles a los sistemas.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Responsables de sistemas"
+  description="Asignaciones de personas y roles a los sistemas."
+  icon="owners"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Responsables</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Componente</th>
-          <th>Persona</th>
-          <th>Rol</th>
-          <th>Notas</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="5">
-              <strong>Cargando responsables...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
-              <td [title]="personName(row.personId)">{{ personName(row.personId) }}</td>
-              <td [title]="roleName(row.roleId)">{{ roleName(row.roleId) }}</td>
-              <td [title]="row.notes || ''">{{ row.notes || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="
-                    'Editar ' +
-                    componentName(row.componentId) +
-                    ' / ' +
-                    personName(row.personId) +
-                    ' / ' +
-                    roleName(row.roleId)
-                  "
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="5">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>
-                  {{
-                    searchTerm()
-                      ? 'Prueba con otro término de búsqueda.'
-                      : 'Crea la primera asignación de responsable para comenzar.'
-                  }}
-                </small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '52rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Componente</th>
+        <th>Persona</th>
+        <th>Rol</th>
+        <th>Notas</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
+        <td [title]="personName(row.personId)">{{ personName(row.personId) }}</td>
+        <td [title]="roleName(row.roleId)">{{ roleName(row.roleId) }}</td>
+        <td [title]="row.notes || ''">{{ row.notes || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="
+              'Editar ' +
+              componentName(row.componentId) +
+              ' / ' +
+              personName(row.personId) +
+              ' / ' +
+              roleName(row.roleId)
+            "
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando responsables…" />
+          } @else if (loadError()) {
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state
+              heading="Sin registros"
+              detail="Crea la primera asignación de responsable para comenzar."
+            >
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Crear registro
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar responsabilidad de sistema' : 'Crear responsabilidad de sistema'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">system_responsibility</span>
-          <h2>{{ isEditing() ? 'Editar responsabilidad' : 'Nueva responsabilidad' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza las notas. La clave componente/persona/rol no se puede cambiar.'
-                : 'Asigna una persona y un rol a un componente.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(48rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar responsabilidad' : 'Nueva responsabilidad' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza las notas. La clave componente/persona/rol no se puede cambiar.'
+        : 'Asigna una persona y un rol a un componente.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="field-componentId">Componente <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-componentId"
+          [options]="componentOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText,group"
+          filterPlaceholder="Buscar componente…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un componente"
+          appendTo="body"
+          [showClear]="!isEditing()"
+          [ngModel]="form.componentId"
+          (ngModelChange)="onComponentIdChange($event)"
+          name="componentId"
+          [disabled]="isEditing()"
+          required
+        />
+        @if (!isEditing()) {
+          <small class="catalog-field-hint">Puedes seleccionar cualquier tipo de componente.</small>
+        }
       </div>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="field-componentId">Componente <i>*</i></label>
-            <app-searchable-select
-              id="field-componentId"
-              name="componentId"
-              [options]="componentOptions()"
-              placeholder="Selecciona un componente"
-              [ngModel]="form.componentId"
-              (ngModelChange)="onComponentIdChange($event)"
-              [disabled]="isEditing()"
-              required
-            />
-            @if (!isEditing()) {
-              <small class="field-hint">Puedes seleccionar cualquier tipo de componente.</small>
-            }
-          </div>
+      <div class="catalog-field">
+        <label for="field-personId">Persona <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-personId"
+          [options]="peopleOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar persona…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona una persona"
+          appendTo="body"
+          [showClear]="!isEditing()"
+          [ngModel]="form.personId"
+          (ngModelChange)="onPersonIdChange($event)"
+          name="personId"
+          [disabled]="isEditing()"
+          required
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-personId">Persona <i>*</i></label>
-            <app-searchable-select
-              id="field-personId"
-              name="personId"
-              [options]="peopleOptions()"
-              placeholder="Selecciona una persona"
-              [ngModel]="form.personId"
-              (ngModelChange)="onPersonIdChange($event)"
-              [disabled]="isEditing()"
-              required
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="field-roleId">Rol <i>*</i></label>
-            <app-searchable-select
-              id="field-roleId"
-              name="roleId"
-              [options]="roleOptions()"
-              placeholder="Selecciona un rol"
-              [ngModel]="form.roleId"
-              (ngModelChange)="onRoleIdChange($event)"
-              [disabled]="isEditing() || form.componentId == null || form.personId == null"
-              required
-            />
-            @if (!isEditing()) {
-              <small class="field-hint">Excluye roles ya asignados a esa persona en el componente.</small>
-            }
-          </div>
-
-          <div class="form-field full-width">
-            <label for="field-notes">Notas</label>
-            <textarea
-              id="field-notes"
-              name="notes"
-              [(ngModel)]="form.notes"
-              rows="3"
-              placeholder="Notas sobre la responsabilidad"
-            ></textarea>
-          </div>
-        </div>
-
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
+      <div class="catalog-field is-wide">
+        <label for="field-roleId">Rol <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-roleId"
+          [options]="roleOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar rol…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un rol"
+          appendTo="body"
+          [showClear]="!isEditing() && form.componentId != null && form.personId != null"
+          [ngModel]="form.roleId"
+          (ngModelChange)="onRoleIdChange($event)"
+          name="roleId"
+          [disabled]="isEditing() || form.componentId == null || form.personId == null"
+          required
+        />
+        @if (!isEditing()) {
+          <small class="catalog-field-hint">Excluye roles ya asignados a esa persona en el componente.</small>
         }
+      </div>
 
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+      <div class="catalog-field is-wide">
+        <label for="field-notes">Notas</label>
+        <textarea
+          pTextarea pSize="small" fluid
+          id="field-notes"
+          name="notes"
+          [(ngModel)]="form.notes"
+          rows="3"
+          placeholder="Notas sobre la responsabilidad"
+          autocomplete="off"
+        ></textarea>
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
+
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

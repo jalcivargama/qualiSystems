@@ -38,7 +38,9 @@ export class CatalogTableComponent implements OnChanges {
   }
 
   get visibleFields(): CatalogField[] {
-    return (this.definition?.fields ?? []).filter((field) => !field.hidden);
+    return (this.definition?.fields ?? []).filter(
+      (field) => !field.hidden && !this.isInternalIdField(field),
+    );
   }
 
   get formFields(): CatalogField[] {
@@ -59,6 +61,16 @@ export class CatalogTableComponent implements OnChanges {
 
   isKeyField(key: string): boolean {
     return this.definition?.keyFields.includes(key) ?? false;
+  }
+
+  /** Oculta IDs técnicos en la grilla; se conservan en modelos y formularios. */
+  private isInternalIdField(field: CatalogField): boolean {
+    const key = field.key.toLocaleLowerCase();
+    const label = field.label.trim().toLocaleLowerCase();
+    if (this.isKeyField(field.key)) return true;
+    if (key === 'id' || key.endsWith('_id')) return true;
+    if (label === 'id' || label.startsWith('id ')) return true;
+    return false;
   }
 
   openCreate(): void {

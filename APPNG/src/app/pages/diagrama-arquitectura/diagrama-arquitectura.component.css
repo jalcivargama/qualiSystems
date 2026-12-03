@@ -1,0 +1,217 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.arch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.arch-panel {
+  margin: 8px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  flex: 0 0 auto;
+}
+
+.arch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.arch-field-component {
+  flex: 0 1 400px;
+  width: 400px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.arch-field-orientation {
+  flex: 0 0 160px;
+  width: 160px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.arch-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.arch-controls-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin-left: auto;
+  padding-bottom: 2px;
+}
+
+.arch-status {
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--wash);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Alineación local del searchable-select con controles compactos (32 px). */
+:host ::ng-deep .arch-field-component app-searchable-select .select-trigger {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 9px;
+  font-size: 13px;
+  border-color: var(--line);
+  border-radius: 6px;
+}
+
+:host ::ng-deep .arch-field-component app-searchable-select .select-panel {
+  left: 0;
+  right: 0;
+  width: auto;
+}
+
+:host ::ng-deep .arch-field-component app-searchable-select .option,
+:host ::ng-deep .arch-field-component app-searchable-select .search-box input {
+  font-size: 13px;
+}
+
+:host ::ng-deep .arch-field-component app-searchable-select .option-group {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+:host ::ng-deep .arch-orientation-select {
+  width: 160px;
+  max-width: 100%;
+}
+
+:host ::ng-deep .arch-orientation-select.p-select {
+  width: 160px;
+  max-width: 100%;
+  height: 32px;
+}
+
+/* Toolbar embebida a la derecha, sin marco propio. */
+:host ::ng-deep .arch-viewport-toolbar .diagram-toolbar {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  justify-content: flex-end;
+}
+
+.arch-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.arch-canvas-wrap--ready {
+  background: #fff;
+}
+
+.arch-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.arch-canvas ::ng-deep .ng-diagram {
+  width: 100%;
+  height: 100%;
+}
+
+.arch-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 240px;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.arch-state--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  min-height: 0;
+  background: color-mix(in srgb, #fff 78%, transparent);
+}
+
+.arch-state--error {
+  color: var(--status-danger, #b42318);
+}
+
+@media (max-width: 1100px) {
+  .arch-controls-end {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .arch-panel {
+    padding: 10px;
+  }
+
+  .arch-field-component,
+  .arch-field-orientation {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  :host ::ng-deep .arch-orientation-select,
+  :host ::ng-deep .arch-orientation-select.p-select {
+    width: 100%;
+  }
+
+  .arch-note {
+    flex: 1 1 100%;
+    padding-bottom: 0;
+  }
+
+  .arch-controls-end {
+    justify-content: flex-start;
+  }
+
+  .arch-status {
+    white-space: normal;
+  }
+}

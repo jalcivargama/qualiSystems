@@ -1,204 +1,201 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/system_deployment">Catálogos</a><span>/</span>
-      <strong>Despliegues</strong>
-    </div>
-    <h1>Despliegues</h1>
-    <p>URLs de los sistemas según su ambiente.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Despliegues"
+  description="URLs de los sistemas según su ambiente."
+  icon="deployments"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Despliegues</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Sistema</th>
-          <th>Ambiente</th>
-          <th>URL</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="5">
-              <strong>Cargando despliegues...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.deploymentId">{{ row.deploymentId || '—' }}</td>
-              <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
-              <td [title]="labelForEnvironment(row.environment)">
-                {{ labelForEnvironment(row.environment) }}
-              </td>
-              <td [title]="row.url || ''">{{ row.url || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar despliegue ' + (row.deploymentId || '')"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="5">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>
-                  {{
-                    searchTerm()
-                      ? 'Prueba con otro término de búsqueda.'
-                      : 'Crea el primer despliegue para comenzar.'
-                  }}
-                </small>
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '48rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Sistema</th>
+        <th>Ambiente</th>
+        <th>URL</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
+        <td [title]="labelForEnvironment(row.environment)">{{ labelForEnvironment(row.environment) }}</td>
+        <td class="catalog-url" [title]="row.url || ''">{{ row.url || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar despliegue ' + componentName(row.componentId) + ' ' + labelForEnvironment(row.environment)"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando despliegues…" />
+          } @else if (loadError()) {
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea el primer despliegue para comenzar." />
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar despliegue' : 'Crear despliegue'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">system_deployment</span>
-          <h2>{{ isEditing() ? 'Editar despliegue' : 'Nuevo despliegue' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza el sistema, ambiente o URL del despliegue.'
-                : 'Selecciona un sistema con detalle y define su ambiente.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(48rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar despliegue' : 'Nuevo despliegue' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza el sistema, ambiente o URL del despliegue.'
+        : 'Selecciona un sistema con detalle y define su ambiente.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field is-wide">
+        <label for="field-componentId">Sistema <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-componentId"
+          [options]="systemOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText,group"
+          filterPlaceholder="Buscar sistema…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un sistema"
+          appendTo="body"
+          [showClear]="!isEditing()"
+          [ngModel]="form.componentId"
+          (ngModelChange)="onComponentIdChange($event)"
+          name="componentId"
+          [disabled]="isEditing()"
+          required
+        />
+        <small class="catalog-field-hint">Solo sistemas con detalle de sistema registrado.</small>
+        @if (availableSystems().length === 0) {
+          <small class="catalog-field-hint">No hay system-details disponibles para asociar.</small>
+        }
       </div>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field full-width">
-            <label for="field-componentId">Sistema <i>*</i></label>
-            <app-searchable-select
-              id="field-componentId"
-              name="componentId"
-              [options]="systemOptions()"
-              placeholder="Selecciona un sistema"
-              [ngModel]="form.componentId"
-              (ngModelChange)="onComponentIdChange($event)"
-              [disabled]="isEditing()"
-              required
-            />
-            <small class="field-hint">Solo sistemas con detalle de sistema registrado.</small>
-            @if (availableSystems().length === 0) {
-              <small class="field-hint">No hay system-details disponibles para asociar.</small>
-            }
-          </div>
-
-          <div class="form-field">
-            <label for="field-environment">Ambiente <i>*</i></label>
-            <select id="field-environment" name="environment" [(ngModel)]="form.environment" required>
-              <option value="">Selecciona un ambiente</option>
-              @for (option of availableEnvironments(); track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-            @if (selectedComponentId() != null && availableEnvironments().length === 0) {
-              <small class="field-hint">Este sistema ya tiene despliegue en todos los ambientes.</small>
-            }
-          </div>
-
-          <div class="form-field full-width">
-            <label for="field-url">URL</label>
-            <input
-              id="field-url"
-              name="url"
-              type="url"
-              [(ngModel)]="form.url"
-              maxlength="2000"
-              placeholder="https://inventario.ejemplo.com"
-            />
-          </div>
-        </div>
-
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
+      <div class="catalog-field">
+        <label for="field-environment">Ambiente <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-environment"
+          [options]="availableEnvironments()"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecciona un ambiente"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.environment || null"
+          (ngModelChange)="onEnvironmentChange($event)"
+          name="environment"
+          required
+        />
+        @if (selectedComponentId() != null && availableEnvironments().length === 0) {
+          <small class="catalog-field-hint">Este sistema ya tiene despliegue en todos los ambientes.</small>
         }
+      </div>
 
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+      <div class="catalog-field is-wide">
+        <label for="field-url">URL</label>
+        <input
+          pInputText pSize="small" fluid
+          id="field-url"
+          name="url"
+          type="url"
+          [(ngModel)]="form.url"
+          maxlength="2000"
+          placeholder="https://inventario.ejemplo.com"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
+
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

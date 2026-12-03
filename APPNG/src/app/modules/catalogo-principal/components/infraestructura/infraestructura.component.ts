@@ -1,11 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { ComponentsService } from '../componentes/components.service';
 import { CatalogComponent } from '../componentes/models/component.model';
 import { InfrastructureDetailsService } from './infrastructure-details.service';
@@ -28,7 +36,20 @@ type InfrastructureForm = {
 
 @Component({
   selector: 'app-infraestructura',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './infraestructura.component.html',
   styleUrl: './infraestructura.component.css',
 })
@@ -36,6 +57,7 @@ export class InfraestructuraComponent implements OnInit {
   private readonly infrastructureDetailsService = inject(InfrastructureDetailsService);
   private readonly componentsService = inject(ComponentsService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly hostingModelOptions: { value: HostingModel; label: string }[] = [
     { value: 'CLOUD', label: 'NUBE' },
@@ -111,6 +133,10 @@ export class InfraestructuraComponent implements OnInit {
     this.form.componentId = this.toComponentId(value);
   }
 
+  onHostingModelChange(value: HostingModel | string | null): void {
+    this.form.hostingModel = value == null || value === '' ? '' : (value as HostingModel);
+  }
+
   componentName(componentId: number | null | undefined): string {
     if (componentId == null) return '—';
     const match = this.components().find(
@@ -122,10 +148,6 @@ export class InfraestructuraComponent implements OnInit {
   labelForHostingModel(value: string | null | undefined): string {
     if (!value) return '—';
     return this.hostingModelLabels[value as HostingModel] ?? value;
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
   }
 
   openCreate(): void {
@@ -152,7 +174,12 @@ export class InfraestructuraComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -171,22 +198,30 @@ export class InfraestructuraComponent implements OnInit {
     }
 
     const label = this.componentName(id);
-    if (!window.confirm(`¿Eliminar el detalle de infraestructura "${label !== '—' ? label : id}"?`)) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: 'Eliminar detalle de infraestructura',
+      message: `¿Eliminar el detalle de infraestructura "${label !== '—' ? label : id}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
 
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.infrastructureDetailsService.deleteInfrastructureDetail(id).subscribe({
-      next: () => {
-        this.toastService.success('Detalle de infraestructura eliminado correctamente');
-        this.closeModal();
-        this.loadInfrastructureDetails();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+        this.infrastructureDetailsService.deleteInfrastructureDetail(id).subscribe({
+          next: () => {
+            this.toastService.success('Detalle de infraestructura eliminado correctamente');
+            this.deleting.set(false);
+            this.closeModal();
+            this.loadInfrastructureDetails();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }
@@ -234,6 +269,7 @@ export class InfraestructuraComponent implements OnInit {
       this.infrastructureDetailsService.updateInfrastructureDetail(componentId, updateBody).subscribe({
         next: () => {
           this.toastService.success('Detalle de infraestructura actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadInfrastructureDetails();
         },
@@ -254,6 +290,7 @@ export class InfraestructuraComponent implements OnInit {
     this.infrastructureDetailsService.createInfrastructureDetail(createBody).subscribe({
       next: () => {
         this.toastService.success('Detalle de infraestructura creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadInfrastructureDetails();
       },

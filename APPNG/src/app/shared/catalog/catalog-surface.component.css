@@ -1,0 +1,56 @@
+:host { display: block; }
+
+.catalog-surface {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+:host ::ng-deep .catalog-grid .p-datatable-thead > tr > th {
+  padding: 10px 14px;
+  background: var(--wash);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  border-color: var(--line);
+}
+
+:host ::ng-deep .catalog-grid .p-datatable-tbody > tr > td {
+  height: 46px;
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 14px;
+  border-color: var(--line-soft);
+}
+
+:host ::ng-deep .catalog-row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--brand-primary-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:host ::ng-deep .catalog-row-action svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:host ::ng-deep .catalog-row-action:hover { background: var(--brand-primary-soft); }
+
+:host ::ng-deep .catalog-row-action:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}

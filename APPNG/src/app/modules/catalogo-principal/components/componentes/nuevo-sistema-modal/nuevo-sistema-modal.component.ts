@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Select } from 'primeng/select';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
-import { SearchableSelectComponent } from '../../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
 import { PeopleService } from '../../../../personas-y-roles/components/personas/people.service';
 import { Person } from '../../../../personas-y-roles/components/personas/models/person.model';
@@ -29,7 +29,7 @@ type SystemBaseForm = {
 
 @Component({
   selector: 'app-nuevo-sistema-modal',
-  imports: [CommonModule, FormsModule, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, Select],
   templateUrl: './nuevo-sistema-modal.component.html',
   styleUrl: './nuevo-sistema-modal.component.css',
 })

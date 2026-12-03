@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs';
 import { ToastService } from '../../core/toast.service';
 import {
@@ -21,6 +21,8 @@ import {
   DependencyTreeNode,
 } from '../../core/dependency-explorer.service';
 import { MockRecord } from '../../core/catalog-store.service';
+import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../shared/catalog/catalog-state.component';
 import { SearchableSelectComponent } from '../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../shared/ui/searchable-select/searchable-select.models';
 import { DependencyExplorerApiService } from './dependency-explorer-api.service';
@@ -55,7 +57,8 @@ interface DiagramEdge {
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink,
+    CatalogHeaderComponent,
+    CatalogStateComponent,
     DependencyConnectionsDirective,
     DependencyGraphConnectionsDirective,
     SearchableSelectComponent,

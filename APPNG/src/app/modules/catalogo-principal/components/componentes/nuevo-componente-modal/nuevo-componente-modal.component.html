@@ -1,510 +1,569 @@
-@if (open()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Nuevo componente"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">catalog_component</span>
-          <h2>Nuevo componente</h2>
-          <p>Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo.</p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="close()">×</button>
+<p-dialog
+  [visible]="open()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  appendTo="body"
+  [style]="{ width: 'min(64rem, calc(100vw - 2rem))' }"
+  [contentStyle]="{ 'max-height': 'min(70vh, 40rem)', 'overflow': 'auto' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">Nuevo componente</span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo.
+  </p>
+
+  <form
+    (ngSubmit)="submit()"
+    (keydown.enter)="$any($event.target).tagName === 'TEXTAREA' ? null : $event.preventDefault()"
+  >
+    <div class="catalog-form-section">
+      <div>
+        <p class="catalog-form-section-title">Componentes</p>
+        <p class="catalog-form-section-copy">
+          {{ drafts().length }} de {{ maxComponents }} · Solo un Sistema, una API y una Base de Datos.
+        </p>
       </div>
 
-      <form
-        (ngSubmit)="submit()"
-        (keydown.enter)="$any($event.target).tagName === 'TEXTAREA' ? null : $event.preventDefault()"
-      >
-        <div class="section-block first-section">
-          <div class="section-heading">
-            <div>
-              <div class="section-title">Componentes</div>
-              <p class="section-sub">
-                {{ drafts().length }} de {{ maxComponents }} · Solo un Sistema, una API y una Base de Datos.
-              </p>
-            </div>
+      @for (draft of drafts(); track draft.id) {
+        <article class="catalog-draft-card">
+          <div class="catalog-draft-card-header">
+            <strong>{{ kindLabel(draft.kind) }}</strong>
+            <p-button
+              type="button"
+              label="Eliminar"
+              severity="danger"
+              [outlined]="true"
+              size="small"
+              [disabled]="saving()"
+              (onClick)="removeDraft(draft.id)"
+            />
           </div>
 
-          @for (draft of drafts(); track draft.id) {
-            <article class="component-card">
-              <div class="component-card-header">
-                <strong>{{ kindLabel(draft.kind) }}</strong>
-                <button
-                  type="button"
-                  class="danger-ghost"
-                  (click)="removeDraft(draft.id)"
-                  [disabled]="saving()"
-                >
-                  Eliminar
-                </button>
+          <div class="catalog-form">
+            <div class="catalog-field">
+              <label [attr.for]="'nc-name-' + draft.id">Nombre <abbr title="obligatorio">*</abbr></label>
+              <input
+                pInputText pSize="small" fluid
+                [id]="'nc-name-' + draft.id"
+                [name]="'name-' + draft.id"
+                type="text"
+                [ngModel]="draft.name"
+                (ngModelChange)="patchCommonField(draft.id, 'name', $event)"
+                required
+                maxlength="200"
+                placeholder="Ingresa nombre"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="catalog-field">
+              <label [attr.for]="'nc-isActive-' + draft.id">Activo <abbr title="obligatorio">*</abbr></label>
+              <p-select size="small" [fluid]="true"
+                [inputId]="'nc-isActive-' + draft.id"
+                [options]="activeFlagOptions"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="draft.isActive"
+                (ngModelChange)="patchCommonField(draft.id, 'isActive', $event)"
+                [name]="'isActive-' + draft.id"
+                appendTo="body"
+              />
+            </div>
+
+            <div class="catalog-field">
+              <label [attr.for]="'nc-acronym-' + draft.id">Acrónimo</label>
+              <input
+                pInputText pSize="small" fluid
+                [id]="'nc-acronym-' + draft.id"
+                [name]="'acronym-' + draft.id"
+                type="text"
+                [ngModel]="draft.acronym"
+                (ngModelChange)="patchCommonField(draft.id, 'acronym', $event)"
+                maxlength="50"
+                placeholder="Ingresa acrónimo"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="catalog-field">
+              <label [attr.for]="'nc-resourceType-' + draft.id">Tipo de recurso</label>
+              <p-select size="small" [fluid]="true"
+                [inputId]="'nc-resourceType-' + draft.id"
+                [options]="resourceTypeOptions"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="draft.resourceType || null"
+                (ngModelChange)="patchCommonField(draft.id, 'resourceType', $event ?? '')"
+                [name]="'resourceType-' + draft.id"
+                placeholder="Selecciona tipo…"
+                [showClear]="true"
+                appendTo="body"
+              />
+            </div>
+
+            <div class="catalog-field is-wide">
+              <label [attr.for]="'nc-description-' + draft.id">Descripción</label>
+              <textarea
+                pTextarea pSize="small" fluid
+                [id]="'nc-description-' + draft.id"
+                [name]="'description-' + draft.id"
+                [ngModel]="draft.description"
+                (ngModelChange)="patchCommonField(draft.id, 'description', $event)"
+                rows="3"
+                placeholder="Describe el componente"
+                autocomplete="off"
+              ></textarea>
+            </div>
+
+            @if (draft.kind === 'SYSTEM') {
+              <div class="catalog-field">
+                <label [attr.for]="'nc-responsable-' + draft.id">Responsable</label>
+                <p-select size="small" [fluid]="true"
+                  [inputId]="'nc-responsable-' + draft.id"
+                  [options]="peopleOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="true"
+                  filterBy="label,searchText"
+                  filterPlaceholder="Buscar persona…"
+                  emptyFilterMessage="Sin coincidencias"
+                  [showClear]="true"
+                  placeholder="Selecciona un responsable…"
+                  appendTo="body"
+                  [ngModel]="draft.responsiblePersonId"
+                  (ngModelChange)="setResponsible(draft.id, $event)"
+                  [name]="'responsable-' + draft.id"
+                />
               </div>
 
-              <div class="component-card-body">
-                <div class="form-grid">
-                  <div class="form-field">
-                    <label [attr.for]="'nc-name-' + draft.id">Nombre <i>*</i></label>
-                    <input
-                      [id]="'nc-name-' + draft.id"
-                      [name]="'name-' + draft.id"
-                      type="text"
-                      [ngModel]="draft.name"
-                      (ngModelChange)="patchCommonField(draft.id, 'name', $event)"
-                      required
-                      maxlength="200"
-                      placeholder="Ingresa nombre"
-                    />
-                  </div>
+              <div class="catalog-field">
+                <label [attr.for]="'nc-responsibility-role-' + draft.id">Rol</label>
+                <p-select size="small" [fluid]="true"
+                  [inputId]="'nc-responsibility-role-' + draft.id"
+                  [options]="roleOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="true"
+                  filterBy="label,searchText"
+                  filterPlaceholder="Buscar rol…"
+                  emptyFilterMessage="Sin coincidencias"
+                  [showClear]="true"
+                  placeholder="Selecciona un rol…"
+                  appendTo="body"
+                  [ngModel]="draft.responsibleRoleId"
+                  (ngModelChange)="setResponsibleRole(draft.id, $event)"
+                  [name]="'responsibleRoleId-' + draft.id"
+                />
+              </div>
+            }
+          </div>
 
-                  <div class="form-field">
-                    <label [attr.for]="'nc-isActive-' + draft.id">Activo <i>*</i></label>
-                    <select
-                      [id]="'nc-isActive-' + draft.id"
-                      [name]="'isActive-' + draft.id"
-                      [ngModel]="draft.isActive"
-                      (ngModelChange)="patchCommonField(draft.id, 'isActive', $event)"
-                      required
-                    >
-                      @for (flag of activeFlagOptions; track flag.value) {
-                        <option [value]="flag.value">{{ flag.label }}</option>
-                      }
-                    </select>
-                  </div>
-
-                  <div class="form-field">
-                    <label [attr.for]="'nc-acronym-' + draft.id">Acrónimo</label>
-                    <input
-                      [id]="'nc-acronym-' + draft.id"
-                      [name]="'acronym-' + draft.id"
-                      type="text"
-                      [ngModel]="draft.acronym"
-                      (ngModelChange)="patchCommonField(draft.id, 'acronym', $event)"
-                      maxlength="50"
-                      placeholder="Ingresa acrónimo"
-                    />
-                  </div>
-
-                  <div class="form-field">
-                    <label [attr.for]="'nc-resourceType-' + draft.id">Tipo de recurso</label>
-                    <select
-                      [id]="'nc-resourceType-' + draft.id"
-                      [name]="'resourceType-' + draft.id"
-                      [ngModel]="draft.resourceType"
-                      (ngModelChange)="patchCommonField(draft.id, 'resourceType', $event)"
-                    >
-                      <option value="">Selecciona tipo…</option>
-                      @for (option of resourceTypeOptions; track option.value) {
-                        <option [value]="option.value">{{ option.label }}</option>
-                      }
-                    </select>
-                  </div>
-
-                  <div class="form-field full-width">
-                    <label [attr.for]="'nc-description-' + draft.id">Descripción</label>
-                    <textarea
-                      [id]="'nc-description-' + draft.id"
-                      [name]="'description-' + draft.id"
-                      [ngModel]="draft.description"
-                      (ngModelChange)="patchCommonField(draft.id, 'description', $event)"
-                      rows="3"
-                      placeholder="Describe el componente"
-                    ></textarea>
-                  </div>
-
-                  @if (draft.kind === 'SYSTEM') {
-                    <div class="form-field">
-                      <label [attr.for]="'nc-responsable-' + draft.id">Responsable</label>
-                      <app-searchable-select
-                        [id]="'nc-responsable-' + draft.id"
-                        [name]="'responsable-' + draft.id"
-                        [options]="peopleOptions()"
-                        placeholder="Selecciona un responsable…"
-                        [ngModel]="draft.responsiblePersonId"
-                        (ngModelChange)="setResponsible(draft.id, $event)"
-                      />
-                    </div>
-
-                    <div class="form-field">
-                      <label [attr.for]="'nc-responsibility-role-' + draft.id">Rol</label>
-                      <app-searchable-select
-                        [id]="'nc-responsibility-role-' + draft.id"
-                        [name]="'responsibleRoleId-' + draft.id"
-                        [options]="roleOptions()"
-                        placeholder="Selecciona un rol…"
-                        [ngModel]="draft.responsibleRoleId"
-                        (ngModelChange)="setResponsibleRole(draft.id, $event)"
-                      />
-                    </div>
-                  }
+          @if (draft.kind === 'SYSTEM') {
+            <div class="catalog-form-section">
+              <div>
+                <p class="catalog-form-section-title">Detalle de Sistema</p>
+                <p class="catalog-form-section-copy">
+                  Propiedad, criticidad y ciclo de vida. El objetivo se toma de la descripción.
+                </p>
+              </div>
+              <div class="catalog-form">
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-system-status-' + draft.id">Estado <abbr title="obligatorio">*</abbr></label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-system-status-' + draft.id"
+                    [options]="systemStatusOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="draft.system.systemStatus"
+                    (ngModelChange)="patchSystemField(draft.id, 'systemStatus', $event)"
+                    [name]="'systemStatus-' + draft.id"
+                    appendTo="body"
+                  />
                 </div>
-
-                @if (draft.kind === 'SYSTEM') {
-                  <div>
-                    <div class="section-title nested">Detalle de Sistema</div>
-                    <p class="section-sub">Propiedad, criticidad y ciclo de vida. El objetivo se toma de la descripción.</p>
-
-                    <div class="form-grid">
-                      <div class="form-field">
-                        <label [attr.for]="'nc-system-status-' + draft.id">Estado <i>*</i></label>
-                        <select
-                          [id]="'nc-system-status-' + draft.id"
-                          [name]="'systemStatus-' + draft.id"
-                          [ngModel]="draft.system.systemStatus"
-                          (ngModelChange)="patchSystemField(draft.id, 'systemStatus', $event)"
-                          required
-                        >
-                          @for (status of systemStatusOptions; track status.value) {
-                            <option [value]="status.value">{{ status.label }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-system-criticality-' + draft.id">Criticidad</label>
-                        <select
-                          [id]="'nc-system-criticality-' + draft.id"
-                          [name]="'criticality-' + draft.id"
-                          [ngModel]="draft.system.criticality"
-                          (ngModelChange)="patchSystemField(draft.id, 'criticality', $event)"
-                        >
-                          <option value="">Sin definir</option>
-                          @for (option of criticalityOptions; track option.value) {
-                            <option [value]="option.value">{{ option.label }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-system-owner-' + draft.id">Área propietaria</label>
-                        <app-searchable-select
-                          [id]="'nc-system-owner-' + draft.id"
-                          [name]="'ownerArea-' + draft.id"
-                          [options]="areaOptions()"
-                          placeholder="Selecciona un área"
-                          [ngModel]="draft.system.ownerArea || null"
-                          (ngModelChange)="patchSystemField(draft.id, 'ownerArea', $event)"
-                        />
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-system-golive-' + draft.id">Puesta en producción</label>
-                        <input
-                          [id]="'nc-system-golive-' + draft.id"
-                          [name]="'goLiveDate-' + draft.id"
-                          type="date"
-                          [ngModel]="draft.system.goLiveDate"
-                          (ngModelChange)="patchSystemField(draft.id, 'goLiveDate', $event)"
-                        />
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-system-eol-' + draft.id">Fin de vida</label>
-                        <input
-                          [id]="'nc-system-eol-' + draft.id"
-                          [name]="'endOfLifeDate-' + draft.id"
-                          type="date"
-                          [ngModel]="draft.system.endOfLifeDate"
-                          (ngModelChange)="patchSystemField(draft.id, 'endOfLifeDate', $event)"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                }
-
-                @if (draft.kind === 'API') {
-                  <div>
-                    <div class="section-title nested">Detalle API</div>
-                    <p class="section-sub">Versión, endpoint, protocolo, autenticación y SLA.</p>
-
-                    <div class="form-grid">
-                      <div class="form-field">
-                        <label [attr.for]="'nc-api-version-' + draft.id">Versión</label>
-                        <input
-                          [id]="'nc-api-version-' + draft.id"
-                          [name]="'apiVersion-' + draft.id"
-                          type="text"
-                          [ngModel]="draft.api.apiVersion"
-                          (ngModelChange)="patchApiField(draft.id, 'apiVersion', $event)"
-                          maxlength="50"
-                          placeholder="Ej. 1.0.0"
-                        />
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-api-protocol-' + draft.id">Protocolo</label>
-                        <select
-                          [id]="'nc-api-protocol-' + draft.id"
-                          [name]="'apiProtocol-' + draft.id"
-                          [ngModel]="draft.api.protocol"
-                          (ngModelChange)="patchApiField(draft.id, 'protocol', $event)"
-                        >
-                          <option value="">Sin definir</option>
-                          @for (protocol of protocolOptions; track protocol) {
-                            <option [value]="protocol">{{ protocol }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="form-field full-width">
-                        <label [attr.for]="'nc-api-url-' + draft.id">URL Estado del API</label>
-                        <input
-                          [id]="'nc-api-url-' + draft.id"
-                          [name]="'apiUrl-' + draft.id"
-                          type="url"
-                          [ngModel]="draft.api.url"
-                          (ngModelChange)="patchApiField(draft.id, 'url', $event)"
-                          maxlength="2000"
-                          placeholder="https://api.ejemplo.com/v1"
-                        />
-                      </div>
-
-                      <div class="form-field full-width">
-                        <label [attr.for]="'nc-api-urlDoc-' + draft.id">URL Documentación del API</label>
-                        <input
-                          [id]="'nc-api-urlDoc-' + draft.id"
-                          [name]="'apiUrlDoc-' + draft.id"
-                          type="url"
-                          [ngModel]="draft.api.urlDoc"
-                          (ngModelChange)="patchApiField(draft.id, 'urlDoc', $event)"
-                          maxlength="2000"
-                          placeholder="https://docs.ejemplo.com/api"
-                        />
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-api-certificateValidity-' + draft.id">
-                          Validez del certificado
-                        </label>
-                        <input
-                          [id]="'nc-api-certificateValidity-' + draft.id"
-                          [name]="'apiCertificateValidity-' + draft.id"
-                          type="date"
-                          [ngModel]="draft.api.certificateValidity"
-                          (ngModelChange)="patchApiField(draft.id, 'certificateValidity', $event)"
-                        />
-                      </div>
-
-                      <div class="form-field">
-                        <label [attr.for]="'nc-api-auth-' + draft.id">Autenticación</label>
-                        <select
-                          [id]="'nc-api-auth-' + draft.id"
-                          [name]="'apiAuth-' + draft.id"
-                          [ngModel]="draft.api.authenticationMethod"
-                          (ngModelChange)="patchApiField(draft.id, 'authenticationMethod', $event)"
-                        >
-                          <option value="">Sin definir</option>
-                          @for (option of authenticationMethodOptions; track option.value) {
-                            <option [value]="option.value">{{ option.label }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="form-field full-width">
-                        <label [attr.for]="'nc-api-sla-' + draft.id">Descripción de SLA</label>
-                        <textarea
-                          [id]="'nc-api-sla-' + draft.id"
-                          [name]="'apiSla-' + draft.id"
-                          [ngModel]="draft.api.slaDescription"
-                          (ngModelChange)="patchApiField(draft.id, 'slaDescription', $event)"
-                          rows="3"
-                          placeholder="Ej. Disponibilidad 99.9%"
-                        ></textarea>
-                      </div>
-                    </div>
-                  </div>
-                }
-
-                @if (draft.kind === 'SYSTEM' || draft.kind === 'API') {
-                  <div>
-                    <div class="section-title nested">Despliegues</div>
-                    <p class="section-sub">URL por ambiente. Solo se guardan los ambientes con URL.</p>
-                    <div class="env-grid">
-                      @for (dep of draft.deployments; track dep.environment; let depIndex = $index) {
-                        <div class="env-card">
-                          <span class="env-badge">{{ deploymentLabel(dep.environment) }}</span>
-                          <div class="form-field">
-                            <label [attr.for]="'nc-deploy-url-' + draft.id + '-' + dep.environment">URL</label>
-                            <input
-                              [id]="'nc-deploy-url-' + draft.id + '-' + dep.environment"
-                              type="url"
-                              [ngModel]="dep.url"
-                              [name]="'deployUrl-' + draft.id + '-' + dep.environment"
-                              (ngModelChange)="updateDeploymentUrl(draft.id, depIndex, $event)"
-                              maxlength="2000"
-                              placeholder="https://…"
-                            />
-                          </div>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-
-                @if (draft.kind === 'DATABASE') {
-                  <div>
-                    <div class="section-title nested">Detalle Base de Datos</div>
-                    <p class="section-sub">Motor, versión, instancia y esquema.</p>
-
-                    <div class="form-grid">
-                      <div class="form-field">
-                        <label [attr.for]="'nc-db-engine-' + draft.id">Motor <i>*</i></label>
-                        <app-searchable-select
-                          [id]="'nc-db-engine-' + draft.id"
-                          [name]="'dbEngine-' + draft.id"
-                          [options]="databaseEngineOptions()"
-                          placeholder="Selecciona un motor"
-                          [ngModel]="draft.database.engine || null"
-                          (ngModelChange)="patchDatabaseField(draft.id, 'engine', $event)"
-                          [clearable]="false"
-                          required
-                        />
-                        <small class="field-hint">Tecnologías del catálogo con categoría BASE DE DATOS.</small>
-                      </div>
-                      <div class="form-field">
-                        <label [attr.for]="'nc-db-version-' + draft.id">Versión</label>
-                        <input
-                          [id]="'nc-db-version-' + draft.id"
-                          [name]="'dbVersion-' + draft.id"
-                          type="text"
-                          [ngModel]="draft.database.engineVersion"
-                          (ngModelChange)="patchDatabaseField(draft.id, 'engineVersion', $event)"
-                          maxlength="100"
-                          placeholder="Ej. 19c"
-                        />
-                      </div>
-                      <div class="form-field">
-                        <label [attr.for]="'nc-db-instance-' + draft.id">Instancia</label>
-                        <input
-                          [id]="'nc-db-instance-' + draft.id"
-                          [name]="'dbInstance-' + draft.id"
-                          type="text"
-                          [ngModel]="draft.database.instanceName"
-                          (ngModelChange)="patchDatabaseField(draft.id, 'instanceName', $event)"
-                          maxlength="200"
-                          placeholder="ej. proddb"
-                          (keydown)="transformToLowerCase($event, 200)"
-                          (paste)="transformPasteToLower($event, 200)"
-                        />
-                      </div>
-                      <div class="form-field">
-                        <label [attr.for]="'nc-db-schema-' + draft.id">Esquema</label>
-                        <input
-                          [id]="'nc-db-schema-' + draft.id"
-                          [name]="'dbSchema-' + draft.id"
-                          type="text"
-                          [ngModel]="draft.database.schemaName"
-                          (ngModelChange)="patchDatabaseField(draft.id, 'schemaName', $event)"
-                          maxlength="200"
-                          placeholder="Ej. CATSYS"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                }
-
-                <div class="form-field tech-field">
-                  <label>Tecnologías</label>
-                  <div class="pills-wrap">
-                    <div class="pills">
-                      @for (tech of selectedTechnologies(draft); track tech.technologyId) {
-                        <span class="pill">
-                          {{ tech.name }}
-                          <button
-                            type="button"
-                            aria-label="Quitar tecnología"
-                            (click)="removeTechnology(draft.id, tech.technologyId!)"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      }
-                    </div>
-                    <div class="pill-options">
-                      @for (tech of availableTechnologies(draft); track tech.technologyId) {
-                        <button
-                          type="button"
-                          class="pill-option"
-                          (click)="toggleTechnology(draft.id, tech.technologyId!)"
-                        >
-                          {{ tech.name }}
-                        </button>
-                      } @empty {
-                        @if (loadingCatalogs()) {
-                          <span class="empty-hint">Cargando tecnologías…</span>
-                        } @else if (technologies().length === 0) {
-                          <span class="empty-hint">No hay tecnologías en el catálogo.</span>
-                        } @else {
-                          <span class="empty-hint">Todas las tecnologías están seleccionadas.</span>
-                        }
-                      }
-                    </div>
-                  </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-system-criticality-' + draft.id">Criticidad</label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-system-criticality-' + draft.id"
+                    [options]="criticalityOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="draft.system.criticality || null"
+                    (ngModelChange)="patchSystemField(draft.id, 'criticality', $event)"
+                    [name]="'criticality-' + draft.id"
+                    placeholder="Sin definir"
+                    [showClear]="true"
+                    appendTo="body"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-system-owner-' + draft.id">Área propietaria</label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-system-owner-' + draft.id"
+                    [options]="areaOptions()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label,searchText"
+                    filterPlaceholder="Buscar área…"
+                    emptyFilterMessage="Sin coincidencias"
+                    [showClear]="true"
+                    placeholder="Selecciona un área"
+                    appendTo="body"
+                    [ngModel]="draft.system.ownerArea || null"
+                    (ngModelChange)="patchSystemField(draft.id, 'ownerArea', $event)"
+                    [name]="'ownerArea-' + draft.id"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-system-golive-' + draft.id">Puesta en producción</label>
+                  <app-catalog-date
+                    [inputId]="'nc-system-golive-' + draft.id"
+                    [name]="'goLiveDate-' + draft.id"
+                    [ngModel]="draft.system.goLiveDate"
+                    (ngModelChange)="patchSystemField(draft.id, 'goLiveDate', $event)"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-system-eol-' + draft.id">Fin de vida</label>
+                  <app-catalog-date
+                    [inputId]="'nc-system-eol-' + draft.id"
+                    [name]="'endOfLifeDate-' + draft.id"
+                    [ngModel]="draft.system.endOfLifeDate"
+                    (ngModelChange)="patchSystemField(draft.id, 'endOfLifeDate', $event)"
+                  />
                 </div>
               </div>
-            </article>
-          } @empty {
-            <p class="empty-components">Aún no has añadido componentes.</p>
+            </div>
           }
 
-          <div class="add-component-row">
-            @if (canAddMore()) {
-              <button
-                class="ghost-button"
-                type="button"
-                (click)="toggleTypePicker()"
-                [disabled]="saving()"
-              >
-                {{ showTypePicker() ? 'Cancelar' : '＋ Añadir componente' }}
-              </button>
-            } @else if (drafts().length > 0) {
-              <span class="empty-hint">Ya agregaste un componente de cada tipo.</span>
-            }
-
-            @if (showTypePicker() && canAddMore()) {
-              <div class="type-picker">
-                <label for="nc-component-kind">Tipo</label>
-                <select
-                  id="nc-component-kind"
-                  name="pendingKind"
-                  [ngModel]="pendingKind()"
-                  (ngModelChange)="onKindSelected($event)"
-                >
-                  <option value="">Selecciona tipo…</option>
-                  @for (kind of availableKindOptions(); track kind.value) {
-                    <option [value]="kind.value">{{ kind.label }}</option>
-                  }
-                </select>
+          @if (draft.kind === 'API') {
+            <div class="catalog-form-section">
+              <div>
+                <p class="catalog-form-section-title">Detalle API</p>
+                <p class="catalog-form-section-copy">Versión, endpoint, protocolo, autenticación y SLA.</p>
               </div>
-            }
-          </div>
-        </div>
+              <div class="catalog-form">
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-api-version-' + draft.id">Versión</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-api-version-' + draft.id"
+                    [name]="'apiVersion-' + draft.id"
+                    type="text"
+                    [ngModel]="draft.api.apiVersion"
+                    (ngModelChange)="patchApiField(draft.id, 'apiVersion', $event)"
+                    maxlength="50"
+                    placeholder="Ej. 1.0.0"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-api-protocol-' + draft.id">Protocolo</label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-api-protocol-' + draft.id"
+                    [options]="protocolSelectOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="draft.api.protocol || null"
+                    (ngModelChange)="patchApiField(draft.id, 'protocol', $event ?? '')"
+                    [name]="'apiProtocol-' + draft.id"
+                    placeholder="Sin definir"
+                    [showClear]="true"
+                    appendTo="body"
+                  />
+                </div>
+                <div class="catalog-field is-wide">
+                  <label [attr.for]="'nc-api-url-' + draft.id">URL Estado del API</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-api-url-' + draft.id"
+                    [name]="'apiUrl-' + draft.id"
+                    type="url"
+                    [ngModel]="draft.api.url"
+                    (ngModelChange)="patchApiField(draft.id, 'url', $event)"
+                    maxlength="2000"
+                    placeholder="https://api.ejemplo.com/v1"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="catalog-field is-wide">
+                  <label [attr.for]="'nc-api-urlDoc-' + draft.id">URL Documentación del API</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-api-urlDoc-' + draft.id"
+                    [name]="'apiUrlDoc-' + draft.id"
+                    type="url"
+                    [ngModel]="draft.api.urlDoc"
+                    (ngModelChange)="patchApiField(draft.id, 'urlDoc', $event)"
+                    maxlength="2000"
+                    placeholder="https://docs.ejemplo.com/api"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-api-certificateValidity-' + draft.id">Validez del certificado</label>
+                  <app-catalog-date
+                    [inputId]="'nc-api-certificateValidity-' + draft.id"
+                    [name]="'apiCertificateValidity-' + draft.id"
+                    [ngModel]="draft.api.certificateValidity"
+                    (ngModelChange)="patchApiField(draft.id, 'certificateValidity', $event)"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-api-auth-' + draft.id">Autenticación</label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-api-auth-' + draft.id"
+                    [options]="authenticationMethodOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="draft.api.authenticationMethod || null"
+                    (ngModelChange)="patchApiField(draft.id, 'authenticationMethod', $event ?? '')"
+                    [name]="'apiAuth-' + draft.id"
+                    placeholder="Sin definir"
+                    [showClear]="true"
+                    appendTo="body"
+                  />
+                </div>
+                <div class="catalog-field is-wide">
+                  <label [attr.for]="'nc-api-sla-' + draft.id">Descripción de SLA</label>
+                  <textarea
+                    pTextarea pSize="small" fluid
+                    [id]="'nc-api-sla-' + draft.id"
+                    [name]="'apiSla-' + draft.id"
+                    [ngModel]="draft.api.slaDescription"
+                    (ngModelChange)="patchApiField(draft.id, 'slaDescription', $event)"
+                    rows="3"
+                    placeholder="Ej. Disponibilidad 99.9%"
+                    autocomplete="off"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          }
 
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
+          @if (draft.kind === 'SYSTEM' || draft.kind === 'API') {
+            <div class="catalog-form-section">
+              <div>
+                <p class="catalog-form-section-title">Despliegues</p>
+                <p class="catalog-form-section-copy">URL por ambiente. Solo se guardan los ambientes con URL.</p>
+              </div>
+              <div class="catalog-env-grid">
+                @for (dep of draft.deployments; track dep.environment; let depIndex = $index) {
+                  <div class="catalog-env-card">
+                    <span class="catalog-env-badge">{{ deploymentLabel(dep.environment) }}</span>
+                    <div class="catalog-field">
+                      <label [attr.for]="'nc-deploy-url-' + draft.id + '-' + dep.environment">URL</label>
+                      <input
+                        pInputText pSize="small" fluid
+                        [id]="'nc-deploy-url-' + draft.id + '-' + dep.environment"
+                        type="url"
+                        [ngModel]="dep.url"
+                        [name]="'deployUrl-' + draft.id + '-' + dep.environment"
+                        (ngModelChange)="updateDeploymentUrl(draft.id, depIndex, $event)"
+                        maxlength="2000"
+                        placeholder="https://…"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (draft.kind === 'DATABASE') {
+            <div class="catalog-form-section">
+              <div>
+                <p class="catalog-form-section-title">Detalle Base de Datos</p>
+                <p class="catalog-form-section-copy">Motor, versión, instancia y esquema.</p>
+              </div>
+              <div class="catalog-form">
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-db-engine-' + draft.id">Motor <abbr title="obligatorio">*</abbr></label>
+                  <p-select size="small" [fluid]="true"
+                    [inputId]="'nc-db-engine-' + draft.id"
+                    [options]="databaseEngineOptions()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label,searchText"
+                    filterPlaceholder="Buscar motor…"
+                    emptyFilterMessage="Sin coincidencias"
+                    placeholder="Selecciona un motor"
+                    appendTo="body"
+                    [ngModel]="draft.database.engine || null"
+                    (ngModelChange)="patchDatabaseField(draft.id, 'engine', $event)"
+                    [name]="'dbEngine-' + draft.id"
+                  />
+                  <small class="catalog-field-hint">Tecnologías del catálogo con categoría BASE DE DATOS.</small>
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-db-version-' + draft.id">Versión</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-db-version-' + draft.id"
+                    [name]="'dbVersion-' + draft.id"
+                    type="text"
+                    [ngModel]="draft.database.engineVersion"
+                    (ngModelChange)="patchDatabaseField(draft.id, 'engineVersion', $event)"
+                    maxlength="100"
+                    placeholder="Ej. 19c"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-db-instance-' + draft.id">Instancia</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-db-instance-' + draft.id"
+                    [name]="'dbInstance-' + draft.id"
+                    type="text"
+                    [ngModel]="draft.database.instanceName"
+                    (ngModelChange)="patchDatabaseField(draft.id, 'instanceName', $event)"
+                    maxlength="200"
+                    placeholder="ej. proddb"
+                    autocomplete="off"
+                    (keydown)="transformToLowerCase($event, 200)"
+                    (paste)="transformPasteToLower($event, 200)"
+                  />
+                </div>
+                <div class="catalog-field">
+                  <label [attr.for]="'nc-db-schema-' + draft.id">Esquema</label>
+                  <input
+                    pInputText pSize="small" fluid
+                    [id]="'nc-db-schema-' + draft.id"
+                    [name]="'dbSchema-' + draft.id"
+                    type="text"
+                    [ngModel]="draft.database.schemaName"
+                    (ngModelChange)="patchDatabaseField(draft.id, 'schemaName', $event)"
+                    maxlength="200"
+                    placeholder="Ej. CATSYS"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="catalog-tech-block">
+            <p class="catalog-tech-block-title">Tecnologías</p>
+            <div class="catalog-pills-wrap">
+              <div class="catalog-pills">
+                @for (tech of selectedTechnologies(draft); track tech.technologyId) {
+                  <span class="catalog-pill">
+                    {{ tech.name }}
+                    <button
+                      type="button"
+                      class="catalog-pill-remove"
+                      aria-label="Quitar tecnología"
+                      (click)="removeTechnology(draft.id, tech.technologyId!)"
+                    >
+                      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                        <path d="M4 4l8 8M12 4 4 12" />
+                      </svg>
+                    </button>
+                  </span>
+                }
+              </div>
+              <div class="catalog-pill-options">
+                @for (tech of availableTechnologies(draft); track tech.technologyId) {
+                  <button
+                    type="button"
+                    class="catalog-pill-option"
+                    (click)="toggleTechnology(draft.id, tech.technologyId!)"
+                  >
+                    {{ tech.name }}
+                  </button>
+                } @empty {
+                  @if (loadingCatalogs()) {
+                    <span class="catalog-empty-hint">Cargando tecnologías…</span>
+                  } @else if (technologies().length === 0) {
+                    <span class="catalog-empty-hint">No hay tecnologías en el catálogo.</span>
+                  } @else {
+                    <span class="catalog-empty-hint">Todas las tecnologías están seleccionadas.</span>
+                  }
+                }
+              </div>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="catalog-empty-hint">Aún no has añadido componentes.</p>
+      }
+
+      <div class="add-component-row">
+        @if (canAddMore()) {
+          <button
+            type="button"
+            class="catalog-add-button"
+            [class.is-cancel]="showTypePicker()"
+            [disabled]="saving()"
+            (click)="toggleTypePicker()"
+          >
+            @if (!showTypePicker()) {
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M8 3.2v9.6M3.2 8h9.6" />
+              </svg>
+            }
+            {{ showTypePicker() ? 'Cancelar' : 'Añadir componente' }}
+          </button>
+        } @else if (drafts().length > 0) {
+          <span class="catalog-empty-hint">Ya agregaste un componente de cada tipo.</span>
         }
 
-        <div class="modal-actions">
-          <button type="button" class="secondary-button" (click)="close()" [disabled]="saving()">
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            class="primary-button"
-            [disabled]="drafts().length === 0 || saving()"
-          >
-            @if (saving()) {
-              Creando...
-            } @else if (drafts().length > 1) {
-              Crear {{ drafts().length }} registros
-            } @else {
-              Crear registro
-            }
-          </button>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+        @if (showTypePicker() && canAddMore()) {
+          <div class="catalog-field type-picker">
+            <label for="nc-component-kind">Tipo</label>
+            <p-select size="small" [fluid]="true"
+              inputId="nc-component-kind"
+              [options]="availableKindOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="pendingKind()"
+              (ngModelChange)="onKindSelected($event)"
+              name="pendingKind"
+              placeholder="Selecciona tipo…"
+              appendTo="body"
+            />
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="catalog-form-actions">
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving()"
+          (onClick)="close()"
+        />
+        <p-button
+          type="submit"
+          [label]="
+            saving()
+              ? 'Creando…'
+              : drafts().length > 1
+                ? 'Crear ' + drafts().length + ' registros'
+                : 'Crear registro'
+          "
+          size="small"
+          [disabled]="drafts().length === 0 || saving()"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>

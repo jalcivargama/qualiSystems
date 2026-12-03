@@ -66,11 +66,23 @@
 
           <div class="form-field full-width">
             <label for="ns-responsable">Responsable</label>
-            <app-searchable-select
-              id="ns-responsable"
+            <p-select
+              inputId="ns-responsable"
               name="responsable"
               [options]="peopleOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [filter]="true"
+              filterBy="label,searchText"
+              filterPlaceholder="Buscar persona…"
+              filterLocale="es"
+              emptyFilterMessage="Sin coincidencias"
+              [showClear]="true"
+              [loading]="loadingCatalogs()"
               placeholder="Selecciona un responsable…"
+              appendTo="body"
+              size="small"
+              [fluid]="true"
               [ngModel]="responsiblePersonId()"
               (ngModelChange)="setResponsible($event)"
             />
@@ -197,11 +209,23 @@
                   <div class="form-grid">
                     <div class="form-field">
                       <label [attr.for]="'ns-db-engine-' + component.id">Motor</label>
-                      <app-searchable-select
-                        [id]="'ns-db-engine-' + component.id"
+                      <p-select
+                        [inputId]="'ns-db-engine-' + component.id"
                         [name]="'dbEngine-' + component.id"
                         [options]="databaseEngineOptions()"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        filterBy="label,searchText"
+                        filterPlaceholder="Buscar motor…"
+                        filterLocale="es"
+                        emptyFilterMessage="Sin coincidencias"
+                        [showClear]="true"
+                        [loading]="loadingCatalogs()"
                         placeholder="Selecciona un motor"
+                        appendTo="body"
+                        size="small"
+                        [fluid]="true"
                         [ngModel]="component.engine || null"
                         (ngModelChange)="patchDatabaseField(component.id, 'engine', $event)"
                       />
@@ -255,37 +279,40 @@
 
                 <div class="form-field tech-field">
                   <label>Tecnologías</label>
-                  <div class="pills-wrap">
-                    <div class="pills">
+                  <div class="catalog-pills-wrap">
+                    <div class="catalog-pills">
                       @for (tech of selectedTechnologies(component); track tech.technologyId) {
-                        <span class="pill">
+                        <span class="catalog-pill">
                           {{ tech.name }}
                           <button
                             type="button"
+                            class="catalog-pill-remove"
                             aria-label="Quitar tecnología"
                             (click)="removeTechnology(component.id, tech.technologyId!)"
                           >
-                            ×
+                            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                              <path d="M4 4l8 8M12 4 4 12" />
+                            </svg>
                           </button>
                         </span>
                       }
                     </div>
-                    <div class="pill-options">
+                    <div class="catalog-pill-options">
                       @for (tech of availableTechnologies(component); track tech.technologyId) {
                         <button
                           type="button"
-                          class="pill-option"
+                          class="catalog-pill-option"
                           (click)="toggleTechnology(component.id, tech.technologyId!)"
                         >
                           {{ tech.name }}
                         </button>
                       } @empty {
                         @if (loadingCatalogs()) {
-                          <span class="empty-hint">Cargando tecnologías…</span>
+                          <span class="catalog-empty-hint">Cargando tecnologías…</span>
                         } @else if (technologies().length === 0) {
-                          <span class="empty-hint">No hay tecnologías en el catálogo.</span>
+                          <span class="catalog-empty-hint">No hay tecnologías en el catálogo.</span>
                         } @else {
-                          <span class="empty-hint">Todas las tecnologías están seleccionadas.</span>
+                          <span class="catalog-empty-hint">Todas las tecnologías están seleccionadas.</span>
                         }
                       }
                     </div>
@@ -298,8 +325,18 @@
           }
 
           <div class="add-component-row">
-            <button class="ghost-button" type="button" (click)="toggleTypePicker()">
-              {{ showTypePicker() ? 'Cancelar' : '＋ Añadir componente' }}
+            <button
+              type="button"
+              class="catalog-add-button"
+              [class.is-cancel]="showTypePicker()"
+              (click)="toggleTypePicker()"
+            >
+              @if (!showTypePicker()) {
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+              }
+              {{ showTypePicker() ? 'Cancelar' : 'Añadir componente' }}
             </button>
 
             @if (showTypePicker()) {

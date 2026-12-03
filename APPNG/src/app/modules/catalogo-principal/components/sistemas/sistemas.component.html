@@ -1,237 +1,255 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/system_detail">Catálogos</a><span>/</span>
-      <strong>Sistemas</strong>
-    </div>
-    <h1>Sistemas</h1>
-    <p>Objetivo, propiedad, criticidad y ciclo de vida de cada sistema.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Sistemas"
+  description="Objetivo, propiedad, criticidad y ciclo de vida de cada sistema."
+  icon="systems"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Sistemas</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Sistema</th>
-          <th>Objetivo de negocio</th>
-          <th>Área propietaria</th>
-          <th>Criticidad</th>
-          <th>Estado</th>
-          <th>Puesta en producción</th>
-          <th>Fin de vida</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="8">
-              <strong>Cargando sistemas...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
-              <td [title]="row.businessObjective || ''">{{ row.businessObjective || '—' }}</td>
-              <td [title]="row.ownerArea || ''">{{ row.ownerArea || '—' }}</td>
-              <td [title]="labelForCriticality(row.criticality)">{{ labelForCriticality(row.criticality) }}</td>
-              <td [title]="labelForSystemStatus(row.systemStatus)">{{ labelForSystemStatus(row.systemStatus) }}</td>
-              <td [title]="row.goLiveDate || ''">{{ row.goLiveDate || '—' }}</td>
-              <td [title]="row.endOfLifeDate || ''">{{ row.endOfLifeDate || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar ' + componentName(row.componentId)"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="8">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>{{ searchTerm() ? 'Prueba con otro término de búsqueda.' : 'Crea el primer detalle de sistema para comenzar.' }}</small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '70rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Sistema</th>
+        <th>Objetivo de negocio</th>
+        <th>Área propietaria</th>
+        <th>Criticidad</th>
+        <th>Estado</th>
+        <th>Puesta en producción</th>
+        <th>Fin de vida</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
+        <td [title]="row.businessObjective || ''">{{ row.businessObjective || '—' }}</td>
+        <td [title]="row.ownerArea || ''">{{ row.ownerArea || '—' }}</td>
+        <td [title]="labelForCriticality(row.criticality)">{{ labelForCriticality(row.criticality) }}</td>
+        <td [title]="labelForSystemStatus(row.systemStatus)">{{ labelForSystemStatus(row.systemStatus) }}</td>
+        <td [title]="row.goLiveDate || ''">{{ row.goLiveDate || '—' }}</td>
+        <td [title]="row.endOfLifeDate || ''">{{ row.endOfLifeDate || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + componentName(row.componentId)"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="8">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando sistemas…" />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea el primer detalle de sistema para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Crear registro
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar detalle de sistema' : 'Crear detalle de sistema'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">system_detail</span>
-          <h2>{{ isEditing() ? 'Editar detalle de sistema' : 'Nuevo detalle de sistema' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza los datos del sistema seleccionado.'
-                : 'Selecciona un componente SISTEMA y completa sus datos.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(48rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar detalle de sistema' : 'Nuevo detalle de sistema' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza los datos del sistema seleccionado.'
+        : 'Selecciona un componente SISTEMA y completa sus datos.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field is-wide">
+        <label for="field-componentId">Componente SISTEMA <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-componentId"
+          [options]="systemComponentOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar componente…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un componente"
+          appendTo="body"
+          [ngModel]="form.componentId"
+          (ngModelChange)="onComponentIdChange($event)"
+          name="componentId"
+          [disabled]="isEditing()"
+          required
+        />
+        <small class="catalog-field-hint">Solo componentes tipo SISTEMA activos y sin detalle asociado.</small>
+        @if (availableSystemComponents().length === 0) {
+          <small class="catalog-field-hint">No hay componentes SISTEMA activos disponibles para asociar.</small>
+        }
       </div>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field full-width">
-            <label for="field-componentId">Componente SISTEMA <i>*</i></label>
-            <app-searchable-select
-              id="field-componentId"
-              name="componentId"
-              [options]="systemComponentOptions()"
-              placeholder="Selecciona un componente"
-              [ngModel]="form.componentId"
-              (ngModelChange)="onComponentIdChange($event)"
-              [disabled]="isEditing()"
-              required
-            />
-            <small class="field-hint">Solo componentes tipo SISTEMA activos y sin detalle asociado.</small>
-            @if (availableSystemComponents().length === 0) {
-              <small class="field-hint">No hay componentes SISTEMA activos disponibles para asociar.</small>
-            }
-          </div>
+      <div class="catalog-field">
+        <label for="field-systemStatus">Estado <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-systemStatus"
+          [options]="systemStatusOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecciona un estado"
+          appendTo="body"
+          [(ngModel)]="form.systemStatus"
+          name="systemStatus"
+          required
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-systemStatus">Estado <i>*</i></label>
-            <select id="field-systemStatus" name="systemStatus" [(ngModel)]="form.systemStatus" required>
-              @for (status of systemStatusOptions; track status.value) {
-                <option [value]="status.value">{{ status.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field">
+        <label for="field-criticality">Criticidad</label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-criticality"
+          [options]="criticalityOptions"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          placeholder="Sin definir"
+          appendTo="body"
+          [ngModel]="form.criticality || null"
+          (ngModelChange)="onCriticalityChange($event)"
+          name="criticality"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-criticality">Criticidad</label>
-            <select id="field-criticality" name="criticality" [(ngModel)]="form.criticality">
-              <option value="">Sin definir</option>
-              @for (option of criticalityOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field">
+        <label for="field-ownerArea">Área propietaria</label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-ownerArea"
+          [options]="areaOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar área…"
+          emptyFilterMessage="Sin coincidencias"
+          [showClear]="true"
+          placeholder="Selecciona un área"
+          appendTo="body"
+          [ngModel]="form.ownerArea || null"
+          (ngModelChange)="onOwnerAreaChange($event)"
+          name="ownerArea"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-ownerArea">Área propietaria</label>
-            <app-searchable-select
-              id="field-ownerArea"
-              name="ownerArea"
-              [options]="areaOptions()"
-              placeholder="Selecciona un área"
-              [ngModel]="form.ownerArea || null"
-              (ngModelChange)="onOwnerAreaChange($event)"
-            />
-          </div>
+      <div class="catalog-field">
+        <label for="field-goLiveDate">Puesta en producción</label>
+        <app-catalog-date inputId="field-goLiveDate" name="goLiveDate" [(ngModel)]="form.goLiveDate" />
+      </div>
 
-          <div class="form-field">
-            <label for="field-goLiveDate">Puesta en producción</label>
-            <input id="field-goLiveDate" name="goLiveDate" type="date" [(ngModel)]="form.goLiveDate" />
-          </div>
+      <div class="catalog-field">
+        <label for="field-endOfLifeDate">Fin de vida</label>
+        <app-catalog-date
+          inputId="field-endOfLifeDate"
+          name="endOfLifeDate"
+          [(ngModel)]="form.endOfLifeDate"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-endOfLifeDate">Fin de vida</label>
-            <input
-              id="field-endOfLifeDate"
-              name="endOfLifeDate"
-              type="date"
-              [(ngModel)]="form.endOfLifeDate"
-            />
-          </div>
+      <div class="catalog-field is-wide">
+        <label for="field-businessObjective">Objetivo de negocio</label>
+        <textarea
+          pTextarea pSize="small" fluid
+          id="field-businessObjective"
+          name="businessObjective"
+          [(ngModel)]="form.businessObjective"
+          rows="3"
+          placeholder="Ingresa objetivo de negocio"
+        ></textarea>
+      </div>
+    </div>
 
-          <div class="form-field full-width">
-            <label for="field-businessObjective">Objetivo de negocio</label>
-            <textarea
-              id="field-businessObjective"
-              name="businessObjective"
-              [(ngModel)]="form.businessObjective"
-              rows="3"
-              placeholder="Ingresa objetivo de negocio"
-            ></textarea>
-          </div>
-        </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
 
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

@@ -30,7 +30,7 @@
 
 .searchable-select.open .select-trigger,
 .select-trigger:focus {
-  border-color: #87a56a;
+  border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px rgba(131, 164, 100, 0.12);
   outline: 0;
 }
@@ -149,8 +149,8 @@
 
 .option:hover,
 .option.selected {
-  background: #f4f8ef;
-  color: #3f5d35;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
 }
 
 .option-label {

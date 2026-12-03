@@ -1,295 +1,350 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/dependency">Catálogos</a><span>/</span>
-      <strong>Dependencias</strong>
-    </div>
-    <h1>Dependencias</h1>
-    <p>Relaciones dirigidas entre el componente origen y destino.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Dependencias"
+  description="Relaciones dirigidas entre el componente origen y destino."
+  icon="dependencies"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Dependencias</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+    [filtersActive]="filterOriginId() != null || filterTargetId() != null || filterDependencyTypeId() != null"
+    (cleared)="clearSearch()"
+  >
+    <label class="catalog-toolbar-filter" catalogFilters>
+      <span>Origen</span>
+      <p-select
+        inputId="filter-origin"
+        styleClass="catalog-toolbar-select"
+        panelStyleClass="catalog-filter-panel"
+        [options]="originComponentOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        filterBy="label,searchText,group"
+        filterPlaceholder="Buscar origen…"
+        emptyFilterMessage="Sin coincidencias"
+        [ngModel]="filterOriginId()"
+        (ngModelChange)="onFilterOriginChange($event)"
+        placeholder="Todos"
+        appendTo="body"
+        [showClear]="true"
+        aria-label="Filtrar por origen"
       />
-      <kbd>⌘ K</kbd>
     </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<div class="catalog-filters">
-  <label class="filter-field">
-    <span>Origen</span>
-    <app-searchable-select
-      name="filterOriginId"
-      [options]="originComponentOptions()"
-      placeholder="Todos los orígenes"
-      [ngModel]="filterOriginId()"
-      (ngModelChange)="onFilterOriginChange($event)"
-    />
-  </label>
-  <label class="filter-field">
-    <span>Destino</span>
-    <app-searchable-select
-      name="filterTargetId"
-      [options]="originComponentOptions()"
-      placeholder="Todos los destinos"
-      [ngModel]="filterTargetId()"
-      (ngModelChange)="onFilterTargetChange($event)"
-    />
-  </label>
-  <label class="filter-field">
-    <span>Tipo</span>
-    <app-searchable-select
-      name="filterDependencyTypeId"
-      [options]="dependencyTypeOptions()"
-      placeholder="Todos los tipos"
-      [ngModel]="filterDependencyTypeId()"
-      (ngModelChange)="onFilterDependencyTypeChange($event)"
-    />
-  </label>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Origen</th>
-          <th>Destino</th>
-          <th>Tipo</th>
-          <th>Alcance</th>
-          <th>Flujo</th>
-          <th>Criticidad</th>
-          <th>Descripción</th>
-          <th>Creado el</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="10">
-              <strong>Cargando dependencias...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.dependencyId">{{ row.dependencyId || '—' }}</td>
-              <td [title]="componentName(row.originComponentId)">{{ componentName(row.originComponentId) }}</td>
-              <td [title]="componentName(row.targetComponentId)">{{ componentName(row.targetComponentId) }}</td>
-              <td [title]="dependencyTypeName(row.dependencyTypeId)">{{ dependencyTypeName(row.dependencyTypeId) }}</td>
-              <td [title]="labelForScope(row.dependencyScope)">{{ labelForScope(row.dependencyScope) }}</td>
-              <td [title]="labelForFlowTipe(row.flowTipe)">{{ labelForFlowTipe(row.flowTipe) }}</td>
-              <td [title]="labelForCriticality(row.criticality)">{{ labelForCriticality(row.criticality) }}</td>
-              <td [title]="row.description || ''">{{ row.description || '—' }}</td>
-              <td [title]="row.createdAt || ''">{{ row.createdAt || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar dependencia ' + (row.dependencyId || '')"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="10">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ hasActiveFilters() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>
-                  {{
-                    hasActiveFilters()
-                      ? 'Prueba ajustando origen, destino, tipo o la búsqueda.'
-                      : 'Crea la primera dependencia para comenzar.'
-                  }}
-                </small>
-                @if (!hasActiveFilters()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+    <label class="catalog-toolbar-filter" catalogFilters>
+      <span>Destino</span>
+      <p-select
+        inputId="filter-target"
+        styleClass="catalog-toolbar-select"
+        panelStyleClass="catalog-filter-panel"
+        [options]="originComponentOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        filterBy="label,searchText,group"
+        filterPlaceholder="Buscar destino…"
+        emptyFilterMessage="Sin coincidencias"
+        [ngModel]="filterTargetId()"
+        (ngModelChange)="onFilterTargetChange($event)"
+        placeholder="Todos"
+        appendTo="body"
+        [showClear]="true"
+        aria-label="Filtrar por destino"
+      />
+    </label>
+    <label class="catalog-toolbar-filter" catalogFilters>
+      <span>Tipo</span>
+      <p-select
+        inputId="filter-dependency-type"
+        styleClass="catalog-toolbar-select"
+        panelStyleClass="catalog-filter-panel"
+        [options]="dependencyTypeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        filterBy="label,searchText"
+        filterPlaceholder="Buscar tipo…"
+        emptyFilterMessage="Sin coincidencias"
+        [ngModel]="filterDependencyTypeId()"
+        (ngModelChange)="onFilterDependencyTypeChange($event)"
+        placeholder="Todos"
+        appendTo="body"
+        [showClear]="true"
+        aria-label="Filtrar por tipo"
+      />
+    </label>
+  </app-catalog-toolbar>
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ width: '100%' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Origen</th>
+        <th>Destino</th>
+        <th>Tipo</th>
+        <th>Alcance</th>
+        <th>Flujo</th>
+        <th>Criticidad</th>
+        <th>Descripción</th>
+        <th>Creado el</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="componentName(row.originComponentId)">{{ componentName(row.originComponentId) }}</td>
+        <td [title]="componentName(row.targetComponentId)">{{ componentName(row.targetComponentId) }}</td>
+        <td [title]="dependencyTypeName(row.dependencyTypeId)">{{ dependencyTypeName(row.dependencyTypeId) }}</td>
+        <td [title]="labelForScope(row.dependencyScope)">{{ labelForScope(row.dependencyScope) }}</td>
+        <td [title]="labelForFlowTipe(row.flowTipe)">{{ labelForFlowTipe(row.flowTipe) }}</td>
+        <td [title]="labelForCriticality(row.criticality)">{{ labelForCriticality(row.criticality) }}</td>
+        <td [title]="row.description || ''">{{ row.description || '—' }}</td>
+        <td class="catalog-when" [title]="row.createdAt || ''">{{ row.createdAt || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar dependencia ' + componentName(row.originComponentId) + ' a ' + componentName(row.targetComponentId)"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="9">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando dependencias…" />
+          } @else if (loadError()) {
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
+          } @else if (hasActiveFilters()) {
+            <app-catalog-state
+              heading="No encontramos resultados"
+              detail="Prueba ajustando origen, destino, tipo o la búsqueda."
+            />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea la primera dependencia para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Crear registro
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar dependencia' : 'Crear dependencia'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">dependency</span>
-          <h2>{{ isEditing() ? 'Editar dependencia' : 'Nueva dependencia' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza el origen, destino, tipo y alcance de la relación.'
-                : 'Define el origen, destino, tipo y alcance de la relación.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(48rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar dependencia' : 'Nueva dependencia' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza el origen, destino, tipo y alcance de la relación.'
+        : 'Define el origen, destino, tipo y alcance de la relación.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="field-originComponentId">Componente origen <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-originComponentId"
+          [options]="originComponentOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText,group"
+          filterPlaceholder="Buscar componente…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un componente"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.originComponentId"
+          (ngModelChange)="onOriginComponentIdChange($event)"
+          name="originComponentId"
+          required
+        />
       </div>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="field-originComponentId">Componente origen <i>*</i></label>
-            <app-searchable-select
-              id="field-originComponentId"
-              name="originComponentId"
-              [options]="originComponentOptions()"
-              placeholder="Selecciona un componente"
-              [ngModel]="form.originComponentId"
-              (ngModelChange)="onOriginComponentIdChange($event)"
-              required
-            />
-          </div>
+      <div class="catalog-field">
+        <label for="field-targetComponentId">Componente destino <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-targetComponentId"
+          [options]="targetComponentOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText,group"
+          filterPlaceholder="Buscar componente…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un componente"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.targetComponentId"
+          (ngModelChange)="onTargetComponentIdChange($event)"
+          name="targetComponentId"
+          required
+        />
+        <small class="catalog-field-hint">Debe ser distinto del componente origen.</small>
+      </div>
 
-          <div class="form-field">
-            <label for="field-targetComponentId">Componente destino <i>*</i></label>
-            <app-searchable-select
-              id="field-targetComponentId"
-              name="targetComponentId"
-              [options]="targetComponentOptions()"
-              placeholder="Selecciona un componente"
-              [ngModel]="form.targetComponentId"
-              (ngModelChange)="onTargetComponentIdChange($event)"
-              required
-            />
-            <small class="field-hint">Debe ser distinto del componente origen.</small>
-          </div>
+      <div class="catalog-field">
+        <label for="field-dependencyTypeId">Tipo de dependencia <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-dependencyTypeId"
+          [options]="dependencyTypeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar tipo…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona un tipo"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.dependencyTypeId"
+          (ngModelChange)="onDependencyTypeIdChange($event)"
+          name="dependencyTypeId"
+          required
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-dependencyTypeId">Tipo de dependencia <i>*</i></label>
-            <app-searchable-select
-              id="field-dependencyTypeId"
-              name="dependencyTypeId"
-              [options]="dependencyTypeOptions()"
-              placeholder="Selecciona un tipo"
-              [ngModel]="form.dependencyTypeId"
-              (ngModelChange)="onDependencyTypeIdChange($event)"
-              required
-            />
-          </div>
+      <div class="catalog-field">
+        <label for="field-dependencyScope">Alcance <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-dependencyScope"
+          [options]="scopeOptions"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          [(ngModel)]="form.dependencyScope"
+          name="dependencyScope"
+          required
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-dependencyScope">Alcance <i>*</i></label>
-            <select
-              id="field-dependencyScope"
-              name="dependencyScope"
-              [(ngModel)]="form.dependencyScope"
-              required
-            >
-              @for (option of scopeOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field">
+        <label for="field-flowTipe">Flujo <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-flowTipe"
+          [options]="flowTipeOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecciona un flujo"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.flowTipe || null"
+          (ngModelChange)="form.flowTipe = $event || ''"
+          name="flowTipe"
+          required
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-flowTipe">Flujo <i>*</i></label>
-            <select
-              id="field-flowTipe"
-              name="flowTipe"
-              [(ngModel)]="form.flowTipe"
-              required
-            >
-              <option value="">Selecciona un flujo</option>
-              @for (option of flowTipeOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field">
+        <label for="field-criticality">Criticidad</label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-criticality"
+          [options]="criticalityOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Sin definir"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.criticality || null"
+          (ngModelChange)="form.criticality = $event || ''"
+          name="criticality"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-criticality">Criticidad</label>
-            <select id="field-criticality" name="criticality" [(ngModel)]="form.criticality">
-              <option value="">Sin definir</option>
-              @for (option of criticalityOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field is-wide">
+        <label for="field-description">Descripción</label>
+        <textarea
+          pTextarea pSize="small" fluid
+          id="field-description"
+          name="description"
+          [(ngModel)]="form.description"
+          rows="3"
+          placeholder="Describe la relación entre origen y destino"
+          autocomplete="off"
+        ></textarea>
+      </div>
+    </div>
 
-          <div class="form-field full-width">
-            <label for="field-description">Descripción</label>
-            <textarea
-              id="field-description"
-              name="description"
-              [(ngModel)]="form.description"
-              rows="3"
-              placeholder="Describe la relación entre origen y destino"
-            ></textarea>
-          </div>
-        </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
 
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

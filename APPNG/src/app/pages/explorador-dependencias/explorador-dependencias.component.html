@@ -1,25 +1,23 @@
-<div class="explorer-heading">
-  <div>
-    <div class="explorer-breadcrumbs"><a routerLink="/dashboard">Inicio</a><span>/</span><strong>{{ diagramMode ? 'Arquitectura' : 'Explorar dependencias' }}</strong></div>
-    <span class="explorer-eyebrow">ARQUITECTURA CONECTADA</span>
-    <h1>{{ diagramMode ? 'Arquitectura' : 'Explorador de dependencias' }}</h1>
-    <p>Selecciona un componente y navega su árbol de dependencias salientes.</p>
-  </div>
-  <div class="demo-badge"><i></i> Datos de demostración</div>
-</div>
+<app-catalog-header
+  [title]="diagramMode ? 'Arquitectura' : 'Explorador de dependencias'"
+  description="Selecciona un componente y navega su árbol de dependencias salientes."
+  [icon]="diagramMode ? 'architecture' : 'explore'"
+/>
 
-<section class="explorer-toolbar">
-  <label for="component-selector">Componente inicial</label>
-  <app-searchable-select
-    id="component-selector"
-    name="componentSelector"
-    [options]="componentOptions()"
-    [placeholder]="loadingComponents ? 'Cargando componentes...' : 'Selecciona un componente del catálogo'"
-    [ngModel]="selectedId || null"
-    (ngModelChange)="onComponentSelected($event)"
-    [disabled]="loadingComponents"
-  />
-  <div class="direction-note"><span>↘</span> Origen → proveedor / destino</div>
+<section class="explorer-toolbar" aria-label="Componente inicial">
+  <div class="catalog-field explorer-field-component">
+    <label for="component-selector">Componente inicial</label>
+    <app-searchable-select
+      id="component-selector"
+      name="componentSelector"
+      [options]="componentOptions()"
+      [placeholder]="loadingComponents ? 'Cargando componentes...' : 'Selecciona un componente del catálogo'"
+      [ngModel]="selectedId || null"
+      (ngModelChange)="onComponentSelected($event)"
+      [disabled]="loadingComponents"
+    />
+  </div>
+  <p class="explorer-direction"><span aria-hidden="true">↘</span> Origen → proveedor / destino</p>
 </section>
 
 <section class="explorer-canvas"
@@ -119,11 +117,10 @@
       </div>
     }
   } @else {
-    <div class="explorer-empty">
-      <div class="empty-graphic"><span>▣</span><i></i><b></b><em></em></div>
-      <h2>Comienza por elegir un componente</h2>
-      <p>El árbol se construirá al seleccionar el componente inicial y expandir sus tarjetas.</p>
-    </div>
+    <app-catalog-state
+      heading="Comienza por elegir un componente"
+      detail="El árbol se construirá al seleccionar el componente inicial y expandir sus tarjetas."
+    />
   }
   @if (diagramMode && diagramLoading) {
     <div class="diagram-loading-overlay" role="status" aria-live="polite">

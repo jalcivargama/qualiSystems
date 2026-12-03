@@ -1,0 +1,7 @@
+<div class="catalog-state" [attr.role]="alert() ? 'alert' : null">
+  <strong>{{ heading() }}</strong>
+  @if (detail()) {
+    <span>{{ detail() }}</span>
+  }
+  <ng-content />
+</div>

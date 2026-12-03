@@ -1,239 +1,247 @@
-﻿<div class="page-heading">
-  <div>
-    <div class="breadcrumbs">
-      <a routerLink="/dashboard">Workspace</a><span>/</span>
-      <a routerLink="/catalogos/data_flow">Catálogos</a><span>/</span>
-      <strong>Flujos de datos</strong>
-    </div>
-    <h1>Flujos de datos</h1>
-    <p>Datos intercambiados, periodicidad, sensibilidad y formato.</p>
-  </div>
-  <button class="primary-button" type="button" (click)="openCreate()"><span>＋</span> Nuevo registro</button>
-</div>
+﻿<app-catalog-header
+  title="Flujos de datos"
+  description="Datos intercambiados, periodicidad, sensibilidad y formato."
+  icon="flows"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
 
-<div class="catalog-toolbar">
-  <div class="catalog-count">
-    <span class="table-icon">▤</span>
-    <strong>Flujos de datos</strong>
-    <span class="record-count">{{ filteredRows().length }} registros</span>
-  </div>
-  <div class="toolbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar registros..."
-        aria-label="Buscar registros"
-      />
-      <kbd>⌘ K</kbd>
-    </label>
-    <button class="filter-button" type="button" (click)="clearSearch()"><span>☷</span> Limpiar</button>
-  </div>
-</div>
-
-<section class="table-card">
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Dependencia</th>
-          <th>Dato intercambiado</th>
-          <th>Periodicidad</th>
-          <th>Sensibilidad</th>
-          <th>Formato</th>
-          <th>Descripción</th>
-          <th class="actions-header">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (loading()) {
-          <tr>
-            <td class="empty-cell" colspan="8">
-              <strong>Cargando flujos de datos...</strong>
-            </td>
-          </tr>
-        } @else {
-          @for (row of filteredRows(); track row._rowId) {
-            <tr>
-              <td [title]="row.dataFlowId">{{ row.dataFlowId || '—' }}</td>
-              <td [title]="dependencyLabel(row.dependencyId)">{{ dependencyLabel(row.dependencyId) }}</td>
-              <td [title]="row.dataName || ''">{{ row.dataName || '—' }}</td>
-              <td [title]="row.periodicity || ''">{{ row.periodicity || '—' }}</td>
-              <td [title]="labelForSensitivity(row.sensitivity)">{{ labelForSensitivity(row.sensitivity) }}</td>
-              <td [title]="row.dataFormat || ''">{{ row.dataFormat || '—' }}</td>
-              <td [title]="row.description || ''">{{ row.description || '—' }}</td>
-              <td class="row-actions">
-                <button
-                  type="button"
-                  class="row-action edit-action"
-                  (click)="openEdit(row)"
-                  [attr.aria-label]="'Editar ' + (row.dataName || row.dataFlowId)"
-                  title="Editar"
-                >
-                  ✎
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty-cell" colspan="8">
-                <span class="empty-illustration">▤</span>
-                <strong>{{ searchTerm() ? 'No encontramos resultados' : 'Sin registros' }}</strong>
-                <small>
-                  {{
-                    searchTerm()
-                      ? 'Prueba con otro término de búsqueda.'
-                      : 'Crea el primer flujo de datos para comenzar.'
-                  }}
-                </small>
-                @if (!searchTerm()) {
-                  <button class="text-create" type="button" (click)="openCreate()">＋ Crear registro</button>
-                }
-              </td>
-            </tr>
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '64rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Dependencia</th>
+        <th>Dato intercambiado</th>
+        <th>Periodicidad</th>
+        <th>Sensibilidad</th>
+        <th>Formato</th>
+        <th>Descripción</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="dependencyLabel(row.dependencyId)">{{ dependencyLabel(row.dependencyId) }}</td>
+        <td [title]="row.dataName || ''">{{ row.dataName || '—' }}</td>
+        <td [title]="row.periodicity || ''">{{ row.periodicity || '—' }}</td>
+        <td [title]="labelForSensitivity(row.sensitivity)">{{ labelForSensitivity(row.sensitivity) }}</td>
+        <td [title]="row.dataFormat || ''">{{ row.dataFormat || '—' }}</td>
+        <td [title]="row.description || ''">{{ row.description || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + (row.dataName || 'flujo de datos')"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando flujos de datos…" />
+          } @else if (loadError()) {
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
+          } @else if (searchTerm()) {
+            <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+          } @else {
+            <app-catalog-state heading="Sin registros" detail="Crea el primer flujo de datos para comenzar.">
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Crear registro
+              </button>
+            </app-catalog-state>
           }
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="table-footer">
-    <span>Mostrando <strong>{{ filteredRows().length }}</strong> de <strong>{{ rows().length }}</strong> registros</span>
-  </div>
-</section>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
 
-@if (modalOpen()) {
-  <div class="modal-backdrop">
-    <section
-      class="record-modal"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="isEditing() ? 'Editar flujo de datos' : 'Crear flujo de datos'"
-    >
-      <div class="modal-heading">
-        <div>
-          <span class="panel-kicker">data_flow</span>
-          <h2>{{ isEditing() ? 'Editar flujo de datos' : 'Nuevo flujo de datos' }}</h2>
-          <p>
-            {{
-              isEditing()
-                ? 'Actualiza la dependencia y los datos del flujo.'
-                : 'Asocia el flujo a una dependencia y describe el dato intercambiado.'
-            }}
-          </p>
-        </div>
-        <button class="modal-close" type="button" aria-label="Cerrar" (click)="closeModal()">×</button>
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting()"
+  [closeOnEscape]="!saving() && !deleting()"
+  appendTo="body"
+  [style]="{ width: 'min(48rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar flujo de datos' : 'Nuevo flujo de datos' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza la dependencia y los datos del flujo.'
+        : 'Asocia el flujo a una dependencia y describe el dato intercambiado.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form">
+      <div class="catalog-field is-wide">
+        <label for="field-dependencyId">Dependencia <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-dependencyId"
+          [options]="dependencyOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label,searchText"
+          filterPlaceholder="Buscar dependencia…"
+          emptyFilterMessage="Sin coincidencias"
+          placeholder="Selecciona una dependencia"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.dependencyId"
+          (ngModelChange)="onDependencyIdChange($event)"
+          name="dependencyId"
+          required
+        />
       </div>
 
-      <form (ngSubmit)="save()">
-        <div class="form-grid">
-          <div class="form-field full-width">
-            <label for="field-dependencyId">Dependencia <i>*</i></label>
-            <app-searchable-select
-              id="field-dependencyId"
-              name="dependencyId"
-              [options]="dependencyOptions()"
-              placeholder="Selecciona una dependencia"
-              [ngModel]="form.dependencyId"
-              (ngModelChange)="onDependencyIdChange($event)"
-              required
-            />
-          </div>
+      <div class="catalog-field is-wide">
+        <label for="field-dataName">Dato intercambiado <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText pSize="small" fluid
+          id="field-dataName"
+          name="dataName"
+          type="text"
+          [(ngModel)]="form.dataName"
+          required
+          maxlength="200"
+          placeholder="Ej. Movimientos de inventario"
+          autocomplete="off"
+        />
+      </div>
 
-          <div class="form-field full-width">
-            <label for="field-dataName">Dato intercambiado <i>*</i></label>
-            <input
-              id="field-dataName"
-              name="dataName"
-              type="text"
-              [(ngModel)]="form.dataName"
-              required
-              maxlength="200"
-              placeholder="Ej. Movimientos de inventario"
-            />
-          </div>
+      <div class="catalog-field">
+        <label for="field-periodicity">Periodicidad</label>
+        <input
+          pInputText pSize="small" fluid
+          id="field-periodicity"
+          name="periodicity"
+          type="text"
+          [(ngModel)]="form.periodicity"
+          maxlength="100"
+          placeholder="Ej. Diaria"
+          autocomplete="off"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-periodicity">Periodicidad</label>
-            <input
-              id="field-periodicity"
-              name="periodicity"
-              type="text"
-              [(ngModel)]="form.periodicity"
-              maxlength="100"
-              placeholder="Ej. Diaria"
-            />
-          </div>
+      <div class="catalog-field">
+        <label for="field-sensitivity">Sensibilidad</label>
+        <p-select size="small" [fluid]="true"
+          inputId="field-sensitivity"
+          [options]="sensitivityOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Sin definir"
+          appendTo="body"
+          [showClear]="true"
+          [ngModel]="form.sensitivity || null"
+          (ngModelChange)="form.sensitivity = $event || ''"
+          name="sensitivity"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-sensitivity">Sensibilidad</label>
-            <select id="field-sensitivity" name="sensitivity" [(ngModel)]="form.sensitivity">
-              <option value="">Sin definir</option>
-              @for (option of sensitivityOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
-              }
-            </select>
-          </div>
+      <div class="catalog-field">
+        <label for="field-dataFormat">Formato</label>
+        <input
+          pInputText pSize="small" fluid
+          id="field-dataFormat"
+          name="dataFormat"
+          type="text"
+          [(ngModel)]="form.dataFormat"
+          maxlength="100"
+          placeholder="Ej. JSON"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
 
-          <div class="form-field">
-            <label for="field-dataFormat">Formato</label>
-            <input
-              id="field-dataFormat"
-              name="dataFormat"
-              type="text"
-              [(ngModel)]="form.dataFormat"
-              maxlength="100"
-              placeholder="Ej. JSON"
-            />
-          </div>
+      <div class="catalog-field is-wide">
+        <label for="field-description">Descripción</label>
+        <textarea
+          pTextarea pSize="small" fluid
+          id="field-description"
+          name="description"
+          [(ngModel)]="form.description"
+          rows="3"
+          placeholder="Describe el flujo de datos"
+          autocomplete="off"
+        ></textarea>
+      </div>
+    </div>
 
-          <div class="form-field full-width">
-            <label for="field-description">Descripción</label>
-            <textarea
-              id="field-description"
-              name="description"
-              [(ngModel)]="form.description"
-              rows="3"
-              placeholder="Describe el flujo de datos"
-            ></textarea>
-          </div>
-        </div>
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
 
-        @if (formError()) {
-          <div class="error-banner" role="alert">{{ formError() }}</div>
-        }
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          [loading]="deleting()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+          size="small"
+          [disabled]="saving() || deleting() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
 
-        <div class="modal-actions" [class.has-delete]="isEditing()">
-          @if (isEditing()) {
-            <button
-              type="button"
-              class="danger-button"
-              (click)="deleteCurrent()"
-              [disabled]="saving() || deleting()"
-            >
-              {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-            </button>
-          }
-          <div class="modal-actions-right">
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="closeModal()"
-              [disabled]="saving() || deleting()"
-            >
-              Cancelar
-            </button>
-            <button type="submit" class="primary-button" [disabled]="saving() || deleting() || !canSubmit">
-              @if (saving()) {
-                {{ isEditing() ? 'Guardando...' : 'Creando...' }}
-              } @else {
-                {{ isEditing() ? 'Guardar cambios' : 'Crear registro' }}
-              }
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

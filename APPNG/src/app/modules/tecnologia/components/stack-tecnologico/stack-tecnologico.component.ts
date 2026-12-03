@@ -1,11 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
 import {
   CatalogComponent,
@@ -32,7 +40,20 @@ type ComponentTechnologyForm = {
 
 @Component({
   selector: 'app-stack-tecnologico',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './stack-tecnologico.component.html',
   styleUrl: './stack-tecnologico.component.css',
 })
@@ -41,6 +62,7 @@ export class StackTecnologicoComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly technologiesService = inject(TechnologiesService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly primaryOptions: { value: ActiveFlag; label: string }[] = [
     { value: 'Y', label: 'SÍ' },
@@ -128,6 +150,7 @@ export class StackTecnologicoComponent implements OnInit {
           this.categoryLabels[technology.category as TechnologyCategory] ??
           technology.category ??
           '',
+        searchText: technology.name?.trim() || '',
       })),
   );
 
@@ -235,10 +258,6 @@ export class StackTecnologicoComponent implements OnInit {
     return this.primaryLabels[value as ActiveFlag] ?? value;
   }
 
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   openCreate(): void {
     this.isEditing.set(false);
     this.form = this.emptyForm();
@@ -269,7 +288,12 @@ export class StackTecnologicoComponent implements OnInit {
     this.loadTechnologies();
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.selectedComponentId.set(null);
@@ -290,22 +314,32 @@ export class StackTecnologicoComponent implements OnInit {
     }
 
     const label = `${this.componentName(componentId)} / ${this.technologyName(technologyId)}`;
-    if (!window.confirm(`¿Eliminar la tecnología de componente "${label}"?`)) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: 'Eliminar tecnología de componente',
+      message: `¿Eliminar la tecnología de componente "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
 
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.componentTechnologiesService.deleteComponentTechnology(componentId, technologyId).subscribe({
-      next: () => {
-        this.toastService.success('Tecnología de componente eliminada correctamente');
-        this.closeModal();
-        this.loadComponentTechnologies();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+        this.componentTechnologiesService
+          .deleteComponentTechnology(componentId, technologyId)
+          .subscribe({
+            next: () => {
+              this.toastService.success('Tecnología de componente eliminada correctamente');
+              this.deleting.set(false);
+              this.closeModal();
+              this.loadComponentTechnologies();
+            },
+            error: (error: HttpErrorResponse) => {
+              this.deleting.set(false);
+              this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+            },
+          });
       },
     });
   }
@@ -347,6 +381,7 @@ export class StackTecnologicoComponent implements OnInit {
         .subscribe({
           next: () => {
             this.toastService.success('Tecnología de componente actualizada correctamente');
+            this.saving.set(false);
             this.closeModal();
             this.loadComponentTechnologies();
           },
@@ -375,6 +410,7 @@ export class StackTecnologicoComponent implements OnInit {
       .subscribe({
         next: () => {
           this.toastService.success('Stack tecnológico creado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadComponentTechnologies();
         },
