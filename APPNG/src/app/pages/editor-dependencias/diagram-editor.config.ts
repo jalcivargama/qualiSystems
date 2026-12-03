@@ -1,11 +1,29 @@
-import { configureShortcuts, type NgDiagramConfig } from 'ng-diagram';
+import {
+  configureShortcuts,
+  type LinkingConfig,
+  type NgDiagramConfig,
+} from 'ng-diagram';
 
 /**
  * Configuración propia del Editor de Dependencias.
  * Independiente de `createDiagramViewerConfig` (Diagrama de Arquitectura).
- * En esta fase el lienzo es solo visual: sin linking ni borrado.
  */
-export function createDiagramEditorConfig(overrides: NgDiagramConfig = {}): NgDiagramConfig {
+export function createDiagramEditorConfig(
+  overrides: NgDiagramConfig = {},
+  linkingOverrides: Partial<LinkingConfig> = {},
+): NgDiagramConfig {
+  const linking: Partial<LinkingConfig> = {
+    validateConnection: (source, _sourcePort, target) => {
+      if (!source || !target) return false;
+      if (source.id === target.id) return false;
+      return true;
+    },
+    defaultRelinkable: false,
+    ...linkingOverrides,
+  };
+
+  const { linking: _ignoredLinking, ...restOverrides } = overrides;
+
   return {
     hideWatermark: true,
     nodeDraggingEnabled: true,
@@ -19,10 +37,6 @@ export function createDiagramEditorConfig(overrides: NgDiagramConfig = {}): NgDi
         maxCornerRadius: 6,
       },
     },
-    linking: {
-      validateConnection: () => false,
-      defaultRelinkable: false,
-    },
     shortcuts: configureShortcuts([
       { actionName: 'deleteSelection', bindings: [] },
       { actionName: 'cut', bindings: [] },
@@ -34,6 +48,7 @@ export function createDiagramEditorConfig(overrides: NgDiagramConfig = {}): NgDi
       max: 2.5,
       zoomToFit: { onInit: false, padding: 48 },
     },
-    ...overrides,
+    ...restOverrides,
+    linking,
   };
 }

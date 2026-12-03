@@ -4,7 +4,7 @@ import type { ComponentType } from '../../modules/catalogo-principal/components/
 /** Clave de plantilla propia del editor (no reutiliza el visor de arquitectura). */
 export const EDITOR_NODE_TYPE = 'qsEditorComponent';
 
-export const EDITOR_NODE_SIZE = { width: 228, height: 64 } as const;
+export const EDITOR_NODE_SIZE = { width: 248, height: 64 } as const;
 
 /** Datos del nodo / ítem de paleta. `label` cumple el contrato de ng-diagram. */
 export interface EditorNodeData extends BasePaletteItemData {

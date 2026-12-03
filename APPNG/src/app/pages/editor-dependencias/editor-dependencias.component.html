@@ -7,7 +7,10 @@
     [countText]="catalogCountText()"
   />
 
-  <div class="editor-workspace">
+  <div
+    class="editor-workspace"
+    [class.editor-workspace--panel]="workspacePanelOpen()"
+  >
     <aside class="editor-catalog" aria-label="Catálogo de componentes">
       <div class="editor-catalog-head">
         <h2>Componentes</h2>
@@ -148,8 +151,12 @@
           [model]="model()"
           [config]="config"
           [nodeTemplateMap]="nodeTemplateMap"
+          [edgeTemplateMap]="edgeTemplateMap"
           (diagramInit)="onDiagramInit()"
           (paletteItemDropped)="onPaletteItemDropped($event)"
+          (selectionMoved)="onSelectionMoved($event)"
+          (edgeDrawEnded)="onEdgeDrawEnded($event)"
+          (selectionChanged)="onSelectionChanged($event)"
         >
           <ng-diagram-background type="dots" />
         </ng-diagram>
@@ -165,5 +172,23 @@
         </div>
       }
     </div>
+
+    @if (workspacePanelOpen() && panelContext(); as ctx) {
+      <app-editor-property-panel
+        [context]="ctx"
+        [form]="propertyForm()"
+        [dependencyTypes]="dependencyTypes()"
+        [formError]="formError()"
+        [saving]="saving()"
+        [deleting]="deleting()"
+        (formChange)="onPropertyFormChange($event)"
+        (flowChange)="onFlowPreview($event)"
+        (cancel)="onCancelProperties()"
+        (save)="onSaveProperties()"
+        (remove)="onDeleteProperties()"
+      />
+    }
   </div>
+
+  <p-confirmDialog />
 </section>

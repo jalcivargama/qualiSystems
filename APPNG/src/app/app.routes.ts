@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, type CanDeactivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../environments/environment';
@@ -32,6 +32,10 @@ const requireSession = () => {
   if (auth.hasSession()) return true;
   return inject(Router).createUrlTree(['/login']);
 };
+
+const editorDependenciasCanDeactivate: CanDeactivateFn<EditorDependenciasComponent> = (
+  component,
+) => component.confirmLeave();
 
 /** PoC de diagramación: solo en builds no productivos y con sesión activa. */
 const diagramPocRoutes: Routes = environment.production
@@ -72,7 +76,11 @@ export const routes: Routes = [
       { path: 'catalogos/component_technology', component: StackTecnologicoComponent },
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },
       { path: 'catalogos/dependency', component: DependenciasComponent },
-      { path: 'editor-dependencias', component: EditorDependenciasComponent },
+      {
+        path: 'editor-dependencias',
+        component: EditorDependenciasComponent,
+        canDeactivate: [editorDependenciasCanDeactivate],
+      },
       { path: 'catalogos/data_flow', component: FlujosDeDatosComponent },
       ...diagramPocRoutes,
     ],
