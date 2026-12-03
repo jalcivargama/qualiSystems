@@ -2,20 +2,30 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   initializeModel,
   NgDiagramBackgroundComponent,
   NgDiagramComponent,
+  NgDiagramModelService,
+  NgDiagramNodeTemplateMap,
+  NgDiagramPaletteItemComponent,
+  NgDiagramPaletteItemPreviewComponent,
+  NgDiagramSelectionService,
+  NgDiagramViewportService,
+  type PaletteItemDroppedEvent,
 } from 'ng-diagram';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
+import { NavIconComponent } from '../../layout/nav-icon.component';
 import { ComponentsService } from '../../modules/catalogo-principal/components/componentes/components.service';
 import {
   type CatalogComponent,
@@ -24,15 +34,25 @@ import {
 import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../shared/catalog/catalog-state.component';
 import { provideDiagramEngine } from '../../shared/diagram/diagram.providers';
-import { NavIconComponent } from '../../layout/nav-icon.component';
 import { createDiagramEditorConfig } from './diagram-editor.config';
+import { EditorCanvasSession } from './editor-canvas-session.service';
+import {
+  EDITOR_COMPONENT_TYPE_LABELS,
+  EDITOR_COMPONENT_TYPE_OPTIONS,
+  editorDisplayAcronym,
+  editorTypeIcon,
+  editorTypeLabel,
+} from './editor-component-type';
+import {
+  buildEditorPaletteItem,
+  EDITOR_NODE_SIZE,
+  EDITOR_NODE_TYPE,
+  type EditorNodeData,
+  type EditorPaletteItem,
+} from './editor-node.models';
+import { EditorComponentNodeComponent } from './nodes/editor-component-node.component';
 
 type CatalogViewState = 'loading' | 'ready' | 'error';
-
-interface ComponentTypeOption {
-  value: ComponentType | '';
-  label: string;
-}
 
 interface CatalogListItem {
   componentId: number;
@@ -42,35 +62,8 @@ interface CatalogListItem {
   typeLabel: string;
   icon: string;
   searchText: string;
+  paletteItem: EditorPaletteItem;
 }
-
-const COMPONENT_TYPE_OPTIONS: ComponentTypeOption[] = [
-  { value: '', label: 'Todos los tipos' },
-  { value: 'SYSTEM', label: 'SISTEMA' },
-  { value: 'API', label: 'API' },
-  { value: 'DATABASE', label: 'BASE DE DATOS' },
-  { value: 'INFRASTRUCTURE', label: 'INFRAESTRUCTURA' },
-  { value: 'EXTERNAL_SERVICE', label: 'SERVICIO EXTERNO' },
-  { value: 'MESSAGING', label: 'MENSAJERÍA' },
-];
-
-const COMPONENT_TYPE_LABELS: Record<ComponentType, string> = {
-  SYSTEM: 'SISTEMA',
-  API: 'API',
-  DATABASE: 'BASE DE DATOS',
-  INFRASTRUCTURE: 'INFRAESTRUCTURA',
-  EXTERNAL_SERVICE: 'SERVICIO EXTERNO',
-  MESSAGING: 'MENSAJERÍA',
-};
-
-const COMPONENT_TYPE_ICONS: Record<ComponentType, string> = {
-  SYSTEM: 'systems',
-  API: 'apis',
-  DATABASE: 'databases',
-  INFRASTRUCTURE: 'infrastructure',
-  EXTERNAL_SERVICE: 'components',
-  MESSAGING: 'flows',
-};
 
 @Component({
   selector: 'app-editor-dependencias',
@@ -84,24 +77,36 @@ const COMPONENT_TYPE_ICONS: Record<ComponentType, string> = {
     Select,
     NgDiagramComponent,
     NgDiagramBackgroundComponent,
+    NgDiagramPaletteItemComponent,
+    NgDiagramPaletteItemPreviewComponent,
   ],
-  providers: [provideDiagramEngine()],
+  providers: [provideDiagramEngine(), EditorCanvasSession],
   templateUrl: './editor-dependencias.component.html',
   styleUrl: './editor-dependencias.component.css',
 })
 export class EditorDependenciasComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly modelService = inject(NgDiagramModelService);
+  private readonly selection = inject(NgDiagramSelectionService);
+  private readonly viewport = inject(NgDiagramViewportService);
+  readonly session = inject(EditorCanvasSession);
 
-  readonly componentTypeOptions = COMPONENT_TYPE_OPTIONS;
+  readonly componentTypeOptions = EDITOR_COMPONENT_TYPE_OPTIONS;
+  readonly nodeSize = EDITOR_NODE_SIZE;
   readonly config = createDiagramEditorConfig();
   readonly model = signal(initializeModel({ nodes: [], edges: [] }, this.injector));
+  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
+    [EDITOR_NODE_TYPE, EditorComponentNodeComponent],
+  ]);
 
   readonly catalogState = signal<CatalogViewState>('loading');
   readonly catalogError = signal('');
   readonly components = signal<CatalogListItem[]>([]);
   readonly searchTerm = signal('');
   readonly selectedType = signal<ComponentType | ''>('');
+  readonly diagramReady = signal(false);
 
   readonly filteredComponents = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
@@ -121,8 +126,29 @@ export class EditorDependenciasComponent implements OnInit {
     this.catalogState() === 'ready' ? this.components().length : null,
   );
 
+  readonly catalogCountText = computed(() => {
+    const count = this.catalogCount();
+    if (count === null) return null;
+    return count === 1 ? '1 componente disponible' : `${count} componentes disponibles`;
+  });
+
+  readonly canvasCountLabel = computed(() => {
+    const count = this.session.nodeCount();
+    return count === 1 ? '1 componente en el lienzo' : `${count} componentes en el lienzo`;
+  });
+
+  constructor() {
+    this.session.removeRequests$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((componentId) => {
+      void this.removeComponentFromCanvas(componentId);
+    });
+  }
+
   ngOnInit(): void {
     this.loadComponents();
+  }
+
+  onDiagramInit(): void {
+    this.diagramReady.set(true);
   }
 
   onSearchChange(value: string): void {
@@ -136,6 +162,47 @@ export class EditorDependenciasComponent implements OnInit {
   clearFilters(): void {
     this.searchTerm.set('');
     this.selectedType.set('');
+  }
+
+  async onPaletteItemDropped(event: PaletteItemDroppedEvent): Promise<void> {
+    const data = event.node.data as EditorNodeData;
+    const componentId = data?.componentId;
+    if (componentId == null || !Number.isFinite(componentId)) {
+      await this.modelService.deleteNodes([event.node.id]);
+      return;
+    }
+
+    const existingId = this.session.getNodeId(componentId);
+    if (existingId) {
+      await this.modelService.deleteNodes([event.node.id]);
+      await this.focusNode(existingId);
+      return;
+    }
+
+    this.session.registerNode(componentId, event.node.id);
+    await this.selection.select([event.node.id]);
+  }
+
+  async clearCanvas(): Promise<void> {
+    const ids = this.session.nodeIds();
+    this.session.clear();
+    if (ids.length === 0) return;
+    if (!this.diagramReady()) return;
+    await this.modelService.deleteNodes(ids);
+  }
+
+  private async removeComponentFromCanvas(componentId: number): Promise<void> {
+    const nodeId = this.session.getNodeId(componentId);
+    if (!nodeId) return;
+    this.session.unregisterNode(componentId);
+    if (!this.diagramReady()) return;
+    await this.modelService.deleteNodes([nodeId]);
+  }
+
+  private async focusNode(nodeId: string): Promise<void> {
+    if (!this.diagramReady()) return;
+    await this.selection.select([nodeId]);
+    await this.viewport.centerOnNode(nodeId);
   }
 
   private loadComponents(): void {
@@ -167,11 +234,12 @@ export class EditorDependenciasComponent implements OnInit {
     const componentType = String(row.componentType ?? '')
       .trim()
       .toUpperCase() as ComponentType;
-    if (!(componentType in COMPONENT_TYPE_LABELS)) return null;
+    if (!(componentType in EDITOR_COMPONENT_TYPE_LABELS)) return null;
 
     const name = String(row.name ?? '').trim() || 'Sin nombre';
-    const acronym = row.acronym?.trim() || null;
-    const typeLabel = COMPONENT_TYPE_LABELS[componentType];
+    const acronym = editorDisplayAcronym(name, row.acronym);
+    const typeLabel = editorTypeLabel(componentType);
+    const icon = editorTypeIcon(componentType);
 
     return {
       componentId,
@@ -179,8 +247,16 @@ export class EditorDependenciasComponent implements OnInit {
       acronym,
       componentType,
       typeLabel,
-      icon: COMPONENT_TYPE_ICONS[componentType],
-      searchText: `${name} ${acronym ?? ''} ${typeLabel}`.toLocaleLowerCase(),
+      icon,
+      searchText: `${name} ${row.acronym ?? ''} ${typeLabel}`.toLocaleLowerCase(),
+      paletteItem: buildEditorPaletteItem({
+        componentId,
+        name,
+        typeLabel,
+        componentType,
+        acronym,
+        icon,
+      }),
     };
   }
 

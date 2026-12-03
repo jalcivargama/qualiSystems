@@ -114,6 +114,10 @@
   gap: 2px;
 }
 
+.editor-catalog-slot {
+  min-width: 0;
+}
+
 .editor-catalog-item {
   display: flex;
   align-items: center;
@@ -123,6 +127,16 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
+  cursor: grab;
+}
+
+.editor-catalog-item:hover {
+  background: var(--wash);
+  border-color: var(--line);
+}
+
+.editor-catalog-item:active {
+  cursor: grabbing;
 }
 
 .editor-catalog-icon {
@@ -171,6 +185,7 @@
 
 .editor-catalog-copy {
   min-width: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -198,6 +213,96 @@
   text-overflow: ellipsis;
 }
 
+.editor-catalog-grip {
+  flex: none;
+  width: 16px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+.editor-catalog-grip svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.editor-catalog-item:hover .editor-catalog-grip {
+  color: var(--text-muted);
+}
+
+.editor-node-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.editor-node-preview__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--wash);
+  color: var(--text-muted);
+}
+
+.editor-node-preview__icon[data-type='SYSTEM'] {
+  background: var(--brand-primary-soft);
+  border-color: color-mix(in srgb, var(--brand-primary) 35%, var(--line));
+  color: var(--brand-primary-dark);
+}
+
+.editor-node-preview__icon[data-type='API'] {
+  background: var(--brand-secondary-soft);
+  border-color: color-mix(in srgb, var(--brand-secondary) 40%, var(--line));
+  color: var(--brand-secondary-dark);
+}
+
+.editor-node-preview__icon[data-type='DATABASE'] {
+  background: color-mix(in srgb, var(--status-info) 12%, #fff);
+  border-color: color-mix(in srgb, var(--status-info) 35%, var(--line));
+  color: color-mix(in srgb, var(--status-info) 70%, var(--text));
+}
+
+.editor-node-preview__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editor-node-preview__name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-node-preview__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .editor-canvas-wrap {
   position: relative;
   min-width: 0;
@@ -206,6 +311,50 @@
   border-radius: 8px;
   background: #fff;
   overflow: hidden;
+}
+
+.editor-canvas-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, #fff 92%, transparent);
+}
+
+.editor-canvas-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.editor-canvas-clear {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-canvas-clear:hover {
+  background: var(--wash);
+}
+
+.editor-canvas-clear:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 .editor-canvas {
@@ -233,6 +382,25 @@
   background: color-mix(in srgb, #fff 72%, transparent);
 }
 
+.editor-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+}
+
+.editor-empty-icon app-nav-icon,
+.editor-empty-icon ::ng-deep svg {
+  width: 20px;
+  height: 20px;
+}
+
 .editor-empty strong {
   font-size: 16px;
   font-weight: 700;
@@ -240,7 +408,7 @@
   color: var(--text);
 }
 
-.editor-empty span {
+.editor-empty span:not(.editor-empty-icon) {
   max-width: 28rem;
   font-size: 13px;
   line-height: 1.4;

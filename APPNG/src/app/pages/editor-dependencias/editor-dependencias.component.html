@@ -4,13 +4,14 @@
     description="Consulta y administra las relaciones entre componentes"
     icon="dependency-editor"
     [count]="catalogCount()"
+    [countText]="catalogCountText()"
   />
 
   <div class="editor-workspace">
     <aside class="editor-catalog" aria-label="Catálogo de componentes">
       <div class="editor-catalog-head">
         <h2>Componentes</h2>
-        <p>Busca y filtra los componentes registrados en el catálogo.</p>
+        <p>Arrastra un componente al lienzo para incorporarlo a la sesión.</p>
       </div>
 
       <div class="editor-catalog-filters">
@@ -72,28 +73,59 @@
         } @else {
           <ul class="editor-catalog-list" role="list">
             @for (item of filteredComponents(); track item.componentId) {
-              <li
-                class="editor-catalog-item"
-                [attr.data-component-id]="item.componentId"
-                [attr.data-component-type]="item.componentType"
-              >
-                <span
-                  class="editor-catalog-icon"
-                  [attr.data-type]="item.componentType"
-                  aria-hidden="true"
-                >
-                  <app-nav-icon [name]="item.icon" />
-                </span>
-                <span class="editor-catalog-copy">
-                  <span class="editor-catalog-name">{{ item.name }}</span>
-                  <span class="editor-catalog-meta">
-                    {{ item.typeLabel }}
-                    @if (item.acronym) {
-                      <span aria-hidden="true">·</span>
-                      <span>{{ item.acronym }}</span>
-                    }
-                  </span>
-                </span>
+              <li class="editor-catalog-slot">
+                <ng-diagram-palette-item [item]="item.paletteItem">
+                  <div
+                    class="editor-catalog-item"
+                    [attr.data-component-id]="item.componentId"
+                    [attr.data-component-type]="item.componentType"
+                  >
+                    <span
+                      class="editor-catalog-icon"
+                      [attr.data-type]="item.componentType"
+                      aria-hidden="true"
+                    >
+                      <app-nav-icon [name]="item.icon" />
+                    </span>
+                    <span class="editor-catalog-copy">
+                      <span class="editor-catalog-name">{{ item.name }}</span>
+                      <span class="editor-catalog-meta">
+                        {{ item.typeLabel }}
+                        @if (item.acronym) {
+                          <span aria-hidden="true">·</span>
+                          <span>{{ item.acronym }}</span>
+                        }
+                      </span>
+                    </span>
+                    <span class="editor-catalog-grip" aria-hidden="true" title="Arrastrar al lienzo">
+                      <svg viewBox="0 0 16 16" width="14" height="14">
+                        <path d="M5.5 3.5h.01M5.5 8h.01M5.5 12.5h.01M10.5 3.5h.01M10.5 8h.01M10.5 12.5h.01" />
+                      </svg>
+                    </span>
+                  </div>
+                  <ng-diagram-palette-item-preview>
+                    <div
+                      class="editor-node-preview"
+                      [attr.data-type]="item.componentType"
+                      [style.width.px]="nodeSize.width"
+                      [style.height.px]="nodeSize.height"
+                    >
+                      <span class="editor-node-preview__icon" [attr.data-type]="item.componentType">
+                        <app-nav-icon [name]="item.icon" />
+                      </span>
+                      <span class="editor-node-preview__copy">
+                        <span class="editor-node-preview__name">{{ item.name }}</span>
+                        <span class="editor-node-preview__meta">
+                          {{ item.typeLabel }}
+                          @if (item.acronym) {
+                            <span>·</span>
+                            <span>{{ item.acronym }}</span>
+                          }
+                        </span>
+                      </span>
+                    </div>
+                  </ng-diagram-palette-item-preview>
+                </ng-diagram-palette-item>
               </li>
             }
           </ul>
@@ -101,20 +133,37 @@
       </div>
     </aside>
 
-    <div
-      class="editor-canvas-wrap"
-      aria-label="Lienzo del editor de dependencias"
-    >
+    <div class="editor-canvas-wrap" aria-label="Lienzo del editor de dependencias">
+      @if (session.hasNodes()) {
+        <div class="editor-canvas-toolbar">
+          <span class="editor-canvas-count">{{ canvasCountLabel() }}</span>
+          <button class="editor-canvas-clear" type="button" (click)="clearCanvas()">
+            Limpiar lienzo
+          </button>
+        </div>
+      }
+
       <div class="editor-canvas">
-        <ng-diagram [model]="model()" [config]="config">
+        <ng-diagram
+          [model]="model()"
+          [config]="config"
+          [nodeTemplateMap]="nodeTemplateMap"
+          (diagramInit)="onDiagramInit()"
+          (paletteItemDropped)="onPaletteItemDropped($event)"
+        >
           <ng-diagram-background type="dots" />
         </ng-diagram>
       </div>
 
-      <div class="editor-empty" role="status">
-        <strong>Comienza a construir</strong>
-        <span>Arrastra un componente para visualizar o registrar sus dependencias.</span>
-      </div>
+      @if (!session.hasNodes()) {
+        <div class="editor-empty" role="status">
+          <span class="editor-empty-icon" aria-hidden="true">
+            <app-nav-icon name="dependency-editor" />
+          </span>
+          <strong>Comienza a construir</strong>
+          <span>Arrastra un componente para visualizar o registrar sus dependencias.</span>
+        </div>
+      }
     </div>
   </div>
 </section>
