@@ -1,0 +1,124 @@
+<div class="diagram-toolbar" role="toolbar" aria-label="Navegación del diagrama">
+  <div class="diagram-toolbar__nav">
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      class="diagram-icon-btn"
+      [disabled]="!ready()"
+      pTooltip="Acercar"
+      tooltipPosition="bottom"
+      aria-label="Acercar"
+      (click)="zoomIn()"
+    >
+      <svg
+        pButtonIcon
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6.8 3a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10.2 10.2 13.5 13.5" />
+        <path d="M6.8 4.8v4M4.8 6.8h4" />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      class="diagram-icon-btn"
+      [disabled]="!ready()"
+      pTooltip="Alejar"
+      tooltipPosition="bottom"
+      aria-label="Alejar"
+      (click)="zoomOut()"
+    >
+      <svg
+        pButtonIcon
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6.8 3a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10.2 10.2 13.5 13.5" />
+        <path d="M4.8 6.8h4" />
+      </svg>
+    </button>
+
+    <span class="diagram-zoom" aria-live="polite">{{ zoomPercent() }}%</span>
+
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      [disabled]="!ready()"
+      pTooltip="Ajustar diagrama al área visible"
+      tooltipPosition="bottom"
+      (click)="zoomToFit()"
+    >
+      <svg
+        pButtonIcon
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M2.4 5.2V2.4h2.8M10.8 2.4h2.8v2.8M13.6 10.8v2.8h-2.8M5.2 13.6H2.4v-2.8" />
+      </svg>
+      <span pButtonLabel>Ajustar vista</span>
+    </button>
+
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      [disabled]="!ready() || layoutBusy()"
+      [loading]="layoutBusy()"
+      pTooltip="Restablecer distribución automática"
+      tooltipPosition="bottom"
+      (click)="onReset()"
+    >
+      <svg
+        pButtonIcon
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M13.2 8A5.2 5.2 0 1 1 11.4 3.6M13.2 2.4v3.2h-3.2" />
+      </svg>
+      <span pButtonLabel>Restablecer</span>
+    </button>
+  </div>
+
+  <div class="diagram-toolbar__extra">
+    <ng-content />
+  </div>
+</div>

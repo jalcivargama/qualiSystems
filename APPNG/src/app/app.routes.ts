@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { environment } from '../environments/environment';
 import { AuthService } from './pages/login/auth.service';
 import { ShellComponent } from './layout/shell.component';
 import { LoginComponent } from './pages/login/login.component';
@@ -30,6 +31,17 @@ const requireSession = () => {
   return inject(Router).createUrlTree(['/login']);
 };
 
+/** PoC de diagramación: solo en builds no productivos y con sesión activa. */
+const diagramPocRoutes: Routes = environment.production
+  ? []
+  : [
+      {
+        path: 'diagram-poc',
+        loadComponent: () =>
+          import('./pages/diagram-poc/diagram-poc.component').then((m) => m.DiagramPocComponent),
+      },
+    ];
+
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
@@ -58,6 +70,7 @@ export const routes: Routes = [
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },
       { path: 'catalogos/dependency', component: DependenciasComponent },
       { path: 'catalogos/data_flow', component: FlujosDeDatosComponent },
+      ...diagramPocRoutes,
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

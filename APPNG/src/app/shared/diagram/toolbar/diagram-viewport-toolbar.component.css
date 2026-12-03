@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.diagram-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.diagram-toolbar__nav,
+.diagram-toolbar__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.diagram-zoom {
+  min-width: 3.25rem;
+  padding: 0 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+:host ::ng-deep .diagram-toolbar__nav .diagram-icon-btn.p-button {
+  width: 2rem;
+  min-width: 2rem;
+  padding: 0;
+  justify-content: center;
+}
+
+:host ::ng-deep .diagram-toolbar__nav .p-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+:host ::ng-deep .diagram-toolbar__nav .p-button-icon svg,
+:host ::ng-deep .diagram-toolbar__nav svg.p-button-icon {
+  display: block;
+  flex-shrink: 0;
+}
