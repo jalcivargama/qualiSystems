@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, type CanDeactivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../environments/environment';
@@ -25,12 +25,17 @@ import { TiposDeDependenciaComponent } from './modules/dependencias/components/t
 import { DependenciasComponent } from './modules/dependencias/components/dependencias/dependencias.component';
 import { FlujosDeDatosComponent } from './modules/dependencias/components/flujos-de-datos/flujos-de-datos.component';
 import { BusquedaComponentesComponent } from './pages/busqueda-componentes/busqueda-componentes.component';
+import { EditorDependenciasComponent } from './pages/editor-dependencias/editor-dependencias.component';
 
 const requireSession = () => {
   const auth = inject(AuthService);
   if (auth.hasSession()) return true;
   return inject(Router).createUrlTree(['/login']);
 };
+
+const editorDependenciasCanDeactivate: CanDeactivateFn<EditorDependenciasComponent> = (
+  component,
+) => component.confirmLeave();
 
 /** PoC de diagramación: solo en builds no productivos y con sesión activa. */
 const diagramPocRoutes: Routes = environment.production
@@ -71,6 +76,11 @@ export const routes: Routes = [
       { path: 'catalogos/component_technology', component: StackTecnologicoComponent },
       { path: 'catalogos/dependency_type', component: TiposDeDependenciaComponent },
       { path: 'catalogos/dependency', component: DependenciasComponent },
+      {
+        path: 'editor-dependencias',
+        component: EditorDependenciasComponent,
+        canDeactivate: [editorDependenciasCanDeactivate],
+      },
       { path: 'catalogos/data_flow', component: FlujosDeDatosComponent },
       ...diagramPocRoutes,
     ],

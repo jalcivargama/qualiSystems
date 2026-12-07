@@ -87,6 +87,7 @@ export class ShellComponent {
       icon: 'dependencies',
       items: [
         { label: 'Dependencias', route: '/catalogos/dependency', icon: 'dependencies' },
+        { label: 'Editor de dependencias', route: '/editor-dependencias', icon: 'dependency-editor' },
         { label: 'Flujos de datos', route: '/catalogos/data_flow', icon: 'flows' },
         { label: 'Despliegues', route: '/catalogos/system_deployment', icon: 'deployments' },
         { label: 'Responsables de sistemas', route: '/catalogos/system_responsibility', icon: 'owners' },
