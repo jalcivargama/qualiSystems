@@ -26,6 +26,10 @@ export class EditorCanvasSession {
   private readonly draftEdgeIdSignal = signal<string | null>(null);
   /** Impide que un GET en vuelo reincorpore dependencias ya eliminadas en la sesión. */
   private readonly deletedDependencyIds = signal(new Set<number>());
+  /** Nodos Group en el lienzo: groupId de negocio → nodeId. */
+  private readonly groupsById = signal(new Map<number, string>());
+  /** Pertenencia persistida conocida en sesión (fuente de verdad local tras sync). */
+  private readonly persistedGroupByComponentId = signal(new Map<number, number | null>());
 
   /** Generación global: limpia respuestas tardías tras clear. */
   private generation = 0;
@@ -34,8 +38,9 @@ export class EditorCanvasSession {
   readonly expandRequests$ = new Subject<number>();
 
   readonly nodeCount = computed(() => this.nodesByComponentId().size);
+  readonly groupCount = computed(() => this.groupsById().size);
   readonly edgeCount = computed(() => this.edgesByDependencyId().size);
-  readonly hasNodes = computed(() => this.nodeCount() > 0);
+  readonly hasNodes = computed(() => this.nodeCount() > 0 || this.groupCount() > 0);
   readonly draftEdgeId = this.draftEdgeIdSignal.asReadonly();
   readonly hasDraft = computed(() => this.draftEdgeIdSignal() != null);
 
@@ -60,6 +65,71 @@ export class EditorCanvasSession {
 
   nodeIds(): string[] {
     return [...this.nodesByComponentId().values()];
+  }
+
+  groupNodeIds(): string[] {
+    return [...this.groupsById().values()];
+  }
+
+  allDiagramNodeIds(): string[] {
+    return [...this.nodeIds(), ...this.groupNodeIds()];
+  }
+
+  hasGroup(groupId: number): boolean {
+    return this.groupsById().has(groupId);
+  }
+
+  getGroupNodeId(groupId: number): string | undefined {
+    return this.groupsById().get(groupId);
+  }
+
+  getGroupIdByNodeId(nodeId: string): number | undefined {
+    for (const [groupId, id] of this.groupsById()) {
+      if (id === nodeId) return groupId;
+    }
+    return undefined;
+  }
+
+  registerGroup(groupId: number, nodeId: string): void {
+    this.groupsById.update((current) => {
+      const next = new Map(current);
+      next.set(groupId, nodeId);
+      return next;
+    });
+  }
+
+  unregisterGroup(groupId: number): void {
+    this.groupsById.update((current) => {
+      if (!current.has(groupId)) return current;
+      const next = new Map(current);
+      next.delete(groupId);
+      return next;
+    });
+  }
+
+  getPersistedGroupId(componentId: number): number | null {
+    if (this.persistedGroupByComponentId().has(componentId)) {
+      return this.persistedGroupByComponentId().get(componentId) ?? null;
+    }
+    return null;
+  }
+
+  setPersistedGroupId(componentId: number, groupId: number | null): void {
+    this.persistedGroupByComponentId.update((current) => {
+      const next = new Map(current);
+      next.set(componentId, groupId);
+      return next;
+    });
+  }
+
+  clearPersistedGroupIds(componentIds: number[]): void {
+    this.persistedGroupByComponentId.update((current) => {
+      const next = new Map(current);
+      for (const componentId of componentIds) {
+        next.delete(componentId);
+      }
+      return next;
+    });
   }
 
   edgeIds(): string[] {
@@ -335,6 +405,8 @@ export class EditorCanvasSession {
     this.neighborhoodStatus.set(new Map());
     this.neighborhoodCache.set(new Map());
     this.deletedDependencyIds.set(new Set());
+    this.groupsById.set(new Map());
+    this.persistedGroupByComponentId.set(new Map());
     this.draftEdgeIdSignal.set(null);
   }
 }

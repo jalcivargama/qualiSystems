@@ -130,6 +130,114 @@ export class EditorNeighborhoodLoader {
     }
   }
 
+  /**
+   * Carga edges entre componentes ya presentes en el lienzo (o un subconjunto).
+   * No crea nodos nuevos ni expande el grafo externo.
+   */
+  async loadRelationsAmongPresent(
+    componentIds: number[],
+    catalog: CatalogLookup,
+  ): Promise<void> {
+    const uniqueIds = [...new Set(componentIds)].filter((id) => this.session.hasComponent(id));
+    if (uniqueIds.length === 0) return;
+
+    const present = new Set(uniqueIds);
+    const generation = this.session.snapshotGeneration();
+    const pairCounters = new Map<string, number>();
+    const edgesToAdd: Edge<EditorEdgeData>[] = [];
+    const edgeMeta = new Map<
+      string,
+      {
+        edgeId: string;
+        dependencyId: number;
+        originComponentId: number;
+        targetComponentId: number;
+        dependencyTypeId: number;
+      }
+    >();
+
+    for (const componentId of uniqueIds) {
+      if (this.session.isStale(generation)) return;
+
+      let dependencies = this.session.getCachedNeighborhood(componentId);
+      if (!dependencies) {
+        try {
+          const rows = await firstValueFrom(
+            this.dependenciesService.getDependenciesByComponentId(componentId),
+          );
+          dependencies = this.filterLiveDependencies(Array.isArray(rows) ? rows : []);
+          if (this.session.isStale(generation)) return;
+          this.session.setCachedNeighborhood(componentId, dependencies);
+        } catch {
+          continue;
+        }
+      }
+
+      for (const dependency of this.listDirectDependencies(componentId, dependencies)) {
+        const dependencyId = dependency.dependencyId;
+        if (dependencyId == null || !Number.isFinite(dependencyId)) continue;
+        if (this.session.isDependencyDeleted(dependencyId)) continue;
+        if (this.session.hasEdge(dependencyId)) continue;
+        if (edgeMeta.has(editorEdgeId(dependencyId))) continue;
+
+        const originId = Number(dependency.originComponentId);
+        const targetId = Number(dependency.targetComponentId);
+        if (!present.has(originId) || !present.has(targetId)) continue;
+        if (!this.session.hasComponent(originId) || !this.session.hasComponent(targetId)) continue;
+
+        const pairKey = `${Math.min(originId, targetId)}:${Math.max(originId, targetId)}`;
+        const parallelIndex = pairCounters.get(pairKey) ?? 0;
+        pairCounters.set(pairKey, parallelIndex + 1);
+        const style = parallelEdgeStyle(parallelIndex);
+        const flowTipe = toEditorFlowTipe(dependency.flowTipe);
+        const arrows = arrowheadsForFlowTipe(flowTipe);
+        const edgeId = editorEdgeId(dependencyId);
+        const sourceId = this.session.getNodeId(originId);
+        const targetNodeId = this.session.getNodeId(targetId);
+        if (!sourceId || !targetNodeId) continue;
+
+        edgesToAdd.push({
+          id: edgeId,
+          type: EDITOR_EDGE_TYPE,
+          source: sourceId,
+          target: targetNodeId,
+          sourcePort: style.sourcePort,
+          targetPort: style.targetPort,
+          routing: 'orthogonal',
+          ...arrows,
+          data: {
+            label: catalog.typeName(dependency.dependencyTypeId),
+            flowTipe,
+            labelPosition: style.labelPosition,
+            dependencyId,
+            dependencyTypeId: dependency.dependencyTypeId,
+            dependencyScope: dependency.dependencyScope ?? null,
+            criticality: dependency.criticality ?? null,
+            description: dependency.description ?? null,
+            status: 'persisted',
+          },
+        });
+        edgeMeta.set(edgeId, {
+          edgeId,
+          dependencyId,
+          originComponentId: originId,
+          targetComponentId: targetId,
+          dependencyTypeId: Number(dependency.dependencyTypeId),
+        });
+      }
+    }
+
+    if (this.session.isStale(generation) || edgesToAdd.length === 0) return;
+
+    for (const edge of edgesToAdd) {
+      const meta = edgeMeta.get(edge.id);
+      if (!meta || this.session.hasEdge(meta.dependencyId)) continue;
+      this.session.registerEdge(meta);
+    }
+
+    await this.modelService.addEdges(edgesToAdd);
+  }
+
   private emitOutcomeToast(outcome: NeighborhoodNotifyOutcome): void {
     if (outcome === 'empty') {
       this.toast.info('Sin dependencias');
@@ -320,6 +428,12 @@ export class EditorNeighborhoodLoader {
     for (const node of nodesToAdd) {
       if (!this.session.hasComponent(node.data.componentId)) {
         this.session.registerNode(node.data.componentId, node.id);
+        const catalogRow = catalog.getById(node.data.componentId);
+        const groupId = catalogRow?.groupId;
+        this.session.setPersistedGroupId(
+          node.data.componentId,
+          groupId != null && Number.isFinite(groupId) ? Number(groupId) : null,
+        );
       }
     }
     for (const edge of edgesToAdd) {
