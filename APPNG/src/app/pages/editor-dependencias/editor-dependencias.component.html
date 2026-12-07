@@ -219,10 +219,38 @@
     <div class="editor-canvas-wrap" aria-label="Lienzo del editor de dependencias">
       @if (session.hasNodes()) {
         <div class="editor-canvas-toolbar">
-          <span class="editor-canvas-count">{{ canvasCountLabel() }}</span>
-          <button class="editor-canvas-clear" type="button" (click)="clearCanvas()">
-            Limpiar lienzo
-          </button>
+          <div class="editor-canvas-toolbar__orientation catalog-field">
+            <label for="editor-orientation">Orientación</label>
+            <p-select
+              inputId="editor-orientation"
+              size="small"
+              [options]="orientationOptions"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="orientation()"
+              [disabled]="!diagramReady() || layoutBusy()"
+              (ngModelChange)="onOrientationChange($event)"
+              appendTo="body"
+              styleClass="editor-orientation-select"
+              panelStyleClass="catalog-filter-panel"
+            />
+          </div>
+
+          <app-diagram-viewport-toolbar
+            class="editor-viewport-toolbar"
+            [ready]="diagramReady()"
+            [layoutBusy]="layoutBusy()"
+            (reset)="onToolbarReset()"
+          >
+            <span class="editor-canvas-count">{{ canvasCountLabel() }}</span>
+            <button
+              type="button"
+              class="editor-canvas-clear"
+              (click)="clearCanvas()"
+            >
+              Limpiar lienzo
+            </button>
+          </app-diagram-viewport-toolbar>
         </div>
       }
 
@@ -235,6 +263,7 @@
           (diagramInit)="onDiagramInit()"
           (paletteItemDropped)="onPaletteItemDropped($event)"
           (selectionMoved)="onSelectionMoved($event)"
+          (nodeResizeEnded)="onNodeResizeEnded($event)"
           (edgeDrawEnded)="onEdgeDrawEnded($event)"
           (selectionChanged)="onSelectionChanged($event)"
           (groupMembershipChanged)="onGroupMembershipChanged($event)"

@@ -75,6 +75,10 @@ function componentNode(id: string, componentId: number): Node<EditorNodeData> {
       componentType: 'API',
       acronym: null,
       icon: 'apis',
+      external: false,
+      hasMore: true,
+      canRemove: true,
+      interactivePorts: true,
     },
   } as Node<EditorNodeData>;
 }

@@ -20,8 +20,8 @@ export type DiagramFlowTipe = 'O' | 'I' | 'B' | null;
 
 /** Datos de negocio/visual asociados a un nodo ng-diagram. */
 export interface DiagramNodeData {
-  /** Identificador de negocio del componente (puede repetirse en el Explorador). */
-  componentId: string;
+  /** Identificador de negocio del componente (string en Arquitectura; number en Editor). */
+  componentId: string | number;
   label: string;
   typeLabel: string;
   componentType: DiagramComponentType;
@@ -31,10 +31,16 @@ export interface DiagramNodeData {
   isRoot?: boolean;
   /** Detalle opcional para tooltip (p. ej. Arquitectura). No se muestra el id técnico. */
   tooltipLines?: string[];
-  /** Hay más dependencias por cargar (Arquitectura progresiva). */
+  /** Hay más dependencias por cargar (Arquitectura progresiva / Editor). */
   hasMore?: boolean;
   /** Carga de expansión en curso. */
   expandLoading?: boolean;
+  /** Error al expandir vecindad (Editor). */
+  expandError?: boolean;
+  /** Mostrar acción de quitar del lienzo (Editor). */
+  canRemove?: boolean;
+  /** Puertos interactivos para crear relaciones (Editor). */
+  interactivePorts?: boolean;
 }
 
 /** Datos asociados a una arista de dependencia. */
@@ -43,6 +49,12 @@ export interface DiagramEdgeData {
   flowTipe: DiagramFlowTipe;
   /** Posición relativa de la etiqueta sobre la arista (0–1). */
   labelPosition: number;
+  /** Índice entre aristas paralelas del mismo par (0-based). */
+  parallelIndex?: number;
+  /** Total de aristas paralelas del mismo par. */
+  parallelCount?: number;
+  /** Estado de edición (solo Editor). */
+  status?: 'persisted' | 'draft' | 'saving';
 }
 
 /** Entrada de nodo antes del mapeo a ng-diagram. */

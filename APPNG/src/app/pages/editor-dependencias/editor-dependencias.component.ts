@@ -31,6 +31,7 @@ import {
   type GroupMembershipChangedEvent,
   type LinkingConfig,
   type NgDiagramConfig,
+  type NodeResizeEndedEvent,
   type PaletteItemDroppedEvent,
   type Point,
   type SelectionChangedEvent,
@@ -59,13 +60,18 @@ import { DependencyTypesService } from '../../modules/dependencias/components/ti
 import type { DependencyType } from '../../modules/dependencias/components/tipos-de-dependencia/models/dependency-type.model';
 import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../shared/catalog/catalog-state.component';
+import { DeleteGroupDialogComponent } from '../../shared/catalog/delete-group-dialog/delete-group-dialog.component';
+import { DIAGRAM_NODE_EXPAND_HANDLER } from '../../shared/diagram/diagram-node-expand.token';
+import { DIAGRAM_NODE_REMOVE_HANDLER } from '../../shared/diagram/diagram-node-remove.token';
 import { provideDiagramEngine } from '../../shared/diagram/diagram.providers';
+import { DependencyEdgeComponent } from '../../shared/diagram/edges/dependency-edge.component';
+import { ensureEdgesFloatingAuto } from '../../shared/diagram/edges/floating-edges.utils';
+import type { DiagramLayoutDirection } from '../../shared/diagram/layout/diagram-layout.config';
 import { DiagramLayoutService } from '../../shared/diagram/layout/diagram-layout.service';
 import { arrowheadsForFlowTipe } from '../../shared/diagram/mapping/diagram-mapper';
-import { EditorComponentNodeComponent } from './components/editor-component-node/editor-component-node.component';
+import { ComponentShapeNodeComponent } from '../../shared/diagram/nodes/component-shape-node.component';
+import { DiagramViewportToolbarComponent } from '../../shared/diagram/toolbar/diagram-viewport-toolbar.component';
 import { EditorCreateGroupDialogComponent } from './components/editor-create-group-dialog/editor-create-group-dialog.component';
-import { DeleteGroupDialogComponent } from '../../shared/catalog/delete-group-dialog/delete-group-dialog.component';
-import { EditorDependencyEdgeComponent } from './components/editor-dependency-edge/editor-dependency-edge.component';
 import { EditorGroupNodeComponent } from './components/editor-group-node/editor-group-node.component';
 import {
   EditorGroupPanelComponent,
@@ -84,6 +90,7 @@ import {
   editorDisplayAcronym,
   editorTypeIcon,
   editorTypeLabel,
+  toDiagramComponentType,
 } from './models/editor-component-type';
 import {
   EDITOR_EDGE_TYPE,
@@ -111,8 +118,10 @@ import {
 } from './models/editor-node.models';
 import { EditorCanvasSession } from './services/editor-canvas-session.service';
 import { EditorGroupCanvasService } from './services/editor-group-canvas.service';
+import { EditorGroupLayoutService } from './services/editor-group-layout.service';
 import { EditorGroupMembershipService } from './services/editor-group-membership.service';
 import { EditorNeighborhoodLoader } from './services/editor-neighborhood.loader';
+import { refreshParallelEdgeStyles } from './services/editor-parallel-edges';
 
 type CatalogViewState = 'loading' | 'ready' | 'error';
 
@@ -171,6 +180,7 @@ function serializeForm(form: EditorPropertyForm): string {
     NgDiagramBackgroundComponent,
     NgDiagramPaletteItemComponent,
     NgDiagramPaletteItemPreviewComponent,
+    DiagramViewportToolbarComponent,
     EditorPropertyPanelComponent,
     EditorGroupPanelComponent,
     EditorCreateGroupDialogComponent,
@@ -182,7 +192,28 @@ function serializeForm(form: EditorPropertyForm): string {
     EditorNeighborhoodLoader,
     EditorGroupMembershipService,
     EditorGroupCanvasService,
+    EditorGroupLayoutService,
     ConfirmationService,
+    {
+      provide: DIAGRAM_NODE_EXPAND_HANDLER,
+      useFactory: (session: EditorCanvasSession) => ({
+        expandComponent: (componentId: string | number) => {
+          const id = Number(componentId);
+          if (Number.isFinite(id)) session.requestExpand(id);
+        },
+      }),
+      deps: [EditorCanvasSession],
+    },
+    {
+      provide: DIAGRAM_NODE_REMOVE_HANDLER,
+      useFactory: (session: EditorCanvasSession) => ({
+        removeComponent: (componentId: string | number) => {
+          const id = Number(componentId);
+          if (Number.isFinite(id)) session.requestRemove(id);
+        },
+      }),
+      deps: [EditorCanvasSession],
+    },
   ],
   templateUrl: './editor-dependencias.component.html',
   styleUrl: './editor-dependencias.component.css',
@@ -201,6 +232,7 @@ export class EditorDependenciasComponent implements OnInit {
   private readonly layoutService = inject(DiagramLayoutService);
   private readonly neighborhoodLoader = inject(EditorNeighborhoodLoader);
   private readonly groupCanvas = inject(EditorGroupCanvasService);
+  private readonly groupLayout = inject(EditorGroupLayoutService);
   private readonly membership = inject(EditorGroupMembershipService);
   private readonly toast = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
@@ -208,6 +240,12 @@ export class EditorDependenciasComponent implements OnInit {
 
   readonly componentTypeOptions = EDITOR_COMPONENT_TYPE_OPTIONS;
   readonly nodeSize = EDITOR_NODE_SIZE;
+  readonly orientation = signal<'vertical' | 'horizontal'>('vertical');
+  readonly orientationOptions = [
+    { label: 'Vertical', value: 'vertical' as const },
+    { label: 'Horizontal', value: 'horizontal' as const },
+  ];
+  readonly layoutBusy = signal(false);
 
   private readonly linking: Partial<LinkingConfig> = {
     validateConnection: (source, _sourcePort, target) => {
@@ -224,6 +262,7 @@ export class EditorDependenciasComponent implements OnInit {
       ...edge,
       type: EDITOR_EDGE_TYPE,
       routing: edge.routing ?? 'orthogonal',
+      sourcePort: undefined,
       sourceArrowhead: undefined,
       ...arrowheadsForFlowTipe('O'),
     }),
@@ -233,6 +272,8 @@ export class EditorDependenciasComponent implements OnInit {
         label: 'Nueva dependencia',
         flowTipe: 'O',
         labelPosition: 0.5,
+        parallelIndex: 0,
+        parallelCount: 1,
         dependencyId: null,
         dependencyTypeId: null,
         dependencyScope: 'INTERNAL',
@@ -245,7 +286,11 @@ export class EditorDependenciasComponent implements OnInit {
         id: draftId,
         type: EDITOR_EDGE_TYPE,
         routing: 'orthogonal',
+        routingMode: 'auto',
         relinkable: false,
+        sourcePort: undefined,
+        targetPort: undefined,
+        points: undefined,
         sourceArrowhead: undefined,
         ...arrowheadsForFlowTipe('O'),
         data,
@@ -258,11 +303,11 @@ export class EditorDependenciasComponent implements OnInit {
   readonly config: NgDiagramConfig = createDiagramEditorConfig({}, this.linking);
   readonly model = signal(initializeModel({ nodes: [], edges: [] }, this.injector));
   readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    [EDITOR_NODE_TYPE, EditorComponentNodeComponent],
+    [EDITOR_NODE_TYPE, ComponentShapeNodeComponent],
     [EDITOR_GROUP_TYPE, EditorGroupNodeComponent],
   ]);
   readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([
-    [EDITOR_EDGE_TYPE, EditorDependencyEdgeComponent],
+    [EDITOR_EDGE_TYPE, DependencyEdgeComponent],
   ]);
 
   readonly catalogState = signal<CatalogViewState>('loading');
@@ -412,7 +457,43 @@ export class EditorDependenciasComponent implements OnInit {
   }
 
   onSelectionMoved(event: SelectionMovedEvent): void {
+    // No layout automático tras movimientos manuales; solo libera edges manuales residuales.
     this.layoutService.releaseManualEdges(event);
+  }
+
+  onNodeResizeEnded(event: NodeResizeEndedEvent): void {
+    const node = event.node;
+    if (!node || !('isGroup' in node) || !node.isGroup || !node.size) return;
+    void this.groupLayout.markCustomSize(node.id, {
+      width: node.size.width,
+      height: node.size.height,
+    });
+  }
+
+  layoutDirection(): DiagramLayoutDirection {
+    return this.orientation() === 'horizontal' ? 'RIGHT' : 'DOWN';
+  }
+
+  async onOrientationChange(value: 'vertical' | 'horizontal'): Promise<void> {
+    if (this.orientation() === value || this.layoutBusy()) return;
+    this.orientation.set(value);
+    this.layoutBusy.set(true);
+    try {
+      // Solo reflow visual de interiores de grupos; sin HTTP ni ELK top-level.
+      await this.groupLayout.layoutAllExpandedGroups(this.layoutDirection());
+    } finally {
+      this.layoutBusy.set(false);
+    }
+  }
+
+  async onToolbarReset(): Promise<void> {
+    if (this.layoutBusy()) return;
+    this.layoutBusy.set(true);
+    try {
+      await this.groupLayout.layoutAllExpandedGroups(this.layoutDirection());
+    } finally {
+      this.layoutBusy.set(false);
+    }
   }
 
   async onEdgeDrawEnded(event: EdgeDrawEndedEvent): Promise<void> {
@@ -451,6 +532,8 @@ export class EditorDependenciasComponent implements OnInit {
       await this.discardActive(false);
     }
 
+    await ensureEdgesFloatingAuto(this.modelService, [edge.id]);
+    await refreshParallelEdgeStyles(this.modelService, [edge.id]);
     this.session.setDraftEdgeId(edge.id);
     this.openPanel({
       edgeId: edge.id,
@@ -968,17 +1051,16 @@ export class EditorDependenciasComponent implements OnInit {
       type: EDITOR_EDGE_TYPE,
       source: draftEdge?.source ?? '',
       target: draftEdge?.target ?? '',
-      sourcePort: draftEdge?.sourcePort,
-      targetPort: draftEdge?.targetPort,
-      routing: draftEdge?.routing ?? 'orthogonal',
-      routingMode: draftEdge?.routingMode,
-      points: draftEdge?.points,
+      routing: 'orthogonal',
+      routingMode: 'auto',
       relinkable: false,
       ...arrows,
       data: {
         label: typeName,
         flowTipe,
         labelPosition: draftEdge?.data?.labelPosition ?? 0.5,
+        parallelIndex: draftEdge?.data?.parallelIndex ?? 0,
+        parallelCount: draftEdge?.data?.parallelCount ?? 1,
         dependencyId,
         dependencyTypeId: form.dependencyTypeId,
         dependencyScope: form.dependencyScope,
@@ -990,6 +1072,8 @@ export class EditorDependenciasComponent implements OnInit {
 
     await this.modelService.deleteEdges([draftId]);
     await this.modelService.addEdges([persistedEdge]);
+    await ensureEdgesFloatingAuto(this.modelService, [persistedId]);
+    await refreshParallelEdgeStyles(this.modelService, [persistedId]);
 
     this.session.clearDraft();
     this.session.registerEdge({
@@ -1422,6 +1506,7 @@ export class EditorDependenciasComponent implements OnInit {
         members: Array.isArray(members) ? members : [],
         catalog: this.catalogLookup(),
         catalogById: this.componentsById(),
+        direction: this.layoutDirection(),
       });
       await this.focusNode(nodeId);
     } catch (error: unknown) {
@@ -1573,7 +1658,7 @@ export class EditorDependenciasComponent implements OnInit {
         componentId,
         name,
         typeLabel,
-        componentType,
+        componentType: toDiagramComponentType(componentType),
         acronym,
         icon,
       }),

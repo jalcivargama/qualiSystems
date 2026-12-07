@@ -13,7 +13,7 @@
   overflow: hidden;
   border: 1px solid var(--line, #d7dbe3);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--text, #1f2430);
 }
 
@@ -100,4 +100,9 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+:host ::ng-deep ng-diagram-port {
+  opacity: 0;
+  pointer-events: none;
 }

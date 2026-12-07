@@ -1,32 +1,70 @@
 import type { BasePaletteItemData, NgDiagramPaletteItem } from 'ng-diagram';
-import type { ComponentType } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
+import {
+  DIAGRAM_COMPONENT_SIZE,
+  DIAGRAM_DATABASE_SIZE,
+  diagramComponentSize,
+} from '../../../shared/diagram/layout/group-members-layout';
+import type { DiagramComponentType, DiagramNodeData } from '../../../shared/diagram/models/diagram.models';
 
-/** Clave de plantilla propia del editor (no reutiliza el visor de arquitectura). */
+/** Clave de plantilla propia del editor. */
 export const EDITOR_NODE_TYPE = 'qsEditorComponent';
 
-export const EDITOR_NODE_SIZE = { width: 248, height: 64 } as const;
+/** Tamaño por defecto (Sistema/API/Infra); BD usa DIAGRAM_DATABASE_SIZE. */
+export const EDITOR_NODE_SIZE = DIAGRAM_COMPONENT_SIZE;
 
-/** Datos del nodo / ítem de paleta. `label` cumple el contrato de ng-diagram. */
-export interface EditorNodeData extends BasePaletteItemData {
+export interface EditorNodeData extends BasePaletteItemData, DiagramNodeData {
   label: string;
   componentId: number;
   name: string;
   typeLabel: string;
-  componentType: ComponentType;
+  componentType: DiagramComponentType;
   acronym: string | null;
   icon: string;
+  external: boolean;
+  hasMore: boolean;
+  canRemove: boolean;
+  interactivePorts: boolean;
 }
 
 export type EditorPaletteItem = NgDiagramPaletteItem<EditorNodeData>;
 
-export function buildEditorPaletteItem(data: Omit<EditorNodeData, 'label'>): EditorPaletteItem {
+export function editorNodeSizeForType(componentType: string): { width: number; height: number } {
+  return diagramComponentSize({ componentType, isRoot: false });
+}
+
+export function buildEditorNodeData(
+  data: Omit<
+    EditorNodeData,
+    'label' | 'external' | 'hasMore' | 'canRemove' | 'interactivePorts' | 'expandLoading' | 'expandError'
+  > &
+    Partial<
+      Pick<EditorNodeData, 'external' | 'hasMore' | 'canRemove' | 'interactivePorts' | 'expandLoading' | 'expandError'>
+    >,
+): EditorNodeData {
+  return {
+    ...data,
+    label: data.name,
+    external: data.external ?? false,
+    hasMore: data.hasMore ?? true,
+    canRemove: data.canRemove ?? true,
+    interactivePorts: data.interactivePorts ?? true,
+    expandLoading: data.expandLoading ?? false,
+    expandError: data.expandError ?? false,
+  };
+}
+
+export function buildEditorPaletteItem(
+  data: Omit<
+    EditorNodeData,
+    'label' | 'external' | 'hasMore' | 'canRemove' | 'interactivePorts' | 'expandLoading' | 'expandError'
+  >,
+): EditorPaletteItem {
+  const nodeData = buildEditorNodeData(data);
+  const size = editorNodeSizeForType(nodeData.componentType);
   return {
     type: EDITOR_NODE_TYPE,
-    data: {
-      ...data,
-      label: data.name,
-    },
-    size: { width: EDITOR_NODE_SIZE.width, height: EDITOR_NODE_SIZE.height },
+    data: nodeData,
+    size: { width: size.width, height: size.height },
     autoSize: false,
     resizable: false,
     rotatable: false,
@@ -36,3 +74,5 @@ export function buildEditorPaletteItem(data: Omit<EditorNodeData, 'label'>): Edi
 export function editorNodeId(componentId: number): string {
   return `comp-${componentId}`;
 }
+
+export { DIAGRAM_DATABASE_SIZE };

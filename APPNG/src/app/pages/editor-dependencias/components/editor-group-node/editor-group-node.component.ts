@@ -81,21 +81,39 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
       groupId,
     );
 
+    const internalEdgeIds = this.modelService
+      .getModel()
+      .getEdges()
+      .filter(
+        (edge) =>
+          nestedChildIds.has(edge.source) && nestedChildIds.has(edge.target),
+      )
+      .map((edge) => edge.id);
+
     void this.diagramService.transaction(() => {
       void this.modelService.updateNodes(
         directChildren.map(({ id }) => ({ id, hidden: true })),
       );
 
+      if (internalEdgeIds.length > 0) {
+        void this.modelService.updateEdges(
+          internalEdgeIds.map((id) => ({ id, hidden: true })),
+        );
+      }
+
       void this.modelService.updateEdges(
         reroutedEdges.map(({ edgeId, endpoint }) => ({
           id: edgeId,
+          routing: 'orthogonal' as const,
+          routingMode: 'auto' as const,
+          points: undefined,
           ...endpointPatch(endpoint, groupId),
         })),
       );
 
       void this.modelService.updateNode(groupId, {
         autoSize: false,
-        size: EDITOR_GROUP_COLLAPSED_SIZE,
+        size: { ...EDITOR_GROUP_COLLAPSED_SIZE },
         data: {
           ...node.data,
           collapsed: true,
@@ -116,14 +134,41 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
     );
     const directChildren = this.modelService.getChildren(node.id);
 
+    const nestedChildIds = new Set(
+      this.modelService.getChildrenNested(node.id).map((child) => child.id),
+    );
+    const internalEdgeIds = this.modelService
+      .getModel()
+      .getEdges()
+      .filter(
+        (edge) =>
+          nestedChildIds.has(edge.source) && nestedChildIds.has(edge.target),
+      )
+      .map((edge) => edge.id);
+
     void this.diagramService.transaction(() => {
-      void this.modelService.updateEdges(restoreUpdates);
+      void this.modelService.updateEdges(
+        restoreUpdates.map((update) => ({
+          ...update,
+          routing: 'orthogonal' as const,
+          routingMode: 'auto' as const,
+          points: undefined,
+          sourcePort: undefined,
+          targetPort: undefined,
+        })),
+      );
+      if (internalEdgeIds.length > 0) {
+        void this.modelService.updateEdges(
+          internalEdgeIds.map((id) => ({ id, hidden: false })),
+        );
+      }
       void this.modelService.updateNodes(
         directChildren.map(({ id }) => ({ id, hidden: false })),
       );
       void this.modelService.updateNode(node.id, {
         autoSize: false,
         size: expandedSize ?? { ...EDITOR_GROUP_SIZE },
+        resizable: true,
         data: { ...data, collapsed: false },
       });
     });

@@ -50,9 +50,9 @@ export function createDiagramEditorConfig(
           && typeof node.data === 'object'
           && 'collapsed' in node.data
           && !!(node.data as { collapsed?: boolean }).collapsed;
-        return collapsed ? { width: 200, height: 48 } : { width: 240, height: 140 };
+        return collapsed ? { width: 200, height: 48 } : { width: 192, height: 160 };
       }
-      return { width: 80, height: 40 };
+      return { width: 160, height: 72 };
     },
   };
 

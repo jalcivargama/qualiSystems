@@ -1,11 +1,14 @@
 import type { FlowTipe } from '../../../modules/dependencias/components/dependencias/models/dependency.model';
-import type { DiagramFlowTipe } from '../../../shared/diagram/models/diagram.models';
+import {
+  parallelEdgeStyle as sharedParallelEdgeStyle,
+} from '../../../shared/diagram/edges/floating-edges.utils';
+import type { DiagramEdgeData, DiagramFlowTipe } from '../../../shared/diagram/models/diagram.models';
 
 export const EDITOR_EDGE_TYPE = 'qsEditorDependency';
 
 export type EditorEdgeStatus = 'persisted' | 'draft' | 'saving';
 
-export interface EditorEdgeData {
+export interface EditorEdgeData extends DiagramEdgeData {
   label: string;
   flowTipe: DiagramFlowTipe;
   labelPosition: number;
@@ -15,6 +18,8 @@ export interface EditorEdgeData {
   criticality: string | null;
   description: string | null;
   status: EditorEdgeStatus;
+  parallelIndex?: number;
+  parallelCount?: number;
 }
 
 export function editorEdgeId(dependencyId: number): string {
@@ -35,20 +40,10 @@ export function toFlowTipeOrDefault(value: unknown, fallback: FlowTipe = 'O'): F
   return value === 'O' || value === 'I' || value === 'B' ? value : fallback;
 }
 
-const EDITOR_PORTS = ['port-right', 'port-bottom', 'port-left', 'port-top'] as const;
-
-/** Evita superposición total de aristas paralelas rotando puertos y etiqueta. */
+/** Estilo visual para aristas paralelas (floating + offset de path). */
 export function parallelEdgeStyle(parallelIndex: number): {
-  sourcePort: string;
-  targetPort: string;
   labelPosition: number;
+  parallelIndex: number;
 } {
-  const port = EDITOR_PORTS[parallelIndex % EDITOR_PORTS.length];
-  const opposite =
-    EDITOR_PORTS[(parallelIndex + 2) % EDITOR_PORTS.length] ?? 'port-left';
-  return {
-    sourcePort: port,
-    targetPort: opposite,
-    labelPosition: 0.35 + (parallelIndex % 4) * 0.1,
-  };
+  return sharedParallelEdgeStyle(parallelIndex);
 }

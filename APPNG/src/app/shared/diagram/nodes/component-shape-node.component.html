@@ -1,0 +1,155 @@
+<svg class="poc-node__shape" [attr.viewBox]="viewBox()" aria-hidden="true" focusable="false">
+  @switch (node().data.componentType) {
+    @case ('SYSTEM') {
+      <rect
+        class="poc-node__fill"
+        [attr.stroke-dasharray]="dash()"
+        x="1.5"
+        y="1.5"
+        width="157"
+        height="69"
+        rx="8"
+        ry="8"
+      />
+    }
+    @case ('API') {
+      <polygon
+        class="poc-node__fill"
+        [attr.stroke-dasharray]="dash()"
+        points="24,2 136,2 158,36 136,70 24,70 2,36"
+      />
+    }
+    @case ('DATABASE') {
+      <path
+        class="poc-node__fill"
+        [attr.stroke-dasharray]="dash()"
+        d="M14 18 v48 c0 10 31.4 18 72 18 s72-8 72-18 V18
+           C158 8 125.4 2 86 2 S14 8 14 18 Z"
+      />
+      <ellipse class="poc-node__rim" cx="86" cy="18" rx="72" ry="14" />
+    }
+    @case ('INFRASTRUCTURE') {
+      <rect
+        class="poc-node__fill"
+        [attr.stroke-dasharray]="dash()"
+        x="1.5"
+        y="1.5"
+        width="157"
+        height="69"
+        rx="4"
+        ry="4"
+      />
+      <line class="poc-node__rack" x1="14" y1="24" x2="146" y2="24" />
+      <line class="poc-node__rack" x1="14" y1="40" x2="146" y2="40" />
+      <line class="poc-node__rack" x1="14" y1="56" x2="146" y2="56" />
+      <circle class="poc-node__led" cx="24" cy="16" r="2.5" />
+      <circle class="poc-node__led" cx="24" cy="32" r="2.5" />
+      <circle class="poc-node__led" cx="24" cy="48" r="2.5" />
+    }
+    @default {
+      <rect
+        class="poc-node__fill"
+        [attr.stroke-dasharray]="dash()"
+        x="1.5"
+        y="1.5"
+        width="157"
+        height="69"
+        rx="2"
+        ry="2"
+      />
+    }
+  }
+</svg>
+
+<div class="poc-node__content">
+  <span class="poc-node__type">{{ node().data.typeLabel }}</span>
+  <span class="poc-node__label">{{ node().data.label }}</span>
+  @if (node().data.external) {
+    <span class="poc-node__external">Externo</span>
+  }
+  @if (expandError()) {
+    <span class="poc-node__status poc-node__status--error">Error</span>
+  }
+</div>
+
+@if (node().data.isRoot) {
+  <span class="poc-node__root-badge">Componente inicial</span>
+}
+
+@if (showExpand()) {
+  <button
+    type="button"
+    class="poc-node__action poc-node__expand"
+    data-no-drag="true"
+    data-no-pan="true"
+    [disabled]="expandLoading()"
+    [attr.aria-label]="expandAriaLabel()"
+    [attr.title]="expandTitle()"
+    (pointerdown)="$event.stopPropagation()"
+    (click)="onExpand($event)"
+  >
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      @if (expandLoading()) {
+        <path
+          d="M8 2.8a5.2 5.2 0 1 0 5.2 5.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      } @else if (expandError()) {
+        <path
+          d="M8 3.2v5.2M8 11.2h.01M8 2.8a5.2 5.2 0 1 0 .01 0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      } @else {
+        <path
+          d="M3.2 8h9.6M8 3.2v9.6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      }
+    </svg>
+  </button>
+}
+
+@if (showRemove()) {
+  <button
+    type="button"
+    class="poc-node__action poc-node__remove"
+    data-no-drag="true"
+    data-no-pan="true"
+    [attr.aria-label]="'Quitar ' + node().data.label + ' del lienzo'"
+    title="Quitar del lienzo"
+    (pointerdown)="$event.stopPropagation()"
+    (click)="onRemove($event)"
+  >
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <path
+        d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>
+}
+
+@if (tooltipLines().length) {
+  <div class="poc-node__tooltip" role="tooltip">
+    @for (line of tooltipLines(); track line) {
+      <div>{{ line }}</div>
+    }
+  </div>
+}
+
+<ng-diagram-port id="port-top" type="both" side="top" />
+<ng-diagram-port id="port-right" type="both" side="right" />
+<ng-diagram-port id="port-bottom" type="both" side="bottom" />
+<ng-diagram-port id="port-left" type="both" side="left" />

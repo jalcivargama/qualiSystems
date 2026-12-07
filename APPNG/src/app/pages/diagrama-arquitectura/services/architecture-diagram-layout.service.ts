@@ -9,6 +9,7 @@ import {
   type SelectionMovedEvent,
   type Size,
 } from 'ng-diagram';
+import { ensureEdgesFloatingAuto } from '../../../shared/diagram/edges/floating-edges.utils';
 import type { DiagramLayoutDirection } from '../../../shared/diagram/layout/diagram-layout.config';
 import {
   architectureComponentVisualId,
@@ -26,15 +27,6 @@ import {
   layoutTopLevelWithElk,
   sizeFromMemberBounds,
 } from './architecture-graph-layout';
-
-/** Patch para edges floating ortogonales en auto. */
-const FLOATING_AUTO = {
-  routing: 'orthogonal' as const,
-  routingMode: 'auto' as const,
-  sourcePort: undefined,
-  targetPort: undefined,
-  points: undefined,
-};
 
 /**
  * Layout en dos fases + floating edges para Diagrama de Arquitectura.
@@ -361,31 +353,14 @@ export class ArchitectureDiagramLayoutService {
   async ensureAllEdgesFloatingAuto(): Promise<void> {
     const edges = this.modelService.getModel().getEdges();
     if (edges.length === 0) return;
-    await this.ensureEdgesFloatingAuto(edges.map((edge) => edge.id));
+    await ensureEdgesFloatingAuto(
+      this.modelService,
+      edges.map((edge) => edge.id),
+    );
   }
 
   private async ensureEdgesFloatingAuto(edgeIds: string[]): Promise<void> {
-    if (edgeIds.length === 0) return;
-    const dirtyIds: string[] = [];
-    const replacements: Edge[] = [];
-    for (const id of edgeIds) {
-      const edge = this.modelService.getEdgeById(id);
-      if (!edge) continue;
-      const needsClear =
-        edge.sourcePort != null ||
-        edge.targetPort != null ||
-        edge.routingMode === 'manual' ||
-        (edge.points?.length ?? 0) > 0 ||
-        edge.routing !== 'orthogonal';
-      if (!needsClear) continue;
-      dirtyIds.push(id);
-      const { points: _points, sourcePort: _sp, targetPort: _tp, ...rest } = edge;
-      replacements.push({ ...rest, ...FLOATING_AUTO });
-    }
-    if (replacements.length === 0) return;
-    // Reemplazo: updateEdges con undefined no siempre elimina sourcePort/targetPort.
-    await this.modelService.deleteEdges(dirtyIds);
-    await this.modelService.addEdges(replacements);
+    await ensureEdgesFloatingAuto(this.modelService, edgeIds);
   }
 
   private collectRelatedEdgeIds(nodeId: string): string[] {

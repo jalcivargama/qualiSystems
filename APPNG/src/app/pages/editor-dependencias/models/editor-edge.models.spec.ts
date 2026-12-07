@@ -27,10 +27,11 @@ describe('editor-edge.models', () => {
     expect(editorDraftEdgeId().startsWith('draft-')).toBe(true);
   });
 
-  it('varía puertos y etiqueta para aristas paralelas', () => {
+  it('escalona etiqueta e índice para aristas paralelas', () => {
     const a = parallelEdgeStyle(0);
     const b = parallelEdgeStyle(1);
-    expect(a.sourcePort).not.toBe(b.sourcePort);
+    expect(a.parallelIndex).toBe(0);
+    expect(b.parallelIndex).toBe(1);
     expect(a.labelPosition).not.toBe(b.labelPosition);
   });
 });
