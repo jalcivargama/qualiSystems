@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.groups-form {
+  grid-template-columns: minmax(0, 1fr);
+}

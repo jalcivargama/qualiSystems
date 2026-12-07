@@ -11,15 +11,16 @@ import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { canConfirmDeleteGroup } from './delete-group-dialog.logic';
 
 @Component({
-  selector: 'app-editor-delete-group-dialog',
+  selector: 'app-delete-group-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, Dialog, InputText, Button],
-  templateUrl: './editor-delete-group-dialog.component.html',
-  styleUrl: './editor-delete-group-dialog.component.css',
+  templateUrl: './delete-group-dialog.component.html',
+  styleUrl: './delete-group-dialog.component.css',
 })
-export class EditorDeleteGroupDialogComponent {
+export class DeleteGroupDialogComponent {
   readonly visible = input(false);
   readonly groupName = input('');
   readonly componentCount = input(0);
@@ -35,17 +36,14 @@ export class EditorDeleteGroupDialogComponent {
 
   readonly confirmationName = signal('');
 
-  readonly nameMatches = computed(() => {
-    const expected = this.groupName().trim();
-    return expected.length > 0 && this.confirmationName().trim() === expected;
-  });
-
-  readonly canConfirm = computed(
-    () =>
-      this.ready()
-      && !this.loading()
-      && !this.deleting()
-      && this.nameMatches(),
+  readonly canConfirm = computed(() =>
+    canConfirmDeleteGroup({
+      ready: this.ready(),
+      loading: this.loading(),
+      deleting: this.deleting(),
+      groupName: this.groupName(),
+      confirmationName: this.confirmationName(),
+    }),
   );
 
   readonly countLabel = computed(() => {

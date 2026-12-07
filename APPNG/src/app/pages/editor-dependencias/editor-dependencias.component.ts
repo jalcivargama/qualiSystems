@@ -64,7 +64,7 @@ import { DiagramLayoutService } from '../../shared/diagram/layout/diagram-layout
 import { arrowheadsForFlowTipe } from '../../shared/diagram/mapping/diagram-mapper';
 import { EditorComponentNodeComponent } from './components/editor-component-node/editor-component-node.component';
 import { EditorCreateGroupDialogComponent } from './components/editor-create-group-dialog/editor-create-group-dialog.component';
-import { EditorDeleteGroupDialogComponent } from './components/editor-delete-group-dialog/editor-delete-group-dialog.component';
+import { DeleteGroupDialogComponent } from '../../shared/catalog/delete-group-dialog/delete-group-dialog.component';
 import { EditorDependencyEdgeComponent } from './components/editor-dependency-edge/editor-dependency-edge.component';
 import { EditorGroupNodeComponent } from './components/editor-group-node/editor-group-node.component';
 import {
@@ -174,7 +174,7 @@ function serializeForm(form: EditorPropertyForm): string {
     EditorPropertyPanelComponent,
     EditorGroupPanelComponent,
     EditorCreateGroupDialogComponent,
-    EditorDeleteGroupDialogComponent,
+    DeleteGroupDialogComponent,
   ],
   providers: [
     provideDiagramEngine(),

@@ -10,6 +10,7 @@ import { ExploradorDependenciasComponent } from './pages/explorador-dependencias
 import { ArquitecturaComponent } from './pages/arquitectura/arquitectura.component';
 import { DiagramaArquitecturaComponent } from './pages/diagrama-arquitectura/diagrama-arquitectura.component';
 import { ComponentesComponent } from './modules/catalogo-principal/components/componentes/components/componentes.component';
+import { GruposDeComponentesComponent } from './modules/catalogo-principal/components/component-groups/components/grupos-de-componentes.component';
 import { SistemasComponent } from './modules/catalogo-principal/components/sistemas/sistemas.component';
 import { ApisComponent } from './modules/catalogo-principal/components/apis/components/apis.component';
 import { BasesDeDatosComponent } from './modules/catalogo-principal/components/bases-de-datos/bases-de-datos.component';
@@ -62,6 +63,7 @@ export const routes: Routes = [
       { path: 'component-diagram', component: ArquitecturaComponent },
       { path: 'diagrama-arquitectura', component: DiagramaArquitecturaComponent },
       { path: 'catalogos/catalog_component', component: ComponentesComponent },
+      { path: 'catalogos/component-groups', component: GruposDeComponentesComponent },
       { path: 'catalogos/system_detail', component: SistemasComponent },
       { path: 'catalogos/api_detail', component: ApisComponent },
       { path: 'catalogos/database_detail', component: BasesDeDatosComponent },
