@@ -52,6 +52,7 @@ function mapNode(
       external: input.external === true,
       ...(input.isRoot ? { isRoot: true } : {}),
       ...(input.tooltipLines?.length ? { tooltipLines: [...input.tooltipLines] } : {}),
+      ...(input.hasMore ? { hasMore: true } : {}),
     },
   };
 }

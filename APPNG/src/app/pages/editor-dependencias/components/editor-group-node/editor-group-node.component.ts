@@ -12,28 +12,19 @@ import {
   NgDiagramNodeSelectedDirective,
   NgDiagramPortComponent,
   NgDiagramService,
-  type Edge,
   type GroupNode,
   type NgDiagramGroupNodeTemplate,
 } from 'ng-diagram';
 import {
+  buildRestoreUpdates,
+  endpointPatch,
+  findBoundaryEdges,
+} from '../../../../shared/diagram/groups/group-collapse.utils';
+import {
   EDITOR_GROUP_COLLAPSED_SIZE,
   EDITOR_GROUP_SIZE,
   type EditorGroupData,
-  type EditorReroutedEdgeInfo,
 } from '../../models/editor-group.models';
-
-type EdgeUpdate = Pick<Edge, 'id'> & Partial<Edge>;
-
-function endpointPatch(
-  endpoint: 'source' | 'target',
-  nodeId: string,
-  portId?: string,
-): Partial<Edge> {
-  return endpoint === 'source'
-    ? { source: nodeId, sourcePort: portId }
-    : { target: nodeId, targetPort: portId };
-}
 
 /**
  * Group nativo del Editor de Dependencias.
@@ -84,7 +75,11 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
     const nestedChildIds = new Set(
       this.modelService.getChildrenNested(groupId).map((child) => child.id),
     );
-    const reroutedEdges = this.findBoundaryEdges(nestedChildIds, groupId);
+    const reroutedEdges = findBoundaryEdges(
+      this.modelService.getModel().getEdges(),
+      nestedChildIds,
+      groupId,
+    );
 
     void this.diagramService.transaction(() => {
       void this.modelService.updateNodes(
@@ -114,7 +109,11 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
   private expandGroup(): void {
     const node = this.node();
     const { expandedSize, reroutedEdges = [], ...data } = node.data;
-    const restoreUpdates = this.buildRestoreUpdates(reroutedEdges, node.id);
+    const restoreUpdates = buildRestoreUpdates(
+      (edgeId) => this.modelService.getEdgeById(edgeId),
+      reroutedEdges,
+      node.id,
+    );
     const directChildren = this.modelService.getChildren(node.id);
 
     void this.diagramService.transaction(() => {
@@ -128,70 +127,5 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
         data: { ...data, collapsed: false },
       });
     });
-  }
-
-  /**
-   * Edges con exactamente un extremo dentro del grupo.
-   * Soporta externos↔grupo, grupo↔grupo colapsados y múltiples edges paralelos.
-   * Las relaciones internas se ocultan con los hijos (sin re-ruteo).
-   */
-  private findBoundaryEdges(
-    childIdSet: Set<string>,
-    groupId: string,
-  ): EditorReroutedEdgeInfo[] {
-    const reroutedEdges: EditorReroutedEdgeInfo[] = [];
-
-    for (const edge of this.modelService.getModel().getEdges()) {
-      const sourceIsChild = childIdSet.has(edge.source);
-      const targetIsChild = childIdSet.has(edge.target);
-      if (sourceIsChild === targetIsChild) continue;
-      if (edge.source === groupId || edge.target === groupId) continue;
-
-      reroutedEdges.push(
-        sourceIsChild
-          ? {
-              edgeId: edge.id,
-              endpoint: 'source',
-              originalNodeId: edge.source,
-              originalPortId: edge.sourcePort,
-            }
-          : {
-              edgeId: edge.id,
-              endpoint: 'target',
-              originalNodeId: edge.target,
-              originalPortId: edge.targetPort,
-            },
-      );
-    }
-
-    return reroutedEdges;
-  }
-
-  /**
-   * Restaura endpoints solo si aún apuntan a este grupo
-   * (permite expandir grupos en cualquier orden).
-   */
-  private buildRestoreUpdates(
-    reroutedEdges: EditorReroutedEdgeInfo[],
-    groupId: string,
-  ): EdgeUpdate[] {
-    const updates: EdgeUpdate[] = [];
-
-    for (const {
-      edgeId,
-      endpoint,
-      originalNodeId,
-      originalPortId,
-    } of reroutedEdges) {
-      const edge = this.modelService.getEdgeById(edgeId);
-      if (edge?.[endpoint] !== groupId) continue;
-
-      updates.push({
-        id: edgeId,
-        ...endpointPatch(endpoint, originalNodeId, originalPortId),
-      });
-    }
-
-    return updates;
   }
 }

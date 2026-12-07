@@ -42,7 +42,20 @@
 }
 
 .select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: 1;
+  min-width: 0;
+}
+
+.select-value-icon {
+  display: inline-flex;
+  flex: none;
+  color: #6f7d74;
+}
+
+.select-value-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -151,6 +164,24 @@
 .option.selected {
   background: var(--brand-primary-soft);
   color: var(--brand-primary-dark);
+}
+
+.option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.option-icon {
+  display: inline-flex;
+  flex: none;
+  color: #6f7d74;
+}
+
+.option.selected .option-icon,
+.option:hover .option-icon {
+  color: inherit;
 }
 
 .option-label {

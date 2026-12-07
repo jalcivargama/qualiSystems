@@ -1,34 +1,33 @@
 import type { BasePaletteItemData, NgDiagramPaletteItem, Size } from 'ng-diagram';
+import {
+  DIAGRAM_GROUP_COLLAPSED_SIZE,
+  DIAGRAM_GROUP_SIZE,
+  type DiagramGroupCollapseData,
+  type ReroutedEdgeInfo,
+} from '../../../shared/diagram/groups/group-collapse.models';
 
 /** Clave de plantilla del Group nativo del editor. */
 export const EDITOR_GROUP_TYPE = 'qsEditorGroup';
 
 /** Tamaño inicial de un grupo vacío. */
-export const EDITOR_GROUP_SIZE = { width: 360, height: 220 } as const;
+export const EDITOR_GROUP_SIZE = DIAGRAM_GROUP_SIZE;
 
 /** Tamaño del grupo colapsado (barra de encabezado). */
-export const EDITOR_GROUP_COLLAPSED_SIZE: Size = { width: 240, height: 48 };
+export const EDITOR_GROUP_COLLAPSED_SIZE: Size = DIAGRAM_GROUP_COLLAPSED_SIZE;
 
 /** Marcador de paleta para crear un grupo nuevo (sin id de negocio). */
 export const EDITOR_NEW_GROUP_MARKER = -1;
 
 /** Información de un edge re-ruteado temporalmente al colapsar. */
-export interface EditorReroutedEdgeInfo {
-  edgeId: string;
-  endpoint: 'source' | 'target';
-  originalNodeId: string;
-  originalPortId?: string;
-}
+export type EditorReroutedEdgeInfo = ReroutedEdgeInfo;
 
 /** Datos del nodo Group del editor. */
-export interface EditorGroupData extends BasePaletteItemData {
+export interface EditorGroupData
+  extends BasePaletteItemData, DiagramGroupCollapseData {
   label: string;
   /** Id de negocio del grupo; `EDITOR_NEW_GROUP_MARKER` solo en paleta de "Nuevo grupo". */
   groupId: number;
   name: string;
-  collapsed?: boolean;
-  expandedSize?: Size;
-  reroutedEdges?: EditorReroutedEdgeInfo[];
 }
 
 export type EditorGroupPaletteItem = NgDiagramPaletteItem<EditorGroupData> & {

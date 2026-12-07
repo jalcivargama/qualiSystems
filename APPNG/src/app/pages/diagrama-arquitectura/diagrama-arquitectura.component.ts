@@ -11,33 +11,33 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { take } from 'rxjs';
+import { forkJoin, take } from 'rxjs';
 import {
   initializeModel,
   NgDiagramBackgroundComponent,
   NgDiagramComponent,
   NgDiagramEdgeTemplateMap,
-  NgDiagramModelService,
   NgDiagramNodeTemplateMap,
   NgDiagramSelectionService,
+  type Node,
+  type NodeResizeEndedEvent,
   type SelectionMovedEvent,
 } from 'ng-diagram';
+import { ButtonDirective } from 'primeng/button';
 import { Select } from 'primeng/select';
+import { Tooltip } from 'primeng/tooltip';
 import { ToastService } from '../../core/toast.service';
+import { ComponentGroupsService } from '../../modules/catalogo-principal/components/component-groups/component-groups.service';
+import type { ComponentGroup } from '../../modules/catalogo-principal/components/component-groups/models/component-group.model';
 import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.component';
+import { DIAGRAM_NODE_EXPAND_HANDLER } from '../../shared/diagram/diagram-node-expand.token';
 import { createDiagramViewerConfig } from '../../shared/diagram/diagram-viewer.config';
 import { provideDiagramEngine } from '../../shared/diagram/diagram.providers';
 import { DependencyEdgeComponent } from '../../shared/diagram/edges/dependency-edge.component';
-import {
-  portsForLayoutDirection,
-  type DiagramLayoutDirection,
-} from '../../shared/diagram/layout/diagram-layout.config';
-import { DiagramLayoutService } from '../../shared/diagram/layout/diagram-layout.service';
-import { buildDiagramModel } from '../../shared/diagram/mapping/diagram-mapper';
+import type { DiagramLayoutDirection } from '../../shared/diagram/layout/diagram-layout.config';
 import {
   DIAGRAM_EDGE_TYPE,
   DIAGRAM_NODE_TYPE,
-  type DiagramGraphInput,
 } from '../../shared/diagram/models/diagram.models';
 import { ComponentShapeNodeComponent } from '../../shared/diagram/nodes/component-shape-node.component';
 import { DiagramViewportToolbarComponent } from '../../shared/diagram/toolbar/diagram-viewport-toolbar.component';
@@ -45,11 +45,32 @@ import { SearchableSelectComponent } from '../../shared/ui/searchable-select/sea
 import type { SearchableSelectOption } from '../../shared/ui/searchable-select/searchable-select.models';
 import { DependencyExplorerApiService } from '../explorador-dependencias/dependency-explorer-api.service';
 import type { DependencyExplorerOption } from '../explorador-dependencias/models/dependency-explorer-option.model';
-import { resolveTypeLabel } from './architecture-graph.builder';
+import { architectureComponentIcon, resolveArchitectureTypeLabel } from './architecture-graph.mapper';
+import { ArchitectureGroupNodeComponent } from './components/architecture-group-node/architecture-group-node.component';
+import {
+  encodeArchitectureSelectorValue,
+  parseArchitectureSelectorValue,
+  type ArchitectureExpandScope,
+  type ArchitectureGraphSnapshot,
+  type ArchitectureSelectorValue,
+} from './models/architecture-diagram.models';
+import {
+  ARCHITECTURE_GROUP_TYPE,
+  type ArchitectureComponentNodeData,
+  type ArchitectureGroupNodeData,
+} from './models/architecture-diagram-view.models';
+import { ArchitectureDiagramActions } from './services/architecture-diagram-actions';
+import { ArchitectureDiagramLayoutService } from './services/architecture-diagram-layout.service';
 import {
   ArchitectureGraphLoader,
   ArchitectureLoadCancelledError,
-} from './architecture-graph.loader';
+} from './services/architecture-graph.loader';
+import { ArchitectureGraphStore } from './services/architecture-graph.store';
+import { ArchitectureGraphVisualService } from './services/architecture-graph-visual.service';
+import {
+  architectureCollapsedGroupSize,
+  architectureEmptyGroupSize,
+} from './services/architecture-graph-layout';
 
 type ArchitectureViewState =
   | 'idle'
@@ -61,12 +82,8 @@ type ArchitectureViewState =
 
 export type ArchitectureOrientation = 'vertical' | 'horizontal';
 
-/** Espaciado ELK un poco mayor solo en Diagrama de Arquitectura (grafos densos reales). */
-const ARCHITECTURE_ELK_OVERRIDES: Record<string, string> = {
-  'elk.spacing.edgeEdge': '40',
-  'elk.spacing.edgeNode': '44',
-  'elk.layered.spacing.edgeEdgeBetweenLayers': '44',
-  'elk.layered.spacing.edgeNodeBetweenLayers': '56',
+type ArchitectureExpandHandler = {
+  expandComponent(componentId: string): void;
 };
 
 @Component({
@@ -77,37 +94,63 @@ const ARCHITECTURE_ELK_OVERRIDES: Record<string, string> = {
     CatalogHeaderComponent,
     SearchableSelectComponent,
     Select,
+    ButtonDirective,
+    Tooltip,
     NgDiagramComponent,
     NgDiagramBackgroundComponent,
     DiagramViewportToolbarComponent,
   ],
-  providers: [provideDiagramEngine(), ArchitectureGraphLoader],
+  providers: [
+    provideDiagramEngine(),
+    ArchitectureGraphLoader,
+    ArchitectureGraphStore,
+    ArchitectureDiagramLayoutService,
+    ArchitectureGraphVisualService,
+    ArchitectureDiagramActions,
+    {
+      provide: DIAGRAM_NODE_EXPAND_HANDLER,
+      useFactory: (actions: ArchitectureDiagramActions): ArchitectureExpandHandler => ({
+        expandComponent: (componentId: string) => {
+          const id = Number(componentId);
+          if (Number.isInteger(id) && id > 0) {
+            actions.loadMoreComponent(id);
+          }
+        },
+      }),
+      deps: [ArchitectureDiagramActions],
+    },
+  ],
   templateUrl: './diagrama-arquitectura.component.html',
   styleUrl: './diagrama-arquitectura.component.css',
 })
 export class DiagramaArquitecturaComponent implements OnInit {
-  private readonly api = inject(DependencyExplorerApiService);
+  private readonly explorerApi = inject(DependencyExplorerApiService);
+  private readonly groupsApi = inject(ComponentGroupsService);
   private readonly loader = inject(ArchitectureGraphLoader);
-  private readonly layoutService = inject(DiagramLayoutService);
-  private readonly modelService = inject(NgDiagramModelService);
+  private readonly store = inject(ArchitectureGraphStore);
+  private readonly visual = inject(ArchitectureGraphVisualService);
+  private readonly actions = inject(ArchitectureDiagramActions);
+  private readonly archLayout = inject(ArchitectureDiagramLayoutService);
   private readonly selection = inject(NgDiagramSelectionService);
   private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
 
-  private loadGeneration = 0;
   private layoutGeneration = 0;
-  private initialComponentId = '';
-  private lastGraph: DiagramGraphInput | null = null;
+  private initialSelector: ArchitectureSelectorValue | null = null;
 
+  readonly groups = signal<ComponentGroup[]>([]);
   readonly components = signal<DependencyExplorerOption[]>([]);
-  readonly selectedId = signal('');
+  readonly selectedKey = signal('');
   readonly viewState = signal<ArchitectureViewState>('loading-list');
   readonly errorMessage = signal('');
   readonly nodeCount = signal(0);
   readonly edgeCount = signal(0);
+  readonly groupCount = signal(0);
   readonly ready = signal(false);
   readonly layoutBusy = signal(false);
+  readonly expandBusy = signal(false);
+  readonly hasMoreGlobal = signal(false);
   readonly orientation = signal<ArchitectureOrientation>('vertical');
   readonly model = signal(initializeModel({ nodes: [], edges: [] }, this.injector));
 
@@ -118,32 +161,73 @@ export class DiagramaArquitecturaComponent implements OnInit {
 
   readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
     [DIAGRAM_NODE_TYPE, ComponentShapeNodeComponent],
+    [ARCHITECTURE_GROUP_TYPE, ArchitectureGroupNodeComponent],
   ]);
   readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([
     [DIAGRAM_EDGE_TYPE, DependencyEdgeComponent],
   ]);
-  readonly config = createDiagramViewerConfig();
+  /**
+   * Agrupamiento interactivo restringido: solo reincorporar un componente
+   * a su grupo de negocio original (sin reasignar ni HTTP).
+   */
+  readonly config = createDiagramViewerConfig({
+    grouping: {
+      canGroup: (node: Node, group: Node) =>
+        this.canRejoinArchitectureGroup(node, group),
+    },
+    resize: {
+      defaultResizable: false,
+      allowResizeBelowChildrenBounds: false,
+      getMinNodeSize: (node: Node) => {
+        if ('isGroup' in node && node.isGroup) {
+          const collapsed =
+            node.data &&
+            typeof node.data === 'object' &&
+            'collapsed' in node.data &&
+            !!(node.data as { collapsed?: boolean }).collapsed;
+          return collapsed
+            ? architectureCollapsedGroupSize()
+            : architectureEmptyGroupSize();
+        }
+        return { width: 80, height: 40 };
+      },
+    },
+    zoom: {
+      min: 0.25,
+      max: 1,
+      zoomToFit: { onInit: false, padding: 48 },
+    },
+  });
 
-  readonly componentOptions = computed<SearchableSelectOption[]>(() =>
-    this.components().map((component) => {
-      const typeLabel = resolveTypeLabel(component);
-      const name = component.name ?? '';
-      const acronym = component.acronym ?? '';
+  readonly selectorOptions = computed<SearchableSelectOption[]>(() => {
+    const groupOptions = this.groups().map((group) => ({
+      value: encodeArchitectureSelectorValue('group', group.id),
+      label: group.name,
+      group: 'Grupos',
+      icon: 'component-groups',
+      priority: 0,
+      searchText: `grupo ${group.name}`,
+    }));
+    const componentOptions = this.components().map((component) => {
+      const typeLabel = resolveArchitectureTypeLabel(component);
       return {
-        value: String(component.componentId),
-        label: name,
+        value: encodeArchitectureSelectorValue('component', component.componentId),
+        label: component.name ?? '',
         group: typeLabel,
-        searchText: `${acronym} ${typeLabel}`,
+        icon: architectureComponentIcon(component.componentType),
+        priority: 1,
+        searchText: `${component.acronym ?? ''} ${typeLabel}`,
       };
-    }),
-  );
+    });
+    return [...groupOptions, ...componentOptions];
+  });
 
   readonly statusMessage = computed(() => {
     switch (this.viewState()) {
       case 'loading-list':
-        return 'Cargando catálogo de componentes…';
+        return 'Cargando catálogo…';
       case 'loading-graph':
-        return 'Cargando dependencias…';
+        return 'Cargando arquitectura…';
       case 'layout':
         return 'Construyendo diagrama…';
       case 'error':
@@ -151,60 +235,69 @@ export class DiagramaArquitecturaComponent implements OnInit {
       case 'ready': {
         const nodes = this.nodeCount();
         const edges = this.edgeCount();
-        if (nodes === 1 && edges === 0) {
-          return 'Componente sin dependencias salientes.';
-        }
-        return `${nodes} componente${nodes === 1 ? '' : 's'} · ${edges} dependencia${edges === 1 ? '' : 's'}`;
+        const groups = this.groupCount();
+        const groupPart =
+          groups > 0 ? `${groups} grupo${groups === 1 ? '' : 's'} · ` : '';
+        return `${groupPart}${nodes} componente${nodes === 1 ? '' : 's'} · ${edges} dependencia${edges === 1 ? '' : 's'}`;
       }
       default:
-        return 'Selecciona un componente inicial para visualizar su arquitectura.';
+        return 'Selecciona un grupo o componente para visualizar su arquitectura.';
     }
   });
 
-  ngOnInit(): void {
-    this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
-      this.initialComponentId = params.get('componentId') ?? '';
-      this.loadComponents();
+  constructor() {
+    this.actions.bind({
+      toggleGroupCollapse: (groupId) => void this.onToggleGroupCollapse(groupId),
+      loadMoreGroup: (groupId) => void this.expandGraph('GROUP', groupId),
+      loadMoreComponent: (componentId) => void this.expandGraph('COMPONENT', componentId),
     });
   }
 
-  onComponentSelected(value: string | number | null): Promise<void> {
-    const id = value == null || value === '' ? '' : String(value);
-    this.selectedId.set(id);
-    return this.selectComponent(id);
+  ngOnInit(): void {
+    this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
+      const groupId = params.get('groupId');
+      const componentId = params.get('componentId');
+      if (groupId) {
+        this.initialSelector = parseArchitectureSelectorValue(`g:${groupId}`);
+      } else if (componentId) {
+        this.initialSelector = parseArchitectureSelectorValue(`c:${componentId}`);
+      }
+      this.loadCatalog();
+    });
+  }
+
+  onRootSelected(value: string | number | null): Promise<void> {
+    const key = value == null || value === '' ? '' : String(value);
+    this.selectedKey.set(key);
+    const parsed = parseArchitectureSelectorValue(key);
+    return this.selectRoot(parsed);
   }
 
   async onOrientationChange(next: ArchitectureOrientation): Promise<void> {
-    if (next === this.orientation()) {
-      return;
-    }
+    if (next === this.orientation()) return;
     this.orientation.set(next);
-    if (!this.lastGraph || !this.selectedId()) {
-      return;
-    }
-    if (this.viewState() !== 'ready' && this.viewState() !== 'layout') {
-      return;
-    }
-    await this.reflowCurrentGraph();
+    if (this.viewState() !== 'ready' && this.viewState() !== 'layout') return;
+    if (!this.store.current) return;
+    await this.reflowPortsAndLayout(true);
   }
 
   async onDiagramInit(): Promise<void> {
-    if (this.viewState() !== 'layout') {
-      return;
-    }
-    const generation = this.loadGeneration;
+    if (this.viewState() !== 'layout') return;
+    const generation = this.store.generation;
     const layoutGen = ++this.layoutGeneration;
     this.layoutBusy.set(true);
     try {
-      this.configureLayout(this.selectedId());
-      await this.layoutService.layout(true);
-      if (generation !== this.loadGeneration || layoutGen !== this.layoutGeneration) {
+      if (generation !== this.store.generation || layoutGen !== this.layoutGeneration) {
+        return;
+      }
+      await this.archLayout.layoutFull(this.layoutDirection(), { fit: true });
+      if (generation !== this.store.generation || layoutGen !== this.layoutGeneration) {
         return;
       }
       this.ready.set(true);
       this.viewState.set('ready');
     } catch (error) {
-      if (generation !== this.loadGeneration || layoutGen !== this.layoutGeneration) {
+      if (generation !== this.store.generation || layoutGen !== this.layoutGeneration) {
         return;
       }
       this.ready.set(false);
@@ -215,35 +308,61 @@ export class DiagramaArquitecturaComponent implements OnInit {
         error instanceof Error ? error.message : 'Error de layout',
       );
     } finally {
-      if (generation === this.loadGeneration && layoutGen === this.layoutGeneration) {
+      if (generation === this.store.generation && layoutGen === this.layoutGeneration) {
         this.layoutBusy.set(false);
       }
     }
   }
 
   onSelectionMoved(event: SelectionMovedEvent): void {
-    this.layoutService.releaseManualEdges(event);
+    this.archLayout.releaseManualEdges(event);
   }
 
-  /** Escape no deselecciona por defecto en ng-diagram 1.4.0 (solo cancela gestos). */
+  onNodeResizeEnded(event: NodeResizeEndedEvent): void {
+    if (event.cancelReason) return;
+    void this.archLayout.onNodeResized(event.node.id);
+  }
+
+  /**
+   * Permite reincorporar visualmente un componente a su grupo de negocio.
+   * No permite reasignar a otros grupos ni agrupar componentes libres.
+   */
+  private canRejoinArchitectureGroup(node: Node, group: Node): boolean {
+    if (!('isGroup' in group) || !group.isGroup) return false;
+    if (group.type !== ARCHITECTURE_GROUP_TYPE) return false;
+    if ('isGroup' in node && node.isGroup) return false;
+    if (node.type !== DIAGRAM_NODE_TYPE) return false;
+
+    const componentId = Number(
+      (node.data as ArchitectureComponentNodeData | undefined)?.componentId,
+    );
+    if (!Number.isInteger(componentId) || componentId <= 0) return false;
+
+    const business = this.store.current?.nodes.get(componentId);
+    if (!business || business.groupId == null) return false;
+
+    const targetGroupId = (group.data as ArchitectureGroupNodeData | undefined)
+      ?.groupId;
+    return targetGroupId === business.groupId;
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     void this.selection.deselectAll();
   }
 
   async resetLayout(): Promise<void> {
-    if (!this.selectedId() || this.viewState() === 'loading-graph') {
-      return;
-    }
+    const snapshot = this.store.current;
+    if (!snapshot || this.viewState() === 'loading-graph') return;
     const layoutGen = ++this.layoutGeneration;
+    this.archLayout.invalidate();
     this.layoutBusy.set(true);
     try {
-      this.configureLayout(this.selectedId());
-      await this.syncEdgePorts();
-      if (layoutGen !== this.layoutGeneration) {
-        return;
-      }
-      await this.layoutService.layout(true);
+      const built = this.visual.buildInitialModel(snapshot, this.layoutDirection());
+      this.model.set(initializeModel(built, this.injector));
+      this.viewState.set('layout');
+      this.ready.set(false);
+      if (layoutGen !== this.layoutGeneration) return;
     } finally {
       if (layoutGen === this.layoutGeneration) {
         this.layoutBusy.set(false);
@@ -251,68 +370,86 @@ export class DiagramaArquitecturaComponent implements OnInit {
     }
   }
 
-  private loadComponents(): void {
+  async loadMoreGlobal(): Promise<void> {
+    await this.expandGraph('GLOBAL', null);
+  }
+
+  private loadCatalog(): void {
     this.viewState.set('loading-list');
-    this.api.getComponents().subscribe({
-      next: (components) => {
-        this.components.set(components);
-        if (
-          this.initialComponentId &&
-          components.some((component) => String(component.componentId) === this.initialComponentId)
-        ) {
-          const id = this.initialComponentId;
-          this.initialComponentId = '';
-          this.selectedId.set(id);
-          void this.selectComponent(id);
+    forkJoin({
+      groups: this.groupsApi.getGroups(),
+      components: this.explorerApi.getComponents(),
+    }).subscribe({
+      next: ({ groups, components }) => {
+        this.groups.set(groups ?? []);
+        this.components.set(components ?? []);
+        const initial = this.initialSelector;
+        this.initialSelector = null;
+        if (initial && this.selectorExists(initial)) {
+          const key = encodeArchitectureSelectorValue(initial.kind, initial.id);
+          this.selectedKey.set(key);
+          void this.selectRoot(initial);
           return;
         }
         this.viewState.set('idle');
       },
       error: (error: HttpErrorResponse) => {
+        this.groups.set([]);
         this.components.set([]);
         this.viewState.set('error');
         this.errorMessage.set(this.resolveErrorMessage(error));
         this.toastService.error(
-          'No se pudieron cargar los componentes',
+          'No se pudo cargar el catálogo',
           this.resolveErrorMessage(error),
         );
       },
     });
   }
 
-  private async selectComponent(id: string): Promise<void> {
-    const generation = ++this.loadGeneration;
+  private selectorExists(value: ArchitectureSelectorValue): boolean {
+    if (value.kind === 'group') {
+      return this.groups().some((group) => group.id === value.id);
+    }
+    return this.components().some((component) => component.componentId === value.id);
+  }
+
+  private async selectRoot(selection: ArchitectureSelectorValue | null): Promise<void> {
+    const generation = this.store.beginQuery();
     ++this.layoutGeneration;
     this.loader.cancel();
     this.ready.set(false);
     this.layoutBusy.set(false);
-    this.layoutService.invalidate();
+    this.expandBusy.set(false);
+    this.archLayout.invalidate();
     this.nodeCount.set(0);
     this.edgeCount.set(0);
+    this.groupCount.set(0);
+    this.hasMoreGlobal.set(false);
     this.errorMessage.set('');
-    this.lastGraph = null;
     this.model.set(initializeModel({ nodes: [], edges: [] }, this.injector));
 
-    if (!id) {
-      this.viewState.set('idle');
-      return;
-    }
-
-    const componentId = Number(id);
-    if (!Number.isInteger(componentId) || componentId <= 0) {
+    if (!selection) {
       this.viewState.set('idle');
       return;
     }
 
     this.viewState.set('loading-graph');
-    const isCurrent = () => generation === this.loadGeneration;
+    const isCurrent = () => this.store.isCurrent(generation);
 
     try {
-      const graph = await this.loader.loadGraph(componentId, isCurrent);
-      if (!isCurrent()) {
-        return;
-      }
-      this.applyGraph(graph, componentId);
+      const response = await this.loader.loadInitial(
+        selection.kind === 'group' ? 'GROUP' : 'COMPONENT',
+        selection.id,
+        isCurrent,
+      );
+      if (!isCurrent()) return;
+
+      const snapshot = this.store.replaceFromInitial(response);
+      this.syncCounters(snapshot);
+      const built = this.visual.buildInitialModel(snapshot, this.layoutDirection());
+      this.viewState.set('layout');
+      this.ready.set(false);
+      this.model.set(initializeModel(built, this.injector));
     } catch (error) {
       if (error instanceof ArchitectureLoadCancelledError || !isCurrent()) {
         return;
@@ -320,64 +457,93 @@ export class DiagramaArquitecturaComponent implements OnInit {
       this.viewState.set('error');
       this.errorMessage.set(this.resolveErrorMessage(error));
       this.toastService.error(
-        'No se pudieron cargar las dependencias',
+        'No se pudo cargar la arquitectura',
         this.resolveErrorMessage(error),
       );
     }
   }
 
-  private applyGraph(graph: DiagramGraphInput, rootComponentId: number): void {
-    this.lastGraph = graph;
-    this.nodeCount.set(graph.nodes.length);
-    this.edgeCount.set(graph.edges.length);
-    this.configureLayout(String(rootComponentId));
-    this.viewState.set('layout');
-    this.ready.set(false);
-    this.model.set(
-      initializeModel(
-        buildDiagramModel({
-          ...graph,
-          defaultPorts: portsForLayoutDirection(this.layoutDirection()),
-        }),
-        this.injector,
-      ),
+  private async onToggleGroupCollapse(groupId: number): Promise<void> {
+    const snapshot = this.store.current;
+    if (!snapshot || this.viewState() !== 'ready') return;
+    const nextCollapsed = !this.store.isGroupCollapsed(groupId);
+    this.store.setGroupCollapsed(groupId, nextCollapsed);
+    await this.visual.toggleGroupCollapse(
+      groupId,
+      nextCollapsed,
+      this.layoutDirection(),
     );
   }
 
-  private async reflowCurrentGraph(): Promise<void> {
-    const graph = this.lastGraph;
-    const rootId = this.selectedId();
-    if (!graph || !rootId) {
-      return;
+  private async expandGraph(
+    scope: ArchitectureExpandScope,
+    targetId: number | null,
+  ): Promise<void> {
+    const snapshot = this.store.current;
+    if (!snapshot || this.viewState() !== 'ready') return;
+    if (!this.store.tryAcquireExpandLock()) return;
+
+    const generation = this.store.generation;
+    const isCurrent = () => this.store.isCurrent(generation);
+    this.expandBusy.set(true);
+
+    if (scope === 'GROUP' && targetId != null) {
+      await this.visual.setGroupLoadMoreLoading(targetId, true);
     }
+    if (scope === 'COMPONENT' && targetId != null) {
+      await this.visual.setNodeExpandLoading(targetId, true);
+    }
+
+    try {
+      const body = this.store.buildExpandRequest(scope, targetId);
+      const response = await this.loader.expand(body, isCurrent);
+      if (!isCurrent()) return;
+
+      const next = this.store.applyExpand(response);
+      this.syncCounters(next);
+      await this.visual.applyExpandDelta(next, response, this.layoutDirection());
+    } catch (error) {
+      if (error instanceof ArchitectureLoadCancelledError || !isCurrent()) {
+        return;
+      }
+      if (scope === 'GROUP' && targetId != null) {
+        await this.visual.setGroupLoadMoreLoading(targetId, false);
+      }
+      if (scope === 'COMPONENT' && targetId != null) {
+        await this.visual.setNodeExpandLoading(targetId, false);
+      }
+      this.toastService.error(
+        'No se pudieron cargar más dependencias',
+        this.resolveErrorMessage(error),
+      );
+    } finally {
+      this.store.releaseExpandLock();
+      if (isCurrent()) {
+        this.expandBusy.set(false);
+      }
+    }
+  }
+
+  private syncCounters(snapshot: ArchitectureGraphSnapshot): void {
+    this.groupCount.set(snapshot.groups.size);
+    this.nodeCount.set(snapshot.nodes.size);
+    this.edgeCount.set(snapshot.edges.size);
+    this.hasMoreGlobal.set(snapshot.hasMore);
+  }
+
+  private async reflowPortsAndLayout(fit: boolean): Promise<void> {
     const layoutGen = ++this.layoutGeneration;
     this.layoutBusy.set(true);
-    this.ready.set(false);
     try {
-      this.configureLayout(rootId);
-      const ports = portsForLayoutDirection(this.layoutDirection());
-      // Actualiza puertos in-place para no recrear el modelo ni consultar el API.
-      await this.modelService.updateEdges(
-        this.modelService.getModel().getEdges().map((edge) => ({
-          id: edge.id,
-          sourcePort: ports.sourcePort,
-          targetPort: ports.targetPort,
-          routingMode: 'auto' as const,
-        })),
-      );
-      if (layoutGen !== this.layoutGeneration) {
-        return;
-      }
-      await this.layoutService.layout(true);
-      if (layoutGen !== this.layoutGeneration) {
-        return;
-      }
+      await this.archLayout.layoutFull(this.layoutDirection(), {
+        fit,
+        preserveViewport: !fit,
+      });
+      if (layoutGen !== this.layoutGeneration) return;
       this.ready.set(true);
       this.viewState.set('ready');
     } catch (error) {
-      if (layoutGen !== this.layoutGeneration) {
-        return;
-      }
+      if (layoutGen !== this.layoutGeneration) return;
       this.toastService.error(
         'No se pudo actualizar la orientación',
         error instanceof Error ? error.message : 'Error de layout',
@@ -389,33 +555,8 @@ export class DiagramaArquitecturaComponent implements OnInit {
     }
   }
 
-  private configureLayout(rootNodeId: string | null): void {
-    this.layoutService.configure({
-      strategy: 'layered-down',
-      direction: this.layoutDirection(),
-      rootNodeId,
-      fitPadding: 48,
-      elkOverrides: ARCHITECTURE_ELK_OVERRIDES,
-    });
-  }
-
   private layoutDirection(): DiagramLayoutDirection {
     return this.orientation() === 'horizontal' ? 'RIGHT' : 'DOWN';
-  }
-
-  private async syncEdgePorts(): Promise<void> {
-    const ports = portsForLayoutDirection(this.layoutDirection());
-    const edges = this.modelService.getModel().getEdges();
-    if (edges.length === 0) {
-      return;
-    }
-    await this.modelService.updateEdges(
-      edges.map((edge) => ({
-        id: edge.id,
-        sourcePort: ports.sourcePort,
-        targetPort: ports.targetPort,
-      })),
-    );
   }
 
   private resolveErrorMessage(error: unknown): string {
@@ -425,6 +566,9 @@ export class DiagramaArquitecturaComponent implements OnInit {
       }
       if (typeof error.error?.['message'] === 'string') {
         return error.error['message'];
+      }
+      if (typeof error.error?.['msg'] === 'string') {
+        return error.error['msg'];
       }
       return `La API respondió con el estado ${error.status}.`;
     }

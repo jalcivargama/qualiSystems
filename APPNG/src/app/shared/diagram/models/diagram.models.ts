@@ -31,6 +31,10 @@ export interface DiagramNodeData {
   isRoot?: boolean;
   /** Detalle opcional para tooltip (p. ej. Arquitectura). No se muestra el id técnico. */
   tooltipLines?: string[];
+  /** Hay más dependencias por cargar (Arquitectura progresiva). */
+  hasMore?: boolean;
+  /** Carga de expansión en curso. */
+  expandLoading?: boolean;
 }
 
 /** Datos asociados a una arista de dependencia. */
@@ -55,6 +59,7 @@ export interface DiagramNodeInput {
   external?: boolean;
   isRoot?: boolean;
   tooltipLines?: string[];
+  hasMore?: boolean;
 }
 
 /** Entrada de arista; `sourceId`/`targetId` son ids visuales de nodo. */

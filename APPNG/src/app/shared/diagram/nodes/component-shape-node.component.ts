@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   NgDiagramNodeSelectedDirective,
   NgDiagramPortComponent,
   type NgDiagramNodeTemplate,
   type Node,
 } from 'ng-diagram';
+import { DIAGRAM_NODE_EXPAND_HANDLER } from '../diagram-node-expand.token';
 import type { DiagramNodeData } from '../models/diagram.models';
 
 /** Nodo geométrico compartido (Sistema / API / BD / Infra / Genérico). */
@@ -18,6 +19,7 @@ import type { DiagramNodeData } from '../models/diagram.models';
     '[class.poc-node--external]': 'node().data.external',
     '[class.poc-node--root]': 'node().data.isRoot',
     '[class.poc-node--selected]': 'node().selected',
+    '[class.poc-node--has-more]': 'showExpand()',
     '[attr.data-type]': 'node().data.componentType',
   },
   template: `
@@ -98,6 +100,40 @@ import type { DiagramNodeData } from '../models/diagram.models';
       <span class="poc-node__root-badge">Componente inicial</span>
     }
 
+    @if (showExpand()) {
+      <button
+        type="button"
+        class="poc-node__expand"
+        data-no-drag="true"
+        data-no-pan="true"
+        [disabled]="expandLoading()"
+        [attr.aria-label]="expandLoading() ? 'Cargando dependencias' : 'Cargar más dependencias'"
+        title="Cargar más dependencias"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="onExpand($event)"
+      >
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          @if (expandLoading()) {
+            <path
+              d="M8 2.8a5.2 5.2 0 1 0 5.2 5.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          } @else {
+            <path
+              d="M3.2 8h9.6M8 3.2v9.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          }
+        </svg>
+      </button>
+    }
+
     @if (tooltipLines().length) {
       <div class="poc-node__tooltip" role="tooltip">
         @for (line of tooltipLines(); track line) {
@@ -122,6 +158,40 @@ import type { DiagramNodeData } from '../models/diagram.models';
       box-shadow: none;
       color: var(--text);
       user-select: none;
+    }
+
+    .poc-node__expand {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--brand-primary);
+      cursor: pointer;
+      box-shadow: 0 1px 4px color-mix(in srgb, var(--text) 12%, transparent);
+    }
+
+    .poc-node__expand:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      background: var(--brand-primary-soft);
+    }
+
+    .poc-node__expand:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .poc-node__expand:focus-visible {
+      outline: 2px solid var(--brand-primary);
+      outline-offset: 1px;
     }
 
     :host([data-type='DATABASE']) {
@@ -339,6 +409,8 @@ import type { DiagramNodeData } from '../models/diagram.models';
   `,
 })
 export class ComponentShapeNodeComponent implements NgDiagramNodeTemplate<DiagramNodeData> {
+  private readonly expandHandler = inject(DIAGRAM_NODE_EXPAND_HANDLER, { optional: true });
+
   readonly node = input.required<Node<DiagramNodeData>>();
 
   readonly viewBox = computed(() =>
@@ -346,4 +418,15 @@ export class ComponentShapeNodeComponent implements NgDiagramNodeTemplate<Diagra
   );
   readonly dash = computed(() => (this.node().data.external ? '5 3.5' : null));
   readonly tooltipLines = computed(() => this.node().data.tooltipLines ?? []);
+  readonly showExpand = computed(
+    () => !!this.expandHandler && this.node().data.hasMore === true,
+  );
+  readonly expandLoading = computed(() => this.node().data.expandLoading === true);
+
+  onExpand(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.showExpand() || this.expandLoading()) return;
+    this.expandHandler?.expandComponent(this.node().data.componentId);
+  }
 }

@@ -62,7 +62,7 @@ function collectIntents(
   return intents;
 }
 
-function componentNode(id: number, componentId: number): Node<EditorNodeData> {
+function componentNode(id: string, componentId: number): Node<EditorNodeData> {
   return {
     id,
     type: EDITOR_NODE_TYPE,
