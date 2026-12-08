@@ -1,9 +1,18 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { PeopleService } from './people.service';
 import {
   ActiveFlag,
@@ -25,13 +34,27 @@ type PersonForm = {
 
 @Component({
   selector: 'app-personas',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './personas.component.html',
   styleUrl: './personas.component.css',
 })
 export class PersonasComponent implements OnInit {
   private readonly peopleService = inject(PeopleService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly activeFlagOptions: { value: ActiveFlag; label: string }[] = [
     { value: 'Y', label: 'SÍ' },
@@ -88,10 +111,6 @@ export class PersonasComponent implements OnInit {
     return this.resourceTypeLabels[value as PersonResourceType] ?? value;
   }
 
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   private readonly emailDomain = '@qualitas.com.mx';
 
   get canSubmit(): boolean {
@@ -127,6 +146,10 @@ export class PersonasComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
     this.modalOpen.set(false);
     this.isEditing.set(false);
@@ -145,22 +168,29 @@ export class PersonasComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar a "${this.form.fullName.trim() || id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.peopleService.deletePerson(id).subscribe({
-      next: () => {
-        this.toastService.success('Persona eliminada correctamente');
-        this.closeModal();
-        this.loadPeople();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+    const label = this.form.fullName.trim() || id;
+    this.confirmation.confirm({
+      header: 'Eliminar persona',
+      message: `¿Eliminar a "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
+        this.peopleService.deletePerson(id).subscribe({
+          next: () => {
+            this.toastService.success('Persona eliminada correctamente');
+            this.closeModal();
+            this.loadPeople();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }

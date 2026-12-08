@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.poc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 16px 20px 20px;
+  box-sizing: border-box;
+}
+
+.poc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+
+.poc-eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+}
+
+.poc-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.poc-desc {
+  margin: 6px 0 0;
+  max-width: 52rem;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.poc-selection {
+  margin: 0;
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.poc-toolbar__scenario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.poc-scenario-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+:host ::ng-deep .poc-scenario-select {
+  min-width: 10.5rem;
+}
+
+.poc-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.poc-canvas {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  visibility: hidden;
+}
+
+.poc-canvas-wrap--ready .poc-canvas {
+  visibility: visible;
+}
+
+.poc-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: color-mix(in srgb, #fff 88%, var(--surface));
+  pointer-events: none;
+}
+
+.poc-canvas-wrap--ready .poc-loading {
+  display: none;
+}
+
+.poc-canvas ::ng-deep ng-diagram-background {
+  --ngd-background-dot-color: color-mix(in srgb, var(--line) 70%, transparent);
+}

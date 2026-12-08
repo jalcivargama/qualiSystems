@@ -1,9 +1,18 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { TechnologiesService } from './technologies.service';
 import {
   Technology,
@@ -20,13 +29,27 @@ type TechnologyForm = {
 
 @Component({
   selector: 'app-tecnologias',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './tecnologias.component.html',
   styleUrl: './tecnologias.component.css',
 })
 export class TecnologiasComponent implements OnInit {
   private readonly technologiesService = inject(TechnologiesService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly categoryOptions: { value: TechnologyCategory; label: string }[] = [
     { value: 'LANGUAGE', label: 'LENGUAJE' },
@@ -80,10 +103,6 @@ export class TecnologiasComponent implements OnInit {
     return this.categoryLabels[value as TechnologyCategory] ?? value;
   }
 
-  clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
   openCreate(): void {
     this.isEditing.set(false);
     this.editingTechnologyId.set(null);
@@ -101,6 +120,10 @@ export class TecnologiasComponent implements OnInit {
     };
     this.formError.set('');
     this.modalOpen.set(true);
+  }
+
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
   }
 
   closeModal(): void {
@@ -121,22 +144,29 @@ export class TecnologiasComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar la tecnología "${this.form.name.trim() || id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.technologiesService.deleteTechnology(id).subscribe({
-      next: () => {
-        this.toastService.success('Tecnología eliminada correctamente');
-        this.closeModal();
-        this.loadTechnologies();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+    const label = this.form.name.trim() || id;
+    this.confirmation.confirm({
+      header: 'Eliminar tecnología',
+      message: `¿Eliminar la tecnología "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
+        this.technologiesService.deleteTechnology(id).subscribe({
+          next: () => {
+            this.toastService.success('Tecnología eliminada correctamente');
+            this.closeModal();
+            this.loadTechnologies();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }

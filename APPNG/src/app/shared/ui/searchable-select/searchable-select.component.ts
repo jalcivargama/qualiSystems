@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NavIconComponent } from '../../../layout/nav-icon.component';
 import {
   SearchableSelectOption,
   SearchableSelectValue,
@@ -17,7 +18,7 @@ import {
 
 @Component({
   selector: 'app-searchable-select',
-  imports: [CommonModule],
+  imports: [CommonModule, NavIconComponent],
   templateUrl: './searchable-select.component.html',
   styleUrl: './searchable-select.component.css',
   providers: [
@@ -49,6 +50,9 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   readonly sortedOptions = computed(() => {
     const items = [...this.options()];
     return items.sort((a, b) => {
+      const priorityA = a.priority ?? 0;
+      const priorityB = b.priority ?? 0;
+      if (priorityA !== priorityB) return priorityA - priorityB;
       const groupA = (a.group ?? '').toLocaleLowerCase();
       const groupB = (b.group ?? '').toLocaleLowerCase();
       if (groupA !== groupB) return groupA.localeCompare(groupB, 'es');
@@ -69,11 +73,18 @@ export class SearchableSelectComponent implements ControlValueAccessor {
     });
   });
 
+  readonly selectedOption = computed(() => {
+    const current = this.value();
+    if (current == null || current === '') return null;
+    return this.options().find((option) => String(option.value) === String(current)) ?? null;
+  });
+
   readonly selectedLabel = computed(() => {
+    const match = this.selectedOption();
+    if (match) return match.label;
     const current = this.value();
     if (current == null || current === '') return '';
-    const match = this.options().find((option) => String(option.value) === String(current));
-    return match?.label ?? String(current);
+    return String(current);
   });
 
   writeValue(value: SearchableSelectValue): void {

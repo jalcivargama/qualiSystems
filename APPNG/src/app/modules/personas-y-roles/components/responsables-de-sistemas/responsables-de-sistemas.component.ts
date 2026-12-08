@@ -1,10 +1,18 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../core/toast.service';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
 import {
@@ -29,7 +37,20 @@ type SystemResponsibilityForm = {
 
 @Component({
   selector: 'app-responsables-de-sistemas',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    Textarea,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './responsables-de-sistemas.component.html',
   styleUrl: './responsables-de-sistemas.component.css',
 })
@@ -39,12 +60,14 @@ export class ResponsablesDeSistemasComponent implements OnInit {
   private readonly peopleService = inject(PeopleService);
   private readonly rolesService = inject(ResponsibilityRolesService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly rows = signal<SystemResponsibilityRow[]>([]);
   readonly components = signal<CatalogComponent[]>([]);
   readonly people = signal<Person[]>([]);
   readonly roles = signal<ResponsibilityRole[]>([]);
   readonly loading = signal(false);
+  readonly loadError = signal('');
   readonly searchTerm = signal('');
   readonly modalOpen = signal(false);
   readonly isEditing = signal(false);
@@ -242,7 +265,12 @@ export class ResponsablesDeSistemasComponent implements OnInit {
     this.loadRoles();
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.selectedComponentId.set(null);
@@ -264,26 +292,34 @@ export class ResponsablesDeSistemasComponent implements OnInit {
     }
 
     const label = `${this.componentName(componentId)} / ${this.personName(personId)} / ${this.roleName(roleId)}`;
-    if (!window.confirm(`¿Eliminar la responsabilidad "${label}"?`)) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: 'Eliminar responsabilidad',
+      message: `¿Eliminar la responsabilidad "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
 
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.systemResponsibilitiesService
-      .deleteSystemResponsibility(componentId, personId, roleId)
-      .subscribe({
-        next: () => {
-          this.toastService.success('Responsabilidad de sistema eliminada correctamente');
-          this.closeModal();
-          this.loadSystemResponsibilities();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.deleting.set(false);
-          this.toastService.error(this.resolveErrorMessage(error, 'delete'));
-        },
-      });
+        this.systemResponsibilitiesService
+          .deleteSystemResponsibility(componentId, personId, roleId)
+          .subscribe({
+            next: () => {
+              this.toastService.success('Responsabilidad de sistema eliminada correctamente');
+              this.deleting.set(false);
+              this.closeModal();
+              this.loadSystemResponsibilities();
+            },
+            error: (error: HttpErrorResponse) => {
+              this.deleting.set(false);
+              this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+            },
+          });
+      },
+    });
   }
 
   save(): void {
@@ -345,6 +381,7 @@ export class ResponsablesDeSistemasComponent implements OnInit {
 
   private loadSystemResponsibilities(): void {
     this.loading.set(true);
+    this.loadError.set('');
     this.systemResponsibilitiesService.getAllSystemResponsibilities().subscribe({
       next: (items) => {
         this.rows.set(items.map((item) => this.toRow(item)));
@@ -353,7 +390,9 @@ export class ResponsablesDeSistemasComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
         this.rows.set([]);
-        this.toastService.error(this.resolveErrorMessage(error, 'list'));
+        const message = this.resolveErrorMessage(error, 'list');
+        this.loadError.set(message);
+        this.toastService.error(message);
       },
     });
   }

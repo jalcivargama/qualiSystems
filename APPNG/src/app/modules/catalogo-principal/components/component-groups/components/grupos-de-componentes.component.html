@@ -1,0 +1,187 @@
+<app-catalog-header
+  title="Grupos de componentes"
+  description="Administración de grupos de componentes del sistema."
+  icon="component-groups"
+  [count]="loading() ? null : rows().length"
+>
+  <button type="button" (click)="openCreate()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo registro
+  </button>
+</app-catalog-header>
+
+<app-catalog-surface [busy]="loading()">
+  <app-catalog-toolbar
+    [shown]="filteredRows().length"
+    [total]="rows().length"
+    [loading]="loading()"
+    [(query)]="searchTerm"
+  />
+  <p-table
+    [value]="filteredRows()"
+    [loading]="loading()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '28rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>Nombre</th>
+        <th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td [title]="row.name || ''">{{ row.name || '—' }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [attr.aria-label]="'Editar ' + (row.name || 'grupo')"
+            (click)="openEdit(row)"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M2.2 13.8h3.2L13.6 5.6 10.4 2.4 2.2 10.6zM9.6 3.2l3.2 3.2" />
+            </svg>
+            <span>Editar</span>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="2">
+          @if (loading()) {
+            <app-catalog-state heading="Cargando grupos…" />
+          } @else if (loadError()) {
+            <app-catalog-state [heading]="loadError()" [alert]="true" />
+          } @else if (searchTerm()) {
+            <app-catalog-state
+              heading="No encontramos resultados"
+              detail="Prueba con otro término de búsqueda."
+            />
+          } @else {
+            <app-catalog-state
+              heading="Sin registros"
+              detail="Crea el primer grupo de componentes para comenzar."
+            >
+              <button class="catalog-row-action" type="button" (click)="openCreate()">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+                Nuevo registro
+              </button>
+            </app-catalog-state>
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
+
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deleting() && !deleteLoading() && !deleteVisible()"
+  [closeOnEscape]="!saving() && !deleting() && !deleteLoading() && !deleteVisible()"
+  appendTo="body"
+  [style]="{ width: 'min(32rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ isEditing() ? 'Editar grupo' : 'Nuevo grupo' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{
+      isEditing()
+        ? 'Actualiza el nombre del grupo seleccionado.'
+        : 'Completa el nombre para registrar un grupo vacío en el catálogo.'
+    }}
+  </p>
+  <form (ngSubmit)="save()">
+    <div class="catalog-form groups-form">
+      <div class="catalog-field is-wide">
+        <label for="field-groupName">Nombre <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="field-groupName"
+          name="groupName"
+          type="text"
+          [(ngModel)]="formName"
+          required
+          [maxlength]="maxNameLength"
+          placeholder="Ej. Grupo de pagos"
+          autocomplete="off"
+          [invalid]="!!formError()"
+          [attr.aria-invalid]="formError() ? true : null"
+          [attr.aria-describedby]="formError() ? 'error-groupName' : null"
+          [disabled]="saving() || deleting() || deleteLoading() || deleteVisible()"
+        />
+        @if (formError()) {
+          <small id="error-groupName" class="catalog-field-error">{{ formError() }}</small>
+        }
+      </div>
+    </div>
+    <div class="catalog-form-actions">
+      @if (isEditing()) {
+        <p-button
+          type="button"
+          label="Eliminar"
+          severity="danger"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting() || deleteLoading()"
+          [loading]="deleting() || deleteLoading()"
+          (onClick)="deleteCurrent()"
+        />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="saving() || deleting() || deleteLoading() || deleteVisible()"
+          (onClick)="closeModal()"
+        />
+        <p-button
+          type="submit"
+          [label]="
+            saving()
+              ? isEditing()
+                ? 'Guardando…'
+                : 'Creando…'
+              : isEditing()
+                ? 'Guardar cambios'
+                : 'Crear registro'
+          "
+          size="small"
+          [disabled]="saving() || deleting() || deleteLoading() || deleteVisible() || !canSubmit"
+          [loading]="saving()"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>
+
+<app-delete-group-dialog
+  [visible]="deleteVisible()"
+  [groupName]="deleteGroupName()"
+  [componentCount]="deleteGroupComponentCount()"
+  [ready]="deleteReady()"
+  [loading]="deleteLoading()"
+  [deleting]="deleting()"
+  [error]="deleteError()"
+  (visibleChange)="deleteVisible.set($event)"
+  (confirm)="onDeleteConfirm()"
+  (cancel)="onDeleteCancel()"
+/>

@@ -1,9 +1,14 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { concatMap, forkJoin, from, Observable, of, switchMap, throwError, toArray } from 'rxjs';
+import { Button } from 'primeng/button';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
+import { CatalogDateComponent } from '../../../../../shared/catalog/catalog-date.component';
 import { AreasService } from '../../../../areas/components/areas/areas.service';
 import { CatalogArea } from '../../../../areas/components/areas/models/catalog-area.model';
 import { PeopleService } from '../../../../personas-y-roles/components/personas/people.service';
@@ -29,7 +34,6 @@ import {
 } from '../../../../../shared/functions/input.functions';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
-import { SearchableSelectComponent } from '../../../../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
 import {
   CRITICALITY_OPTIONS,
@@ -45,10 +49,18 @@ import {
   PROTOCOL_OPTIONS,
   SYSTEM_STATUS_OPTIONS,
 } from './nuevo-componente-modal.models';
+import {
+  DATABASE_COMPONENT_NAME_MAX_LENGTH,
+  DATABASE_NAME_CORE_MAX_LENGTH,
+  DATABASE_NAME_PREFIX,
+  DATABASE_NAME_SUFFIX,
+  buildDatabaseComponentName,
+  stripDatabaseNameAffixes,
+} from '../database-component-name';
 
 @Component({
   selector: 'app-nuevo-componente-modal',
-  imports: [CommonModule, FormsModule, SearchableSelectComponent],
+  imports: [FormsModule, Dialog, Button, InputText, Textarea, Select, CatalogDateComponent],
   templateUrl: './nuevo-componente-modal.component.html',
   styleUrl: './nuevo-componente-modal.component.css',
 })
@@ -67,8 +79,10 @@ export class NuevoComponenteModalComponent implements OnInit {
   private readonly toastService = inject(ToastService);
 
   readonly open = input(false);
+  /** `multi` (default) = alta de hasta 3 tipos; `single` = un solo componente. */
+  readonly mode = input<'multi' | 'single'>('multi');
   readonly closed = output<void>();
-  readonly saved = output<NuevoComponenteForm[]>();
+  readonly saved = output<CatalogComponent[]>();
 
   readonly people = signal<Person[]>([]);
   readonly roles = signal<ResponsibilityRole[]>([]);
@@ -80,6 +94,7 @@ export class NuevoComponenteModalComponent implements OnInit {
   readonly formError = signal('');
   readonly showTypePicker = signal(false);
   readonly pendingKind = signal<NuevoComponenteKind | ''>('');
+  readonly singleKind = signal<NuevoComponenteKind | ''>('');
 
   readonly activeFlagOptions = [
     { value: 'Y' as const, label: 'SÍ' },
@@ -88,11 +103,18 @@ export class NuevoComponenteModalComponent implements OnInit {
 
   readonly kindOptions = NUEVO_COMPONENTE_KIND_OPTIONS;
   readonly protocolOptions = PROTOCOL_OPTIONS;
+  readonly protocolSelectOptions = PROTOCOL_OPTIONS.map((protocol) => ({
+    value: protocol,
+    label: protocol,
+  }));
   readonly criticalityOptions = CRITICALITY_OPTIONS;
   readonly systemStatusOptions = SYSTEM_STATUS_OPTIONS;
   readonly deploymentEnvironments = DEPLOYMENT_ENVIRONMENTS;
   readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
   readonly authenticationMethodOptions = TIPOS_AUTENTIFICACION_OPTIONS;
+  readonly databaseNamePrefix = DATABASE_NAME_PREFIX;
+  readonly databaseNameSuffix = DATABASE_NAME_SUFFIX;
+  readonly databaseNameCoreMaxLength = DATABASE_NAME_CORE_MAX_LENGTH;
   readonly maxComponents = MAX_NUEVO_COMPONENTES;
   readonly transformToLowerCase = transformInputToLowerCase;
   readonly transformPasteToLower = transformPasteToLowerCase;
@@ -149,17 +171,29 @@ export class NuevoComponenteModalComponent implements OnInit {
       })),
   );
 
+  readonly isSingleMode = computed(() => this.mode() === 'single');
+
   readonly availableKindOptions = computed(() => {
+    if (this.isSingleMode()) {
+      return this.kindOptions;
+    }
     const used = new Set(this.drafts().map((draft) => draft.kind));
     return this.kindOptions.filter((option) => !used.has(option.value));
   });
 
-  readonly canAddMore = computed(
-    () => this.drafts().length < this.maxComponents && this.availableKindOptions().length > 0,
-  );
+  readonly canAddMore = computed(() => {
+    if (this.isSingleMode()) {
+      return this.drafts().length === 0;
+    }
+    return this.drafts().length < this.maxComponents && this.availableKindOptions().length > 0;
+  });
 
   ngOnInit(): void {
     this.loadCatalogs();
+  }
+
+  onVisibleChange(open: boolean): void {
+    if (!open) this.close();
   }
 
   close(): void {
@@ -174,6 +208,7 @@ export class NuevoComponenteModalComponent implements OnInit {
     this.saving.set(false);
     this.showTypePicker.set(false);
     this.pendingKind.set('');
+    this.singleKind.set('');
   }
 
   kindLabel(kind: NuevoComponenteKind): string {
@@ -181,13 +216,20 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   toggleTypePicker(): void {
+    if (this.isSingleMode()) return;
     if (!this.canAddMore() && !this.showTypePicker()) return;
     this.showTypePicker.update((open) => !open);
     this.pendingKind.set('');
   }
 
   onKindSelected(kind: NuevoComponenteKind | ''): void {
-    if (!kind) return;
+    if (!kind || this.saving()) return;
+
+    if (this.isSingleMode()) {
+      this.applySingleKind(kind);
+      return;
+    }
+
     if (!this.canAddMore()) {
       this.formError.set('Solo puedes agregar hasta 3 componentes, uno de cada tipo.');
       return;
@@ -203,8 +245,19 @@ export class NuevoComponenteModalComponent implements OnInit {
     this.formError.set('');
   }
 
+  onSingleKindChange(kind: NuevoComponenteKind | ''): void {
+    if (this.saving() || !this.isSingleMode()) return;
+    if (!kind) {
+      this.singleKind.set('');
+      this.drafts.set([]);
+      this.formError.set('');
+      return;
+    }
+    this.applySingleKind(kind);
+  }
+
   removeDraft(draftId: string): void {
-    if (this.saving()) return;
+    if (this.saving() || this.isSingleMode()) return;
     this.drafts.update((list) => list.filter((draft) => draft.id !== draftId));
     this.formError.set('');
   }
@@ -215,7 +268,13 @@ export class NuevoComponenteModalComponent implements OnInit {
     value: string,
   ): void {
     this.drafts.update((list) =>
-      list.map((draft) => (draft.id === draftId ? { ...draft, [field]: value } : draft)),
+      list.map((draft) => {
+        if (draft.id !== draftId) return draft;
+        if (field === 'name' && draft.kind === 'DATABASE') {
+          return { ...draft, name: stripDatabaseNameAffixes(value) };
+        }
+        return { ...draft, [field]: value };
+      }),
     );
   }
 
@@ -363,7 +422,12 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (this.saving()) return;
 
     const drafts = this.drafts();
-    if (drafts.length === 0) {
+    if (this.isSingleMode()) {
+      if (drafts.length !== 1) {
+        this.formError.set('Selecciona el tipo y completa un solo componente.');
+        return;
+      }
+    } else if (drafts.length === 0) {
       this.formError.set('Agrega al menos un componente.');
       return;
     }
@@ -377,7 +441,9 @@ export class NuevoComponenteModalComponent implements OnInit {
     for (const draft of drafts) {
       const error = this.validateDraft(draft);
       if (error) {
-        this.formError.set(`${this.kindLabel(draft.kind)}: ${error}`);
+        this.formError.set(
+          this.isSingleMode() ? error : `${this.kindLabel(draft.kind)}: ${error}`,
+        );
         return;
       }
     }
@@ -410,8 +476,11 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   private validateDraft(draft: NuevoComponenteDraft): string | null {
-    const name = draft.name.trim();
+    const name = this.resolveDraftName(draft);
     if (!name) return 'El nombre es obligatorio.';
+    if (name.length > DATABASE_COMPONENT_NAME_MAX_LENGTH) {
+      return 'El nombre no puede superar 200 caracteres.';
+    }
     if (!draft.isActive) return 'Selecciona si el componente está activo.';
 
     if (draft.kind === 'SYSTEM') {
@@ -478,7 +547,7 @@ export class NuevoComponenteModalComponent implements OnInit {
     const { id: _id, ...rest } = draft;
     return {
       ...structuredClone(rest),
-      name: draft.name.trim(),
+      name: this.resolveDraftName(draft),
       acronym: draft.acronym.trim(),
       resourceType: draft.resourceType.trim(),
       description: draft.description.trim(),
@@ -488,7 +557,27 @@ export class NuevoComponenteModalComponent implements OnInit {
     };
   }
 
-  private saveOne(payload: NuevoComponenteForm): Observable<NuevoComponenteForm> {
+  private resolveDraftName(draft: NuevoComponenteDraft): string {
+    const raw = draft.name.trim();
+    if (!raw) return '';
+    if (draft.kind === 'DATABASE') {
+      return buildDatabaseComponentName(raw);
+    }
+    return raw;
+  }
+
+  private applySingleKind(kind: NuevoComponenteKind): void {
+    const current = this.drafts()[0];
+    if (current?.kind === kind && this.drafts().length === 1) {
+      this.singleKind.set(kind);
+      return;
+    }
+    this.singleKind.set(kind);
+    this.drafts.set([this.createDraft(kind)]);
+    this.formError.set('');
+  }
+
+  private saveOne(payload: NuevoComponenteForm): Observable<CatalogComponent> {
     const componentType = this.mapKindToComponentType(payload.kind);
     if (!componentType) {
       return throwError(
@@ -510,13 +599,16 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (payload.description) componentBody.description = payload.description;
 
     return this.componentsService.createNewComponent(componentBody).pipe(
-      switchMap((created) => this.afterComponentCreated(created, payload)),
-      switchMap((componentId) => this.saveDeployments(componentId, payload)),
-      switchMap((componentId) => this.saveSystemResponsibility(componentId, payload)),
-      switchMap((componentId) =>
-        this.saveTechnologyStack(componentId, payload.technologyIds),
+      switchMap((created) =>
+        this.afterComponentCreated(created, payload).pipe(
+          switchMap((componentId) => this.saveDeployments(componentId, payload)),
+          switchMap((componentId) => this.saveSystemResponsibility(componentId, payload)),
+          switchMap((componentId) =>
+            this.saveTechnologyStack(componentId, payload.technologyIds),
+          ),
+          switchMap(() => of(created)),
+        ),
       ),
-      switchMap(() => of(payload)),
     );
   }
 

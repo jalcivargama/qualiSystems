@@ -1,0 +1,249 @@
+import type { Node, Point, Size } from 'ng-diagram';
+import { DIAGRAM_GROUP_COLLAPSED_SIZE } from '../groups/group-collapse.models';
+import type { DiagramLayoutDirection } from './diagram-layout.config';
+
+/** Tamaños alineados con ComponentShapeNode (CSS del nodo geométrico). */
+export const DIAGRAM_COMPONENT_SIZE: Size = { width: 160, height: 72 };
+export const DIAGRAM_COMPONENT_ROOT_SIZE: Size = { width: 160, height: 90 };
+export const DIAGRAM_DATABASE_SIZE: Size = { width: 172, height: 92 };
+export const DIAGRAM_DATABASE_ROOT_SIZE: Size = { width: 172, height: 110 };
+
+export const DIAGRAM_GROUP_HEADER = 48;
+/** Separación entre el encabezado del grupo y el área de componentes. */
+export const DIAGRAM_GROUP_PADDING_TOP = 24;
+export const DIAGRAM_GROUP_PADDING = 16;
+export const DIAGRAM_GROUP_PADDING_BOTTOM = 16;
+export const DIAGRAM_GROUP_MEMBER_GAP = 36;
+export const DIAGRAM_GROUP_LAYER_GAP = 48;
+
+/** Offset vertical desde el origen del grupo hasta el área útil de componentes. */
+export function diagramGroupContentTop(): number {
+  return DIAGRAM_GROUP_HEADER + DIAGRAM_GROUP_PADDING_TOP;
+}
+
+/** Orden visual dentro de grupos: Sistema → API → otros → BD. */
+export function diagramHierarchyTier(componentType: string): number {
+  switch (componentType) {
+    case 'SYSTEM':
+      return 0;
+    case 'API':
+      return 1;
+    case 'DATABASE':
+      return 3;
+    default:
+      return 2;
+  }
+}
+
+export function diagramComponentSize(options: {
+  componentType: string;
+  isRoot?: boolean;
+}): Size {
+  const isDb = options.componentType === 'DATABASE';
+  if (options.isRoot) {
+    return isDb ? { ...DIAGRAM_DATABASE_ROOT_SIZE } : { ...DIAGRAM_COMPONENT_ROOT_SIZE };
+  }
+  return isDb ? { ...DIAGRAM_DATABASE_SIZE } : { ...DIAGRAM_COMPONENT_SIZE };
+}
+
+export function diagramCollapsedGroupSize(): Size {
+  return { ...DIAGRAM_GROUP_COLLAPSED_SIZE };
+}
+
+export function diagramEmptyGroupSize(): Size {
+  return {
+    width: DIAGRAM_COMPONENT_SIZE.width + DIAGRAM_GROUP_PADDING * 2,
+    height:
+      diagramGroupContentTop() +
+      DIAGRAM_COMPONENT_SIZE.height +
+      DIAGRAM_GROUP_PADDING_BOTTOM,
+  };
+}
+
+/** Tamaño mínimo de grupo a partir del bbox de sus miembros (sin inflar de más). */
+export function sizeFromMemberBounds(
+  bounds: { width: number; height: number },
+  customSize?: Size | null,
+): Size {
+  const contentTop = diagramGroupContentTop();
+  const computed: Size = {
+    width: Math.max(
+      DIAGRAM_COMPONENT_SIZE.width + DIAGRAM_GROUP_PADDING * 2,
+      bounds.width + DIAGRAM_GROUP_PADDING * 2,
+    ),
+    height: Math.max(
+      contentTop + DIAGRAM_COMPONENT_SIZE.height + DIAGRAM_GROUP_PADDING_BOTTOM,
+      contentTop + bounds.height + DIAGRAM_GROUP_PADDING_BOTTOM,
+    ),
+  };
+  if (!customSize) return computed;
+  return {
+    width: Math.max(computed.width, customSize.width),
+    height: Math.max(computed.height, customSize.height),
+  };
+}
+
+export interface GroupMemberLayoutResult {
+  nodes: Array<{ id: string; position: Point }>;
+  contentSize: Size;
+}
+
+export interface GroupMemberLayoutNodeData {
+  componentType?: string;
+}
+
+/**
+ * Distribución por tipo dentro de un grupo, centrada en el área útil.
+ * Coordenadas locales: (0,0) = esquina superior-izquierda del área útil
+ * (bajo el encabezado, dentro del padding).
+ */
+export function layoutGroupMembersByType(options: {
+  members: Node[];
+  direction: DiagramLayoutDirection;
+  /** Área útil ya decidida (si hay customSize). Si no, se usa el bbox del contenido. */
+  usefulArea?: Size | null;
+}): GroupMemberLayoutResult {
+  const { members, direction, usefulArea } = options;
+  if (members.length === 0) {
+    return { nodes: [], contentSize: { width: 0, height: 0 } };
+  }
+
+  const tiers = new Map<number, Node[]>();
+  for (const member of members) {
+    const data = member.data as GroupMemberLayoutNodeData;
+    const tier = diagramHierarchyTier(data.componentType ?? '');
+    const list = tiers.get(tier) ?? [];
+    list.push(member);
+    tiers.set(tier, list);
+  }
+
+  const orderedTiers = [...tiers.keys()].sort((a, b) => a - b);
+  const isVertical = direction === 'DOWN';
+
+  type LayerPlan = {
+    nodes: Node[];
+    sizes: Size[];
+    layerMain: number;
+    crossTotal: number;
+  };
+
+  const layers: LayerPlan[] = [];
+  for (const tier of orderedTiers) {
+    const layerNodes = tiers.get(tier) ?? [];
+    if (layerNodes.length === 0) continue;
+    const sizes = layerNodes.map((node) => ({
+      width: node.size?.width ?? DIAGRAM_COMPONENT_SIZE.width,
+      height: node.size?.height ?? DIAGRAM_COMPONENT_SIZE.height,
+    }));
+    const layerMain = isVertical
+      ? Math.max(...sizes.map((size) => size.height))
+      : Math.max(...sizes.map((size) => size.width));
+    const crossTotal = sizes.reduce(
+      (sum, size, index) =>
+        sum +
+        (isVertical ? size.width : size.height) +
+        (index > 0 ? DIAGRAM_GROUP_MEMBER_GAP : 0),
+      0,
+    );
+    layers.push({ nodes: layerNodes, sizes, layerMain, crossTotal });
+  }
+
+  const contentCross = Math.max(...layers.map((layer) => layer.crossTotal), 0);
+  const contentMain =
+    layers.reduce((sum, layer) => sum + layer.layerMain, 0) +
+    Math.max(0, layers.length - 1) * DIAGRAM_GROUP_LAYER_GAP;
+
+  const contentSize: Size = isVertical
+    ? { width: contentCross, height: contentMain }
+    : { width: contentMain, height: contentCross };
+
+  const areaWidth = Math.max(usefulArea?.width ?? contentSize.width, contentSize.width);
+  const areaHeight = Math.max(usefulArea?.height ?? contentSize.height, contentSize.height);
+
+  const blockOffsetCross = isVertical
+    ? (areaWidth - contentSize.width) / 2
+    : (areaHeight - contentSize.height) / 2;
+  const blockOffsetMain = isVertical
+    ? (areaHeight - contentSize.height) / 2
+    : (areaWidth - contentSize.width) / 2;
+
+  const placed: Array<{ id: string; position: Point }> = [];
+  let mainOffset = blockOffsetMain;
+
+  for (const layer of layers) {
+    const layerCrossStart =
+      blockOffsetCross + (contentCross - layer.crossTotal) / 2;
+    let crossOffset = layerCrossStart;
+
+    layer.nodes.forEach((node, index) => {
+      const size = layer.sizes[index];
+      const crossAlign = isVertical
+        ? (layer.layerMain - size.height) / 2
+        : (layer.layerMain - size.width) / 2;
+      placed.push({
+        id: node.id,
+        position: isVertical
+          ? { x: crossOffset, y: mainOffset + crossAlign }
+          : { x: mainOffset + crossAlign, y: crossOffset },
+      });
+      crossOffset +=
+        (isVertical ? size.width : size.height) + DIAGRAM_GROUP_MEMBER_GAP;
+    });
+
+    mainOffset += layer.layerMain + DIAGRAM_GROUP_LAYER_GAP;
+  }
+
+  return {
+    nodes: placed,
+    contentSize: { width: areaWidth, height: areaHeight },
+  };
+}
+
+/** Empuja una caja para evitar solaparse con ocupados. */
+export function resolveBoxCollision(
+  position: Point,
+  size: Size,
+  occupied: Array<{ position: Point; width: number; height: number }>,
+): Point {
+  let next = { ...position };
+  for (let attempt = 0; attempt < 32; attempt += 1) {
+    const collides = occupied.some((other) =>
+      boxesOverlap(
+        next.x,
+        next.y,
+        size.width,
+        size.height,
+        other.position.x,
+        other.position.y,
+        other.width,
+        other.height,
+        32,
+      ),
+    );
+    if (!collides) return next;
+    next = {
+      x: next.x + size.width + 48,
+      y: next.y + ((attempt % 3) + 1) * 36,
+    };
+  }
+  return next;
+}
+
+function boxesOverlap(
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  bx: number,
+  by: number,
+  bw: number,
+  bh: number,
+  gap: number,
+): boolean {
+  return !(
+    ax + aw + gap <= bx ||
+    bx + bw + gap <= ax ||
+    ay + ah + gap <= by ||
+    by + bh + gap <= ay
+  );
+}

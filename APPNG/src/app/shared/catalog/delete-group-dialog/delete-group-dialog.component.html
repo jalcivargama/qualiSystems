@@ -1,0 +1,92 @@
+<p-dialog
+  header="Eliminar grupo"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!deleting()"
+  [closeOnEscape]="!deleting()"
+  [dismissableMask]="!deleting()"
+  [style]="{ width: '520px' }"
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+>
+  <div class="delete-group-body">
+    @if (loading()) {
+      <p class="delete-group-status">Consultando la información del grupo…</p>
+    } @else if (ready()) {
+      <p class="delete-group-lead">
+        Vas a eliminar permanentemente el grupo
+        <strong class="delete-group-name">{{ groupName() }}</strong>,
+        que contiene
+        <strong>{{ countLabel() }}</strong>.
+      </p>
+
+      <p class="delete-group-warning">
+        Esta operación es irreversible y eliminará de forma permanente:
+      </p>
+      <ul>
+        <li>El grupo.</li>
+        <li>Todos los componentes pertenecientes al grupo, estén o no en el lienzo.</li>
+        <li>Sus relaciones entrantes y salientes.</li>
+        <li>Sus flujos asociados.</li>
+        <li>Sus stacks tecnológicos asociados.</li>
+        <li>Sus despliegues.</li>
+        <li>Sus asociaciones con responsables.</li>
+        <li>Los demás registros asociados contemplados por el backend.</li>
+      </ul>
+
+      <p>
+        Los componentes externos al grupo no serán eliminados, pero sí se eliminarán
+        sus relaciones con los componentes del grupo.
+      </p>
+
+      <div class="catalog-field">
+        <label for="delete-group-confirm">
+          Para confirmar la eliminación, escribe
+          <strong class="delete-group-name">{{ groupName() }}</strong>
+          en el siguiente campo.
+        </label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="delete-group-confirm"
+          name="confirmGroupName"
+          type="text"
+          autocomplete="off"
+          [ngModel]="confirmationName()"
+          (ngModelChange)="confirmationName.set($event)"
+          [disabled]="deleting()"
+          [placeholder]="groupName()"
+        />
+      </div>
+    } @else {
+      <p class="delete-group-status">
+        No fue posible preparar la eliminación. Consulta el error e intenta de nuevo.
+      </p>
+    }
+
+    @if (error()) {
+      <p class="delete-group-error" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <ng-template #footer>
+    <div class="delete-group-footer">
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="deleting()"
+        (onClick)="onCancel()"
+      />
+      <p-button
+        label="Eliminar grupo"
+        severity="danger"
+        [loading]="deleting()"
+        [disabled]="!canConfirm()"
+        (onClick)="onConfirm()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

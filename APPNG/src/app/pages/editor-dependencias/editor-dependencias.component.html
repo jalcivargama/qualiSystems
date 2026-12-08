@@ -1,0 +1,354 @@
+<section class="editor-page">
+  <app-catalog-header
+    title="Editor de dependencias"
+    description="Consulta y administra las relaciones entre componentes"
+    icon="dependency-editor"
+    [count]="catalogCount()"
+    [countText]="catalogCountText()"
+  />
+
+  <div
+    class="editor-workspace"
+    [class.editor-workspace--panel]="workspacePanelOpen()"
+  >
+    <aside class="editor-catalog" aria-label="Catálogo de grupos y componentes">
+      <div class="editor-catalog-section">
+        <div class="editor-catalog-head">
+          <h2>Grupos</h2>
+          <p>Arrastra un grupo al lienzo para organizarlo.</p>
+        </div>
+
+        <div class="editor-catalog-body editor-catalog-body--groups" aria-live="polite">
+          <ul class="editor-catalog-list" role="list">
+            <li class="editor-catalog-slot">
+              <ng-diagram-palette-item [item]="newGroupPaletteItem">
+                <div class="editor-catalog-item editor-catalog-item--new-group">
+                  <span class="editor-catalog-icon editor-catalog-icon--group" aria-hidden="true">
+                    <app-nav-icon name="systems" />
+                  </span>
+                  <span class="editor-catalog-copy">
+                    <span class="editor-catalog-name">Nuevo grupo</span>
+                    <span class="editor-catalog-meta">Crear vacío</span>
+                  </span>
+                  <span class="editor-catalog-grip" aria-hidden="true" title="Arrastrar al lienzo">
+                    <svg viewBox="0 0 16 16" width="14" height="14">
+                      <path d="M5.5 3.5h.01M5.5 8h.01M5.5 12.5h.01M10.5 3.5h.01M10.5 8h.01M10.5 12.5h.01" />
+                    </svg>
+                  </span>
+                </div>
+                <ng-diagram-palette-item-preview>
+                  <div class="editor-group-preview">
+                    <strong>Nuevo grupo</strong>
+                  </div>
+                </ng-diagram-palette-item-preview>
+              </ng-diagram-palette-item>
+            </li>
+
+            @if (groupsState() === 'loading') {
+              <li class="editor-catalog-state-slot">
+                <app-catalog-state heading="Cargando grupos…" />
+              </li>
+            } @else if (groupsState() === 'error') {
+              <li class="editor-catalog-state-slot">
+                <app-catalog-state [heading]="groupsError()" [alert]="true" />
+              </li>
+            } @else if (groups().length === 0) {
+              <li class="editor-catalog-state-slot">
+                <app-catalog-state
+                  heading="Sin grupos"
+                  detail="Aún no hay grupos registrados."
+                />
+              </li>
+            } @else {
+              @for (item of groups(); track item.groupId) {
+                <li class="editor-catalog-slot">
+                  <ng-diagram-palette-item [item]="item.paletteItem">
+                    <div class="editor-catalog-item" [attr.data-group-id]="item.groupId">
+                      <span class="editor-catalog-icon editor-catalog-icon--group" aria-hidden="true">
+                        <app-nav-icon name="systems" />
+                      </span>
+                      <span class="editor-catalog-copy">
+                        <span class="editor-catalog-name">{{ item.name }}</span>
+                        <span class="editor-catalog-meta">Grupo</span>
+                      </span>
+                      <span class="editor-catalog-grip" aria-hidden="true" title="Arrastrar al lienzo">
+                        <svg viewBox="0 0 16 16" width="14" height="14">
+                          <path d="M5.5 3.5h.01M5.5 8h.01M5.5 12.5h.01M10.5 3.5h.01M10.5 8h.01M10.5 12.5h.01" />
+                        </svg>
+                      </span>
+                    </div>
+                    <ng-diagram-palette-item-preview>
+                      <div class="editor-group-preview">
+                        <strong>{{ item.name }}</strong>
+                      </div>
+                    </ng-diagram-palette-item-preview>
+                  </ng-diagram-palette-item>
+                </li>
+              }
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="editor-catalog-section editor-catalog-section--components">
+        <div class="editor-catalog-head">
+          <h2>Componentes</h2>
+          <p>Arrastra un componente al lienzo para incorporarlo a la sesión.</p>
+        </div>
+
+        <button
+          type="button"
+          class="editor-catalog-item editor-catalog-item--new-component"
+          (click)="openCreateComponent()"
+        >
+          <span class="editor-catalog-icon editor-catalog-icon--new" aria-hidden="true">
+            <app-nav-icon name="components" />
+          </span>
+          <span class="editor-catalog-copy">
+            <span class="editor-catalog-name">Nuevo componente</span>
+            <span class="editor-catalog-meta">Registrar en catálogo</span>
+          </span>
+        </button>
+
+        <div class="editor-catalog-filters">
+          <div class="catalog-field">
+            <label for="editor-component-search">Buscar</label>
+            <input
+              pInputText
+              pSize="small"
+              fluid
+              id="editor-component-search"
+              name="editorComponentSearch"
+              type="search"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="Nombre o acrónimo…"
+              autocomplete="off"
+              [disabled]="catalogState() === 'loading'"
+            />
+          </div>
+
+          <div class="catalog-field editor-catalog-type">
+            <label for="editor-component-type">Tipo</label>
+            <p-select
+              inputId="editor-component-type"
+              name="editorComponentType"
+              size="small"
+              [options]="componentTypeOptions"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="selectedType()"
+              (ngModelChange)="onTypeChange($event)"
+              [disabled]="catalogState() === 'loading'"
+              appendTo="body"
+              styleClass="editor-type-select"
+              panelStyleClass="catalog-filter-panel"
+            />
+          </div>
+
+          @if (searchTerm() || selectedType()) {
+            <button class="editor-clear" type="button" (click)="clearFilters()">Limpiar</button>
+          }
+        </div>
+
+        <div class="editor-catalog-body" aria-live="polite">
+          @if (catalogState() === 'loading') {
+            <app-catalog-state heading="Cargando componentes…" />
+          } @else if (catalogState() === 'error') {
+            <app-catalog-state [heading]="catalogError()" [alert]="true" />
+          } @else if (components().length === 0) {
+            <app-catalog-state
+              heading="Sin componentes"
+              detail="No hay componentes registrados en el catálogo."
+            />
+          } @else if (filteredComponents().length === 0) {
+            <app-catalog-state
+              heading="No encontramos resultados"
+              detail="Prueba con otro nombre o tipo de componente."
+            />
+          } @else {
+            <ul class="editor-catalog-list" role="list">
+              @for (item of filteredComponents(); track item.componentId) {
+                <li class="editor-catalog-slot">
+                  <ng-diagram-palette-item [item]="item.paletteItem">
+                    <div
+                      class="editor-catalog-item"
+                      [attr.data-component-id]="item.componentId"
+                      [attr.data-component-type]="item.componentType"
+                    >
+                      <span
+                        class="editor-catalog-icon"
+                        [attr.data-type]="item.componentType"
+                        aria-hidden="true"
+                      >
+                        <app-nav-icon [name]="item.icon" />
+                      </span>
+                      <span class="editor-catalog-copy">
+                        <span class="editor-catalog-name">{{ item.name }}</span>
+                        <span class="editor-catalog-meta">
+                          {{ item.typeLabel }}
+                          @if (item.acronym) {
+                            <span aria-hidden="true">·</span>
+                            <span>{{ item.acronym }}</span>
+                          }
+                        </span>
+                      </span>
+                      <span class="editor-catalog-grip" aria-hidden="true" title="Arrastrar al lienzo">
+                        <svg viewBox="0 0 16 16" width="14" height="14">
+                          <path d="M5.5 3.5h.01M5.5 8h.01M5.5 12.5h.01M10.5 3.5h.01M10.5 8h.01M10.5 12.5h.01" />
+                        </svg>
+                      </span>
+                    </div>
+                    <ng-diagram-palette-item-preview>
+                      <div
+                        class="editor-node-preview"
+                        [attr.data-type]="item.componentType"
+                        [style.width.px]="nodeSize.width"
+                        [style.height.px]="nodeSize.height"
+                      >
+                        <span class="editor-node-preview__icon" [attr.data-type]="item.componentType">
+                          <app-nav-icon [name]="item.icon" />
+                        </span>
+                        <span class="editor-node-preview__copy">
+                          <span class="editor-node-preview__name">{{ item.name }}</span>
+                          <span class="editor-node-preview__meta">
+                            {{ item.typeLabel }}
+                            @if (item.acronym) {
+                              <span>·</span>
+                              <span>{{ item.acronym }}</span>
+                            }
+                          </span>
+                        </span>
+                      </div>
+                    </ng-diagram-palette-item-preview>
+                  </ng-diagram-palette-item>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <div class="editor-canvas-wrap" aria-label="Lienzo del editor de dependencias">
+      @if (session.hasNodes()) {
+        <div class="editor-canvas-toolbar">
+          <div class="editor-canvas-toolbar__orientation catalog-field">
+            <label for="editor-orientation">Orientación</label>
+            <p-select
+              inputId="editor-orientation"
+              size="small"
+              [options]="orientationOptions"
+              optionLabel="label"
+              optionValue="value"
+              [ngModel]="orientation()"
+              [disabled]="!diagramReady() || layoutBusy()"
+              (ngModelChange)="onOrientationChange($event)"
+              appendTo="body"
+              styleClass="editor-orientation-select"
+              panelStyleClass="catalog-filter-panel"
+            />
+          </div>
+
+          <app-diagram-viewport-toolbar
+            class="editor-viewport-toolbar"
+            [ready]="diagramReady()"
+            [layoutBusy]="layoutBusy()"
+            (reset)="onToolbarReset()"
+          >
+            <span class="editor-canvas-count">{{ canvasCountLabel() }}</span>
+            <button
+              type="button"
+              class="editor-canvas-clear"
+              (click)="clearCanvas()"
+            >
+              Limpiar lienzo
+            </button>
+          </app-diagram-viewport-toolbar>
+        </div>
+      }
+
+      <div class="editor-canvas">
+        <ng-diagram
+          [model]="model()"
+          [config]="config"
+          [nodeTemplateMap]="nodeTemplateMap"
+          [edgeTemplateMap]="edgeTemplateMap"
+          (diagramInit)="onDiagramInit()"
+          (paletteItemDropped)="onPaletteItemDropped($event)"
+          (selectionMoved)="onSelectionMoved($event)"
+          (nodeResizeEnded)="onNodeResizeEnded($event)"
+          (edgeDrawEnded)="onEdgeDrawEnded($event)"
+          (selectionChanged)="onSelectionChanged($event)"
+          (groupMembershipChanged)="onGroupMembershipChanged($event)"
+        >
+          <ng-diagram-background type="dots" />
+        </ng-diagram>
+      </div>
+
+      @if (!session.hasNodes()) {
+        <div class="editor-empty" role="status">
+          <span class="editor-empty-icon" aria-hidden="true">
+            <app-nav-icon name="dependency-editor" />
+          </span>
+          <strong>Comienza a construir</strong>
+          <span>Arrastra un componente o grupo para visualizar o registrar dependencias.</span>
+        </div>
+      }
+    </div>
+
+    @if (workspacePanelOpen() && panelContext(); as ctx) {
+      <app-editor-property-panel
+        [context]="ctx"
+        [form]="propertyForm()"
+        [dependencyTypes]="dependencyTypes()"
+        [formError]="formError()"
+        [saving]="saving()"
+        [deleting]="deleting()"
+        (formChange)="onPropertyFormChange($event)"
+        (flowChange)="onFlowPreview($event)"
+        (cancel)="onCancelProperties()"
+        (save)="onSaveProperties()"
+        (remove)="onDeleteProperties()"
+      />
+    } @else if (workspacePanelOpen() && groupPanelContext(); as groupCtx) {
+      <app-editor-group-panel
+        [context]="groupCtx"
+        [deleting]="groupDeleting()"
+        [loadingMembers]="groupPanelLoading()"
+        (remove)="onDeleteGroupRequest()"
+      />
+    }
+  </div>
+
+  <app-editor-create-group-dialog
+    [visible]="createGroupVisible()"
+    [saving]="createGroupSaving()"
+    [error]="createGroupError()"
+    (visibleChange)="createGroupVisible.set($event)"
+    (confirm)="onCreateGroupConfirm($event)"
+    (cancel)="onCreateGroupCancel()"
+  />
+
+  <app-nuevo-componente-modal
+    mode="single"
+    [open]="createComponentVisible()"
+    (closed)="closeCreateComponent()"
+    (saved)="onCreateComponentSaved($event)"
+  />
+
+  <app-delete-group-dialog
+    [visible]="deleteGroupVisible()"
+    [groupName]="deleteGroupName()"
+    [componentCount]="deleteGroupComponentCount()"
+    [ready]="deleteGroupReady()"
+    [loading]="deleteGroupLoading()"
+    [deleting]="groupDeleting()"
+    [error]="deleteGroupError()"
+    (visibleChange)="deleteGroupVisible.set($event)"
+    (confirm)="onDeleteGroupConfirm()"
+    (cancel)="onDeleteGroupCancel()"
+  />
+
+  <p-confirmDialog />
+</section>

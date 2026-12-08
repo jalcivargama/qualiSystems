@@ -1,11 +1,21 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
-import { SearchableSelectComponent } from '../../../../../shared/ui/searchable-select/searchable-select.component';
+import { CatalogDateComponent } from '../../../../../shared/catalog/catalog-date.component';
+import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../../shared/catalog/catalog-toolbar.component';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../componentes/components.service';
 import { CatalogComponent } from '../../componentes/models/component.model';
@@ -31,7 +41,22 @@ type ApiForm = {
 
 @Component({
   selector: 'app-apis',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    CatalogDateComponent,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './apis.component.html',
   styleUrl: './apis.component.css',
 })
@@ -39,6 +64,7 @@ export class ApisComponent implements OnInit {
   private readonly apisService = inject(ApisService);
   private readonly componentsService = inject(ComponentsService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly protocolOptions = ['REST', 'SOAP', 'GraphQL', 'gRPC', 'HTTPS', 'HTTP', 'Otro'];
   readonly authenticationMethodOptions = TIPOS_AUTENTIFICACION_OPTIONS;
@@ -97,6 +123,17 @@ export class ApisComponent implements OnInit {
     );
   });
 
+  get protocolSelectOptions(): { value: string; label: string }[] {
+    const options = this.protocolOptions.map((protocol) => ({
+      value: protocol,
+      label: protocol,
+    }));
+    if (this.form.protocol && !this.protocolOptions.includes(this.form.protocol)) {
+      return [{ value: this.form.protocol, label: this.form.protocol }, ...options];
+    }
+    return options;
+  }
+
   ngOnInit(): void {
     this.loadApiDetails();
     this.loadComponents();
@@ -111,16 +148,20 @@ export class ApisComponent implements OnInit {
     this.form.componentId = this.toComponentId(value);
   }
 
+  onProtocolChange(value: string | null): void {
+    this.form.protocol = value == null || value === '' ? '' : String(value);
+  }
+
+  onAuthenticationMethodChange(value: string | null): void {
+    this.form.authenticationMethod = value == null || value === '' ? '' : String(value);
+  }
+
   componentName(componentId: number | null | undefined): string {
     if (componentId == null) return '—';
     const match = this.components().find(
       (component) => Number(component.componentId) === Number(componentId),
     );
     return match?.name?.trim() || '—';
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
   }
 
   openCreate(): void {
@@ -150,7 +191,12 @@ export class ApisComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -169,23 +215,15 @@ export class ApisComponent implements OnInit {
     }
 
     const label = this.componentName(id);
-    if (!window.confirm(`¿Eliminar el detalle de API "${label !== '—' ? label : id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.apisService.deleteApiDetail(id).subscribe({
-      next: () => {
-        this.toastService.success('Detalle de API eliminado correctamente');
-        this.closeModal();
-        this.loadApiDetails();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
-      },
+    this.confirmation.confirm({
+      header: 'Eliminar detalle de API',
+      message: `¿Eliminar el detalle de API "${label !== '—' ? label : id}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => this.performDelete(id),
     });
   }
 
@@ -245,6 +283,7 @@ export class ApisComponent implements OnInit {
       this.apisService.updateApiDetail(componentId, updateBody).subscribe({
         next: () => {
           this.toastService.success('Detalle de API actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadApiDetails();
         },
@@ -268,12 +307,31 @@ export class ApisComponent implements OnInit {
     this.apisService.createApiDetail(createBody).subscribe({
       next: () => {
         this.toastService.success('Detalle de API creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadApiDetails();
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         this.toastService.error(this.resolveErrorMessage(error, 'create'));
+      },
+    });
+  }
+
+  private performDelete(id: number): void {
+    this.deleting.set(true);
+    this.formError.set('');
+
+    this.apisService.deleteApiDetail(id).subscribe({
+      next: () => {
+        this.toastService.success('Detalle de API eliminado correctamente');
+        this.deleting.set(false);
+        this.closeModal();
+        this.loadApiDetails();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.deleting.set(false);
+        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
       },
     });
   }

@@ -1,0 +1,308 @@
+:host {
+  display: block;
+  position: relative;
+  width: 160px;
+  height: 72px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--text);
+  user-select: none;
+}
+
+:host([data-type='DATABASE']) {
+  width: 172px;
+  height: 92px;
+}
+
+:host.poc-node--root {
+  height: 90px;
+}
+
+:host.poc-node--root[data-type='DATABASE'] {
+  height: 110px;
+}
+
+:host.poc-node--selected,
+:host.ng-diagram-node-selected {
+  outline: 2px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+:host.poc-node--root.poc-node--selected,
+:host.poc-node--root.ng-diagram-node-selected {
+  outline-offset: 4px;
+}
+
+.poc-node__action {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--brand-primary);
+  cursor: pointer;
+  opacity: 0;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--text) 12%, transparent);
+  transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+:host:hover .poc-node__action,
+:host.poc-node--selected .poc-node__action,
+:host.ng-diagram-node-selected .poc-node__action,
+.poc-node__action:focus-visible {
+  opacity: 1;
+}
+
+.poc-node__expand {
+  top: -8px;
+  right: -8px;
+}
+
+.poc-node__remove {
+  top: -8px;
+  right: 18px;
+  color: var(--status-danger, #b42318);
+}
+
+:host.poc-node--has-more:not(.poc-node--can-remove) .poc-node__expand,
+:host.poc-node--can-remove:not(.poc-node--has-more) .poc-node__remove {
+  right: -8px;
+}
+
+.poc-node__action:hover:not(:disabled) {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+}
+
+.poc-node__remove:hover:not(:disabled) {
+  border-color: var(--status-danger, #b42318);
+  background: color-mix(in srgb, var(--status-danger, #b42318) 10%, #fff);
+}
+
+.poc-node__action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.poc-node__action:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+
+.poc-node__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.poc-node__fill {
+  fill: var(--brand-primary-soft);
+  stroke: var(--brand-primary);
+  stroke-width: 1.75;
+}
+
+:host.poc-node--root .poc-node__fill,
+:host.poc-node--root .poc-node__rim {
+  stroke-width: 2.35;
+}
+
+.poc-node__root-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 55%, var(--line));
+  border-radius: 3px;
+  background: #fff;
+  color: var(--brand-primary);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+:host.poc-node--root .poc-node__shape {
+  height: calc(100% - 18px);
+}
+
+:host.poc-node--root .poc-node__content {
+  height: calc(100% - 18px);
+  padding-bottom: 4px;
+}
+
+.poc-node__rim {
+  fill: none;
+  stroke: var(--brand-primary);
+  stroke-width: 1.5;
+}
+
+.poc-node__rack {
+  stroke: color-mix(in srgb, var(--brand-primary) 55%, var(--line));
+  stroke-width: 1.25;
+}
+
+.poc-node__led {
+  fill: var(--brand-primary);
+  stroke: none;
+}
+
+:host([data-type='API']) .poc-node__fill {
+  fill: color-mix(in srgb, var(--brand-secondary-soft) 85%, #fff);
+  stroke: var(--brand-secondary-dark);
+}
+
+:host([data-type='DATABASE']) .poc-node__fill,
+:host([data-type='DATABASE']) .poc-node__rim {
+  fill: color-mix(in srgb, var(--status-info) 10%, #fff);
+  stroke: color-mix(in srgb, var(--status-info) 65%, var(--text));
+}
+
+:host([data-type='DATABASE']) .poc-node__rim {
+  fill: none;
+}
+
+:host([data-type='GENERIC']) .poc-node__fill {
+  fill: var(--wash);
+  stroke: var(--text-muted);
+}
+
+:host([data-type='INFRASTRUCTURE']) .poc-node__fill {
+  fill: color-mix(in srgb, var(--line-soft) 70%, #fff);
+  stroke: var(--text-muted);
+}
+
+.poc-node__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 22px 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+:host([data-type='DATABASE']) .poc-node__content {
+  justify-content: center;
+  padding: 22px 18px 12px;
+}
+
+.poc-node__type {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.poc-node__label {
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host([data-type='DATABASE']) .poc-node__label {
+  font-size: 11.5px;
+  line-height: 1.15;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.poc-node__external {
+  margin-top: 1px;
+  padding: 0 5px;
+  border: 1px solid var(--brand-secondary);
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--brand-secondary-dark);
+  background: color-mix(in srgb, var(--brand-secondary-soft) 80%, #fff);
+}
+
+.poc-node__status {
+  margin-top: 1px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+.poc-node__status--error {
+  color: var(--status-danger, #b42318);
+}
+
+.poc-node__tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+:host:hover .poc-node__tooltip,
+:host.poc-node--selected .poc-node__tooltip,
+:host.ng-diagram-node-selected .poc-node__tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Visor: puertos inertes. Editor: interactivos y discretos hasta hover/selección. */
+:host ::ng-deep ng-diagram-port {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+:host.poc-node--interactive-ports ::ng-deep ng-diagram-port {
+  pointer-events: auto;
+}
+
+:host.poc-node--interactive-ports:hover ::ng-deep ng-diagram-port,
+:host.poc-node--interactive-ports.poc-node--selected ::ng-deep ng-diagram-port,
+:host.poc-node--interactive-ports.ng-diagram-node-selected ::ng-deep ng-diagram-port {
+  opacity: 1;
+}

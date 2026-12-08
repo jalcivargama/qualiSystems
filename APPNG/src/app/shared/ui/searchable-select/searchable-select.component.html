@@ -8,7 +8,12 @@
     (click)="toggle()"
   >
     <span class="select-value" [class.placeholder]="!selectedLabel()">
-      {{ selectedLabel() || placeholder() }}
+      @if (selectedOption()?.icon; as icon) {
+        <span class="select-value-icon" aria-hidden="true">
+          <app-nav-icon [name]="icon" />
+        </span>
+      }
+      <span class="select-value-text">{{ selectedLabel() || placeholder() }}</span>
     </span>
     <span class="select-actions">
       @if (clearable() && selectedLabel() && !isDisabled) {
@@ -40,7 +45,14 @@
             [class.selected]="isSelected(option)"
             (click)="select(option)"
           >
-            <span class="option-label">{{ option.label }}</span>
+            <span class="option-main">
+              @if (option.icon) {
+                <span class="option-icon" aria-hidden="true">
+                  <app-nav-icon [name]="option.icon" />
+                </span>
+              }
+              <span class="option-label">{{ option.label }}</span>
+            </span>
             @if (option.group) {
               <span class="option-group">{{ option.group }}</span>
             }

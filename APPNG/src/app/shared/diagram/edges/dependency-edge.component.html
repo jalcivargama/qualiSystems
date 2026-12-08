@@ -1,0 +1,25 @@
+<ng-diagram-base-edge
+  [edge]="renderedEdge()"
+  [stroke]="stroke()"
+  [strokeWidth]="strokeWidth()"
+  [strokeDasharray]="strokeDasharray()"
+  [strokeOpacity]="strokeOpacity()"
+  [sourceArrowhead]="edge().sourceArrowhead"
+  [targetArrowhead]="edge().targetArrowhead"
+>
+  @if (label(); as text) {
+    <ng-diagram-base-edge-label [id]="labelId()" [positionOnEdge]="labelPosition()">
+      <span
+        class="diagram-edge-label"
+        [class.diagram-edge-label--selected]="selected()"
+        [class.diagram-edge-label--draft]="isDraft()"
+        [pTooltip]="descriptionTooltip()"
+        [tooltipDisabled]="!hasDescriptionTooltip()"
+        tooltipPosition="top"
+        tooltipStyleClass="diagram-dependency-edge-tooltip"
+        appendTo="body"
+        >{{ text }}</span
+      >
+    </ng-diagram-base-edge-label>
+  }
+</ng-diagram-base-edge>

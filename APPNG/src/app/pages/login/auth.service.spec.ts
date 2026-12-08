@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from './auth.service';
@@ -6,21 +7,26 @@ describe('AuthService', () => {
   let auth: AuthService;
 
   beforeEach(() => {
-    localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient()],
+    });
     auth = TestBed.inject(AuthService);
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => sessionStorage.clear());
 
-  it('accepts the documented demo credentials and stores a mock session', () => {
-    expect(auth.signIn('admin', 'Admin123!')).toBe(true);
-    expect(auth.signedIn()).toBe(true);
-    expect(auth.displayName).toBe('Administrador de catálogo');
+  it('tracks session state from the stored token', () => {
+    expect(auth.signedIn()).toBe(false);
+    expect(auth.hasSession()).toBe(false);
+    auth.setToken('token-demo');
+    expect(auth.hasSession()).toBe(true);
   });
 
-  it('rejects invalid credentials', () => {
-    expect(auth.signIn('admin', 'incorrecta')).toBe(false);
+  it('clears the session on signOut', () => {
+    auth.setToken('token-demo');
+    auth.signOut();
+    expect(auth.hasSession()).toBe(false);
     expect(auth.signedIn()).toBe(false);
   });
 });

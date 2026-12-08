@@ -16,12 +16,11 @@ describe('ShellComponent navigation', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ShellComponent);
-    fixture.componentInstance.toggleMenu('Componentes');
     fixture.detectChanges();
 
-    const links = Array.from(fixture.nativeElement.querySelectorAll('.dropdown-links a')) as HTMLAnchorElement[];
-    const link = links.find((item) => item.textContent?.includes('Responsables de sistema'));
-    expect(link?.getAttribute('href')).toBe('/system_responsibility');
+    const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
+    const link = links.find((item) => item.textContent?.includes('Responsables de sistemas'));
+    expect(link?.getAttribute('href')).toBe('/catalogos/system_responsibility');
 
     const shellRoutes = routes.find((route) => route.component === ShellComponent)?.children;
     expect(shellRoutes?.find((route) => route.path === 'system_responsibility')?.component)

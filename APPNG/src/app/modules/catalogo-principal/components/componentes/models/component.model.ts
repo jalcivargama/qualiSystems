@@ -17,6 +17,8 @@ export interface CatalogComponent {
   description?: string | null;
   resourceType?: string | null;
   isActive: ActiveFlag;
+  /** Grupo persistido al que pertenece el componente, si aplica. */
+  groupId?: number | null;
   createdAt?: string;
   updatedAt?: string;
 }

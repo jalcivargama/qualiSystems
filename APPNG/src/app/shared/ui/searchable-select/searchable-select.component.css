@@ -30,7 +30,7 @@
 
 .searchable-select.open .select-trigger,
 .select-trigger:focus {
-  border-color: #87a56a;
+  border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px rgba(131, 164, 100, 0.12);
   outline: 0;
 }
@@ -42,7 +42,20 @@
 }
 
 .select-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: 1;
+  min-width: 0;
+}
+
+.select-value-icon {
+  display: inline-flex;
+  flex: none;
+  color: #6f7d74;
+}
+
+.select-value-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -149,8 +162,26 @@
 
 .option:hover,
 .option.selected {
-  background: #f4f8ef;
-  color: #3f5d35;
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-dark);
+}
+
+.option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.option-icon {
+  display: inline-flex;
+  flex: none;
+  color: #6f7d74;
+}
+
+.option.selected .option-icon,
+.option:hover .option-icon {
+  color: inherit;
 }
 
 .option-label {

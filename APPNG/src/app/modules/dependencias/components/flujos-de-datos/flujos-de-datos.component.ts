@@ -1,10 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../core/toast.service';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { ComponentsService } from '../../../catalogo-principal/components/componentes/components.service';
 import { CatalogComponent } from '../../../catalogo-principal/components/componentes/models/component.model';
@@ -26,7 +35,21 @@ type DataFlowForm = {
 
 @Component({
   selector: 'app-flujos-de-datos',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './flujos-de-datos.component.html',
   styleUrl: './flujos-de-datos.component.css',
 })
@@ -35,6 +58,7 @@ export class FlujosDeDatosComponent implements OnInit {
   private readonly dependenciesService = inject(DependenciesService);
   private readonly componentsService = inject(ComponentsService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly sensitivityOptions: { value: Sensitivity; label: string }[] = [
     { value: 'PUBLIC', label: 'PÚBLICA' },
@@ -51,6 +75,7 @@ export class FlujosDeDatosComponent implements OnInit {
   readonly dependencies = signal<Dependency[]>([]);
   readonly components = signal<CatalogComponent[]>([]);
   readonly loading = signal(false);
+  readonly loadError = signal('');
   readonly searchTerm = signal('');
   readonly modalOpen = signal(false);
   readonly isEditing = signal(false);
@@ -156,7 +181,12 @@ export class FlujosDeDatosComponent implements OnInit {
     this.loadComponents();
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingDataFlowId.set(null);
@@ -175,22 +205,30 @@ export class FlujosDeDatosComponent implements OnInit {
     }
 
     const label = this.form.dataName.trim() || id;
-    if (!window.confirm(`¿Eliminar el flujo de datos "${label}"?`)) {
-      return;
-    }
+    this.confirmation.confirm({
+      header: 'Eliminar flujo de datos',
+      message: `¿Eliminar el flujo de datos "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
 
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.dataFlowsService.deleteDataFlow(id).subscribe({
-      next: () => {
-        this.toastService.success('Flujo de datos eliminado correctamente');
-        this.closeModal();
-        this.loadDataFlows();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+        this.dataFlowsService.deleteDataFlow(id).subscribe({
+          next: () => {
+            this.toastService.success('Flujo de datos eliminado correctamente');
+            this.deleting.set(false);
+            this.closeModal();
+            this.loadDataFlows();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }
@@ -279,6 +317,7 @@ export class FlujosDeDatosComponent implements OnInit {
 
   private loadDataFlows(): void {
     this.loading.set(true);
+    this.loadError.set('');
     this.dataFlowsService.getAllDataFlows().subscribe({
       next: (flows) => {
         this.rows.set(flows.map((flow) => this.toRow(flow)));
@@ -287,7 +326,9 @@ export class FlujosDeDatosComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
         this.rows.set([]);
-        this.toastService.error(this.resolveErrorMessage(error, 'list'));
+        const message = this.resolveErrorMessage(error, 'list');
+        this.loadError.set(message);
+        this.toastService.error(message);
       },
     });
   }

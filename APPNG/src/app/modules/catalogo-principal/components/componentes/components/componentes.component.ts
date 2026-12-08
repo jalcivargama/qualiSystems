@@ -1,10 +1,20 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
+import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../../shared/catalog/catalog-toolbar.component';
 import { ComponentsService } from '../components.service';
 import {
   ActiveFlag,
@@ -15,7 +25,14 @@ import {
 import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
 import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
-import { NuevoComponenteForm } from '../nuevo-componente-modal/nuevo-componente-modal.models';
+import {
+  DATABASE_COMPONENT_NAME_MAX_LENGTH,
+  DATABASE_NAME_CORE_MAX_LENGTH,
+  DATABASE_NAME_PREFIX,
+  DATABASE_NAME_SUFFIX,
+  buildDatabaseComponentName,
+  stripDatabaseNameAffixes,
+} from '../database-component-name';
 
 type ComponentRow = CatalogComponent & { _rowId: string };
 
@@ -31,18 +48,29 @@ type CreateForm = {
 @Component({
   selector: 'app-componentes',
   imports: [
-    CommonModule,
     FormsModule,
-    RouterLink,
+    TableModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
     NuevoSistemaModalComponent,
     NuevoComponenteModalComponent,
   ],
+  providers: [ConfirmationService],
   templateUrl: './componentes.component.html',
   styleUrl: './componentes.component.css',
 })
 export class ComponentesComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly componentTypeOptions: { value: ComponentType; label: string }[] = [
     { value: 'SYSTEM', label: 'SISTEMA' },
@@ -59,6 +87,10 @@ export class ComponentesComponent implements OnInit {
   ];
 
   readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
+  readonly resourceTypeSelectOptions = TIPOS_RECURSOS_OPTIONS;
+  readonly databaseNamePrefix = DATABASE_NAME_PREFIX;
+  readonly databaseNameSuffix = DATABASE_NAME_SUFFIX;
+  readonly databaseNameCoreMaxLength = DATABASE_NAME_CORE_MAX_LENGTH;
 
   private readonly componentTypeLabels = Object.fromEntries(
     this.componentTypeOptions.map((option) => [option.value, option.label]),
@@ -148,7 +180,7 @@ export class ComponentesComponent implements OnInit {
     this.nuevoComponenteModalOpen.set(false);
   }
 
-  onNuevoComponenteSaved(_payload: NuevoComponenteForm[]): void {
+  onNuevoComponenteSaved(_payload: CatalogComponent[]): void {
     this.nuevoComponenteModalOpen.set(false);
     this.loadComponents();
   }
@@ -156,9 +188,14 @@ export class ComponentesComponent implements OnInit {
   openEdit(row: ComponentRow): void {
     this.isEditing.set(true);
     this.editingComponentId.set(row.componentId ?? null);
+    const componentType = row.componentType;
+    const rawName = row.name ?? '';
     this.form = {
-      componentType: row.componentType,
-      name: row.name ?? '',
+      componentType,
+      name:
+        componentType === 'DATABASE'
+          ? stripDatabaseNameAffixes(rawName)
+          : rawName,
       acronym: row.acronym ?? '',
       resourceType: row.resourceType ?? '',
       description: row.description ?? '',
@@ -168,7 +205,24 @@ export class ComponentesComponent implements OnInit {
     this.modalOpen.set(true);
   }
 
+  onComponentTypeChange(type: ComponentType): void {
+    const previousType = this.form.componentType;
+    if (previousType !== 'DATABASE' && type === 'DATABASE') {
+      this.form.name = stripDatabaseNameAffixes(this.form.name);
+    }
+    this.form.componentType = type;
+  }
+
+  onDatabaseNameChange(value: string): void {
+    this.form.name = stripDatabaseNameAffixes(value);
+  }
+
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -191,22 +245,30 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    if (!window.confirm(`¿Eliminar el componente "${this.form.name.trim() || id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.componentsService.deleteComponent(id).subscribe({
-      next: () => {
-        this.toastService.success('Componente eliminado correctamente');
-        this.closeModal();
-        this.loadComponents();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+    const label = this.resolvePayloadName() || String(id);
+    this.confirmation.confirm({
+      header: 'Eliminar componente',
+      message: `¿Eliminar el componente "${label}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.deleting.set(true);
+        this.formError.set('');
+        this.componentsService.deleteComponent(id).subscribe({
+          next: () => {
+            this.toastService.success('Componente eliminado correctamente');
+            this.deleting.set(false);
+            this.closeModal();
+            this.loadComponents();
+          },
+          error: (error: HttpErrorResponse) => {
+            this.deleting.set(false);
+            this.toastService.error(this.resolveErrorMessage(error, 'delete'));
+          },
+        });
       },
     });
   }
@@ -214,13 +276,13 @@ export class ComponentesComponent implements OnInit {
   save(): void {
     if (this.saving() || this.deleting()) return;
 
-    const name = this.form.name.trim();
+    const name = this.resolvePayloadName();
     if (!this.form.componentType || !name || !this.form.isActive) {
       this.formError.set('Completa los campos obligatorios.');
       return;
     }
 
-    if (name.length > 200) {
+    if (name.length > DATABASE_COMPONENT_NAME_MAX_LENGTH) {
       this.formError.set('El nombre no puede superar 200 caracteres.');
       return;
     }
@@ -256,6 +318,7 @@ export class ComponentesComponent implements OnInit {
       this.componentsService.updateComponent(id, body).subscribe({
         next: () => {
           this.toastService.success('Componente actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadComponents();
         },
@@ -279,6 +342,7 @@ export class ComponentesComponent implements OnInit {
     this.componentsService.createNewComponent(body).subscribe({
       next: () => {
         this.toastService.success('Componente creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadComponents();
       },
@@ -287,6 +351,15 @@ export class ComponentesComponent implements OnInit {
         this.toastService.error(this.resolveErrorMessage(error, 'create'));
       },
     });
+  }
+
+  private resolvePayloadName(): string {
+    const raw = this.form.name.trim();
+    if (!raw) return '';
+    if (this.form.componentType === 'DATABASE') {
+      return buildDatabaseComponentName(raw);
+    }
+    return raw;
   }
 
   private loadComponents(): void {

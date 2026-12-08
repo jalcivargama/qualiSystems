@@ -1,10 +1,19 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Dialog } from 'primeng/dialog';
+import { Select } from 'primeng/select';
+import { TableModule } from 'primeng/table';
+import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../core/toast.service';
-import { SearchableSelectComponent } from '../../../../shared/ui/searchable-select/searchable-select.component';
+import { CatalogDateComponent } from '../../../../shared/catalog/catalog-date.component';
+import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
+import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
+import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
+import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { AreasService } from '../../../areas/components/areas/areas.service';
 import { CatalogArea } from '../../../areas/components/areas/models/catalog-area.model';
@@ -33,7 +42,21 @@ type SystemForm = {
 
 @Component({
   selector: 'app-sistemas',
-  imports: [CommonModule, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [
+    FormsModule,
+    TableModule,
+    Dialog,
+    Button,
+    Select,
+    Textarea,
+    CatalogDateComponent,
+    ConfirmDialog,
+    CatalogHeaderComponent,
+    CatalogToolbarComponent,
+    CatalogSurfaceComponent,
+    CatalogStateComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './sistemas.component.html',
   styleUrl: './sistemas.component.css',
 })
@@ -42,6 +65,7 @@ export class SistemasComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
   private readonly areasService = inject(AreasService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly criticalityOptions: { value: Criticality; label: string }[] = [
     { value: 'LOW', label: 'BAJA' },
@@ -146,6 +170,10 @@ export class SistemasComponent implements OnInit {
     this.form.ownerArea = value == null || value === '' ? '' : String(value);
   }
 
+  onCriticalityChange(value: Criticality | string | null): void {
+    this.form.criticality = value == null || value === '' ? '' : (value as Criticality);
+  }
+
   labelForCriticality(value: string | null | undefined): string {
     if (!value) return '—';
     return this.criticalityLabels[value as Criticality] ?? value;
@@ -162,10 +190,6 @@ export class SistemasComponent implements OnInit {
       (component) => Number(component.componentId) === Number(componentId),
     );
     return match?.name?.trim() || '—';
-  }
-
-  clearSearch(): void {
-    this.searchTerm.set('');
   }
 
   openCreate(): void {
@@ -196,7 +220,12 @@ export class SistemasComponent implements OnInit {
     this.loadAreas();
   }
 
+  onDialogVisible(open: boolean): void {
+    if (!open) this.closeModal();
+  }
+
   closeModal(): void {
+    if (this.saving() || this.deleting()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
@@ -215,23 +244,15 @@ export class SistemasComponent implements OnInit {
     }
 
     const label = this.componentName(id);
-    if (!window.confirm(`¿Eliminar el detalle de sistema "${label !== '—' ? label : id}"?`)) {
-      return;
-    }
-
-    this.deleting.set(true);
-    this.formError.set('');
-
-    this.systemDetailsService.deleteSystemDetail(id).subscribe({
-      next: () => {
-        this.toastService.success('Detalle de sistema eliminado correctamente');
-        this.closeModal();
-        this.loadSystemDetails();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.deleting.set(false);
-        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
-      },
+    this.confirmation.confirm({
+      header: 'Eliminar detalle de sistema',
+      message: `¿Eliminar el detalle de sistema "${label !== '—' ? label : id}"?`,
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => this.performDelete(id),
     });
   }
 
@@ -279,6 +300,7 @@ export class SistemasComponent implements OnInit {
       this.systemDetailsService.updateSystemDetail(componentId, updateBody).subscribe({
         next: () => {
           this.toastService.success('Detalle de sistema actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadSystemDetails();
         },
@@ -303,12 +325,31 @@ export class SistemasComponent implements OnInit {
     this.systemDetailsService.createSystemDetail(createBody).subscribe({
       next: () => {
         this.toastService.success('Detalle de sistema creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadSystemDetails();
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         this.toastService.error(this.resolveErrorMessage(error, 'create'));
+      },
+    });
+  }
+
+  private performDelete(id: number): void {
+    this.deleting.set(true);
+    this.formError.set('');
+
+    this.systemDetailsService.deleteSystemDetail(id).subscribe({
+      next: () => {
+        this.toastService.success('Detalle de sistema eliminado correctamente');
+        this.deleting.set(false);
+        this.closeModal();
+        this.loadSystemDetails();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.deleting.set(false);
+        this.toastService.error(this.resolveErrorMessage(error, 'delete'));
       },
     });
   }
