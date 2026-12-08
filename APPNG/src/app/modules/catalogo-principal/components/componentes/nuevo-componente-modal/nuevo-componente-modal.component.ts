@@ -79,8 +79,10 @@ export class NuevoComponenteModalComponent implements OnInit {
   private readonly toastService = inject(ToastService);
 
   readonly open = input(false);
+  /** `multi` (default) = alta de hasta 3 tipos; `single` = un solo componente. */
+  readonly mode = input<'multi' | 'single'>('multi');
   readonly closed = output<void>();
-  readonly saved = output<NuevoComponenteForm[]>();
+  readonly saved = output<CatalogComponent[]>();
 
   readonly people = signal<Person[]>([]);
   readonly roles = signal<ResponsibilityRole[]>([]);
@@ -92,6 +94,7 @@ export class NuevoComponenteModalComponent implements OnInit {
   readonly formError = signal('');
   readonly showTypePicker = signal(false);
   readonly pendingKind = signal<NuevoComponenteKind | ''>('');
+  readonly singleKind = signal<NuevoComponenteKind | ''>('');
 
   readonly activeFlagOptions = [
     { value: 'Y' as const, label: 'SÍ' },
@@ -168,14 +171,22 @@ export class NuevoComponenteModalComponent implements OnInit {
       })),
   );
 
+  readonly isSingleMode = computed(() => this.mode() === 'single');
+
   readonly availableKindOptions = computed(() => {
+    if (this.isSingleMode()) {
+      return this.kindOptions;
+    }
     const used = new Set(this.drafts().map((draft) => draft.kind));
     return this.kindOptions.filter((option) => !used.has(option.value));
   });
 
-  readonly canAddMore = computed(
-    () => this.drafts().length < this.maxComponents && this.availableKindOptions().length > 0,
-  );
+  readonly canAddMore = computed(() => {
+    if (this.isSingleMode()) {
+      return this.drafts().length === 0;
+    }
+    return this.drafts().length < this.maxComponents && this.availableKindOptions().length > 0;
+  });
 
   ngOnInit(): void {
     this.loadCatalogs();
@@ -197,6 +208,7 @@ export class NuevoComponenteModalComponent implements OnInit {
     this.saving.set(false);
     this.showTypePicker.set(false);
     this.pendingKind.set('');
+    this.singleKind.set('');
   }
 
   kindLabel(kind: NuevoComponenteKind): string {
@@ -204,13 +216,20 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   toggleTypePicker(): void {
+    if (this.isSingleMode()) return;
     if (!this.canAddMore() && !this.showTypePicker()) return;
     this.showTypePicker.update((open) => !open);
     this.pendingKind.set('');
   }
 
   onKindSelected(kind: NuevoComponenteKind | ''): void {
-    if (!kind) return;
+    if (!kind || this.saving()) return;
+
+    if (this.isSingleMode()) {
+      this.applySingleKind(kind);
+      return;
+    }
+
     if (!this.canAddMore()) {
       this.formError.set('Solo puedes agregar hasta 3 componentes, uno de cada tipo.');
       return;
@@ -226,8 +245,19 @@ export class NuevoComponenteModalComponent implements OnInit {
     this.formError.set('');
   }
 
+  onSingleKindChange(kind: NuevoComponenteKind | ''): void {
+    if (this.saving() || !this.isSingleMode()) return;
+    if (!kind) {
+      this.singleKind.set('');
+      this.drafts.set([]);
+      this.formError.set('');
+      return;
+    }
+    this.applySingleKind(kind);
+  }
+
   removeDraft(draftId: string): void {
-    if (this.saving()) return;
+    if (this.saving() || this.isSingleMode()) return;
     this.drafts.update((list) => list.filter((draft) => draft.id !== draftId));
     this.formError.set('');
   }
@@ -392,7 +422,12 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (this.saving()) return;
 
     const drafts = this.drafts();
-    if (drafts.length === 0) {
+    if (this.isSingleMode()) {
+      if (drafts.length !== 1) {
+        this.formError.set('Selecciona el tipo y completa un solo componente.');
+        return;
+      }
+    } else if (drafts.length === 0) {
       this.formError.set('Agrega al menos un componente.');
       return;
     }
@@ -406,7 +441,9 @@ export class NuevoComponenteModalComponent implements OnInit {
     for (const draft of drafts) {
       const error = this.validateDraft(draft);
       if (error) {
-        this.formError.set(`${this.kindLabel(draft.kind)}: ${error}`);
+        this.formError.set(
+          this.isSingleMode() ? error : `${this.kindLabel(draft.kind)}: ${error}`,
+        );
         return;
       }
     }
@@ -529,7 +566,18 @@ export class NuevoComponenteModalComponent implements OnInit {
     return raw;
   }
 
-  private saveOne(payload: NuevoComponenteForm): Observable<NuevoComponenteForm> {
+  private applySingleKind(kind: NuevoComponenteKind): void {
+    const current = this.drafts()[0];
+    if (current?.kind === kind && this.drafts().length === 1) {
+      this.singleKind.set(kind);
+      return;
+    }
+    this.singleKind.set(kind);
+    this.drafts.set([this.createDraft(kind)]);
+    this.formError.set('');
+  }
+
+  private saveOne(payload: NuevoComponenteForm): Observable<CatalogComponent> {
     const componentType = this.mapKindToComponentType(payload.kind);
     if (!componentType) {
       return throwError(
@@ -551,13 +599,16 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (payload.description) componentBody.description = payload.description;
 
     return this.componentsService.createNewComponent(componentBody).pipe(
-      switchMap((created) => this.afterComponentCreated(created, payload)),
-      switchMap((componentId) => this.saveDeployments(componentId, payload)),
-      switchMap((componentId) => this.saveSystemResponsibility(componentId, payload)),
-      switchMap((componentId) =>
-        this.saveTechnologyStack(componentId, payload.technologyIds),
+      switchMap((created) =>
+        this.afterComponentCreated(created, payload).pipe(
+          switchMap((componentId) => this.saveDeployments(componentId, payload)),
+          switchMap((componentId) => this.saveSystemResponsibility(componentId, payload)),
+          switchMap((componentId) =>
+            this.saveTechnologyStack(componentId, payload.technologyIds),
+          ),
+          switchMap(() => of(created)),
+        ),
       ),
-      switchMap(() => of(payload)),
     );
   }
 
