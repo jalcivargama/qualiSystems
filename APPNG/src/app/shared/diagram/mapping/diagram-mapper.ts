@@ -89,6 +89,9 @@ function mapEdge(
       label: input.label,
       flowTipe,
       labelPosition,
+      ...(input.description != null && input.description !== ''
+        ? { description: input.description }
+        : {}),
     },
     ...arrowheadsForFlowTipe(flowTipe),
   };

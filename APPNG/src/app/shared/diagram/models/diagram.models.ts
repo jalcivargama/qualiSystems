@@ -49,6 +49,11 @@ export interface DiagramEdgeData {
   flowTipe: DiagramFlowTipe;
   /** Posición relativa de la etiqueta sobre la arista (0–1). */
   labelPosition: number;
+  /**
+   * Descripción de la dependencia específica (no del tipo).
+   * Vacía/null: sin tooltip en la etiqueta.
+   */
+  description?: string | null;
   /** Índice entre aristas paralelas del mismo par (0-based). */
   parallelIndex?: number;
   /** Total de aristas paralelas del mismo par. */
@@ -82,6 +87,8 @@ export interface DiagramEdgeInput {
   label: string;
   flowTipe?: DiagramFlowTipe;
   labelPosition?: number;
+  /** Descripción de la dependencia específica (tooltip de etiqueta). */
+  description?: string | null;
 }
 
 export interface DiagramGraphInput {

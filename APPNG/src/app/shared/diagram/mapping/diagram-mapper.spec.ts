@@ -122,5 +122,35 @@ describe('diagram-mapper', () => {
         })
       ).toThrow(/sourceId\/targetId/);
     });
+
+    it('propaga description de la dependencia cuando viene informada', () => {
+      const { edges } = buildDiagramModel({
+        nodes: [
+          {
+            componentId: 'a',
+            label: 'A',
+            typeLabel: 'API',
+            componentType: 'API',
+          },
+          {
+            componentId: 'b',
+            label: 'B',
+            typeLabel: 'API',
+            componentType: 'API',
+          },
+        ],
+        edges: [
+          {
+            id: 'e1',
+            sourceId: 'a',
+            targetId: 'b',
+            label: 'REST_API',
+            description: 'Consulta de pólizas',
+          },
+        ],
+      });
+
+      expect(edges[0]?.data.description).toBe('Consulta de pólizas');
+    });
   });
 });

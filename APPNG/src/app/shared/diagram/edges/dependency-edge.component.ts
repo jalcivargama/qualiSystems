@@ -14,6 +14,7 @@ import {
   type Edge,
   type NgDiagramEdgeTemplate,
 } from 'ng-diagram';
+import { Tooltip } from 'primeng/tooltip';
 import type { DiagramEdgeData, DiagramNodeData } from '../models/diagram.models';
 import { resolveRenderedDependencyEdge } from './dependency-edge.render';
 import type { ParallelAnchorNode } from './floating-edges.utils';
@@ -33,7 +34,7 @@ const WIDTH_DRAFT = 1.75;
  */
 @Component({
   selector: 'app-diagram-dependency-edge',
-  imports: [NgDiagramBaseEdgeComponent, NgDiagramBaseEdgeLabelComponent],
+  imports: [NgDiagramBaseEdgeComponent, NgDiagramBaseEdgeLabelComponent, Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dependency-edge.component.html',
   styleUrl: './dependency-edge.component.css',
@@ -49,6 +50,11 @@ export class DependencyEdgeComponent implements NgDiagramEdgeTemplate<DiagramEdg
   readonly isDraft = computed(() => this.status() === 'draft');
   readonly isSaving = computed(() => this.status() === 'saving');
   readonly label = computed(() => this.edge().data?.label?.trim() || '');
+  /** Descripción de la dependencia específica; vacía ⇒ sin tooltip. */
+  readonly descriptionTooltip = computed(
+    () => this.edge().data?.description?.trim() || '',
+  );
+  readonly hasDescriptionTooltip = computed(() => this.descriptionTooltip().length > 0);
   readonly labelId = computed(() => `${this.edge().id}-label`);
   readonly labelPosition = computed(() => {
     const value = this.edge().data?.labelPosition;

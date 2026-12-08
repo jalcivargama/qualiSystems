@@ -13,6 +13,11 @@
         class="diagram-edge-label"
         [class.diagram-edge-label--selected]="selected()"
         [class.diagram-edge-label--draft]="isDraft()"
+        [pTooltip]="descriptionTooltip()"
+        [tooltipDisabled]="!hasDescriptionTooltip()"
+        tooltipPosition="top"
+        tooltipStyleClass="diagram-dependency-edge-tooltip"
+        appendTo="body"
         >{{ text }}</span
       >
     </ng-diagram-base-edge-label>

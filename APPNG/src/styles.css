@@ -6,6 +6,19 @@
   box-sizing: border-box;
 }
 
+/* Etiquetas de dependencia: tooltip de descripción (appendTo=body). */
+.p-tooltip.diagram-dependency-edge-tooltip {
+  max-width: 280px;
+}
+
+.p-tooltip.diagram-dependency-edge-tooltip .p-tooltip-text {
+  white-space: normal;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+
 .arch-orientation-panel .p-select-list {
   padding: 4px;
 }

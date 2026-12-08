@@ -729,6 +729,7 @@ export class ArchitectureGraphVisualService {
           typeof labelPosition === 'number' && labelPosition > 0 && labelPosition < 1
             ? labelPosition
             : 0.5,
+        description: edge.description ?? null,
       },
       ...arrowheadsForFlowTipe(flowTipe),
     };
