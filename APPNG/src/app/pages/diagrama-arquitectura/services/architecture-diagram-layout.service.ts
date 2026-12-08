@@ -10,6 +10,7 @@ import {
   type Size,
 } from 'ng-diagram';
 import { ensureEdgesFloatingAuto } from '../../../shared/diagram/edges/floating-edges.utils';
+import { refreshParallelEdgeStyles } from '../../../shared/diagram/edges/parallel-edge-index';
 import type { DiagramLayoutDirection } from '../../../shared/diagram/layout/diagram-layout.config';
 import {
   architectureComponentVisualId,
@@ -32,7 +33,8 @@ import {
  * Layout en dos fases + floating edges para Diagrama de Arquitectura.
  * Fase 1: jerarquía visual Sistema→API→BD dentro de cada grupo.
  * Fase 2: ELK top-level (grupos + componentes libres por dependencias).
- * Edges: floating nativas + orthogonal auto (sin puertos fijos ni bendPoints manuales).
+ * Edges: floating nativas + orthogonal auto + indexación paralela compartida
+ * (mismo criterio que el Editor; sin obstacle avoidance).
  */
 @Injectable()
 export class ArchitectureDiagramLayoutService {
@@ -124,9 +126,11 @@ export class ArchitectureDiagramLayoutService {
 
   /**
    * Floating + auto: ng-diagram re-enruta al mover nodos.
-   * No hace falta liberar rutas ni reasignar puertos.
+   * Recalcula indexación paralela (geometría se resuelve en DependencyEdge).
    */
-  releaseManualEdges(_event: SelectionMovedEvent): void {}
+  releaseManualEdges(_event: SelectionMovedEvent): void {
+    void refreshParallelEdgeStyles(this.modelService);
+  }
 
   async onNodeResized(nodeId: string): Promise<void> {
     const node = this.modelService.getNodeById<ArchitectureGroupNodeData>(nodeId);
@@ -141,6 +145,7 @@ export class ArchitectureDiagramLayoutService {
     });
 
     await this.resolveGroupCollisions(nodeId);
+    await refreshParallelEdgeStyles(this.modelService);
   }
 
   clearCustomSizes(): void {
@@ -357,10 +362,12 @@ export class ArchitectureDiagramLayoutService {
       this.modelService,
       edges.map((edge) => edge.id),
     );
+    await refreshParallelEdgeStyles(this.modelService);
   }
 
   private async ensureEdgesFloatingAuto(edgeIds: string[]): Promise<void> {
     await ensureEdgesFloatingAuto(this.modelService, edgeIds);
+    await refreshParallelEdgeStyles(this.modelService, edgeIds);
   }
 
   private collectRelatedEdgeIds(nodeId: string): string[] {
