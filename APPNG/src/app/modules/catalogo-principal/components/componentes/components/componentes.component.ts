@@ -25,7 +25,6 @@ import {
 import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
 import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
-import { NuevoComponenteForm } from '../nuevo-componente-modal/nuevo-componente-modal.models';
 import {
   DATABASE_COMPONENT_NAME_MAX_LENGTH,
   DATABASE_NAME_CORE_MAX_LENGTH,
@@ -181,7 +180,7 @@ export class ComponentesComponent implements OnInit {
     this.nuevoComponenteModalOpen.set(false);
   }
 
-  onNuevoComponenteSaved(_payload: NuevoComponenteForm[]): void {
+  onNuevoComponenteSaved(_payload: CatalogComponent[]): void {
     this.nuevoComponenteModalOpen.set(false);
     this.loadComponents();
   }

@@ -45,6 +45,7 @@ import { NavIconComponent } from '../../layout/nav-icon.component';
 import { ComponentGroupsService } from '../../modules/catalogo-principal/components/component-groups/component-groups.service';
 import type { ComponentGroup } from '../../modules/catalogo-principal/components/component-groups/models/component-group.model';
 import { ComponentsService } from '../../modules/catalogo-principal/components/componentes/components.service';
+import { NuevoComponenteModalComponent } from '../../modules/catalogo-principal/components/componentes/nuevo-componente-modal/nuevo-componente-modal.component';
 import {
   type CatalogComponent,
   type ComponentType,
@@ -185,6 +186,7 @@ function serializeForm(form: EditorPropertyForm): string {
     EditorGroupPanelComponent,
     EditorCreateGroupDialogComponent,
     DeleteGroupDialogComponent,
+    NuevoComponenteModalComponent,
   ],
   providers: [
     provideDiagramEngine(),
@@ -337,6 +339,8 @@ export class EditorDependenciasComponent implements OnInit {
   readonly createGroupSaving = signal(false);
   readonly createGroupError = signal('');
   private pendingCreateGroupPosition: Point | null = null;
+
+  readonly createComponentVisible = signal(false);
 
   readonly deleteGroupVisible = signal(false);
   readonly deleteGroupError = signal('');
@@ -919,6 +923,21 @@ export class EditorDependenciasComponent implements OnInit {
     this.createGroupVisible.set(false);
     this.createGroupError.set('');
     this.pendingCreateGroupPosition = null;
+  }
+
+  openCreateComponent(): void {
+    this.createComponentVisible.set(true);
+  }
+
+  closeCreateComponent(): void {
+    this.createComponentVisible.set(false);
+  }
+
+  onCreateComponentSaved(created: CatalogComponent[]): void {
+    this.createComponentVisible.set(false);
+    for (const row of created) {
+      this.upsertComponentListItem(row);
+    }
   }
 
   async onDeleteGroupRequest(): Promise<void> {
@@ -1633,6 +1652,20 @@ export class EditorDependenciasComponent implements OnInit {
       next.push(item);
       return next.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
     });
+  }
+
+  private upsertComponentListItem(row: CatalogComponent): void {
+    const item = this.toListItem(row);
+    if (!item) return;
+    this.components.update((current) => {
+      const next = current.filter((entry) => entry.componentId !== item.componentId);
+      next.push(item);
+      return next.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+    });
+    if (this.catalogState() !== 'ready') {
+      this.catalogState.set('ready');
+      this.catalogError.set('');
+    }
   }
 
   private toListItem(row: CatalogComponent): CatalogListItem | null {

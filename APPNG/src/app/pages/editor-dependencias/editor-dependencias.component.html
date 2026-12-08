@@ -96,6 +96,20 @@
           <p>Arrastra un componente al lienzo para incorporarlo a la sesión.</p>
         </div>
 
+        <button
+          type="button"
+          class="editor-catalog-item editor-catalog-item--new-component"
+          (click)="openCreateComponent()"
+        >
+          <span class="editor-catalog-icon editor-catalog-icon--new" aria-hidden="true">
+            <app-nav-icon name="components" />
+          </span>
+          <span class="editor-catalog-copy">
+            <span class="editor-catalog-name">Nuevo componente</span>
+            <span class="editor-catalog-meta">Registrar en catálogo</span>
+          </span>
+        </button>
+
         <div class="editor-catalog-filters">
           <div class="catalog-field">
             <label for="editor-component-search">Buscar</label>
@@ -314,6 +328,13 @@
     (visibleChange)="createGroupVisible.set($event)"
     (confirm)="onCreateGroupConfirm($event)"
     (cancel)="onCreateGroupCancel()"
+  />
+
+  <app-nuevo-componente-modal
+    mode="single"
+    [open]="createComponentVisible()"
+    (closed)="closeCreateComponent()"
+    (saved)="onCreateComponentSaved($event)"
   />
 
   <app-delete-group-dialog

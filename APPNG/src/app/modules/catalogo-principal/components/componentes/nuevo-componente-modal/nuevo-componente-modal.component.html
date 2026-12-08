@@ -14,7 +14,11 @@
     <span class="catalog-dialog-title" [id]="ariaLabelledBy">Nuevo componente</span>
   </ng-template>
   <p class="catalog-dialog-copy">
-    Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo.
+    @if (isSingleMode()) {
+      Registra un componente: Sistema, API o Base de Datos.
+    } @else {
+      Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo.
+    }
   </p>
 
   <form
@@ -23,25 +27,53 @@
   >
     <div class="catalog-form-section">
       <div>
-        <p class="catalog-form-section-title">Componentes</p>
+        <p class="catalog-form-section-title">
+          {{ isSingleMode() ? 'Componente' : 'Componentes' }}
+        </p>
         <p class="catalog-form-section-copy">
-          {{ drafts().length }} de {{ maxComponents }} · Solo un Sistema, una API y una Base de Datos.
+          @if (isSingleMode()) {
+            Completa la información del componente seleccionado.
+          } @else {
+            {{ drafts().length }} de {{ maxComponents }} · Solo un Sistema, una API y una Base de Datos.
+          }
         </p>
       </div>
+
+      @if (isSingleMode()) {
+        <div class="catalog-field">
+          <label for="nc-single-kind">Tipo <abbr title="obligatorio">*</abbr></label>
+          <p-select
+            size="small"
+            [fluid]="true"
+            inputId="nc-single-kind"
+            [options]="kindOptions"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="singleKind()"
+            (ngModelChange)="onSingleKindChange($event)"
+            name="singleKind"
+            placeholder="Selecciona tipo…"
+            [disabled]="saving()"
+            appendTo="body"
+          />
+        </div>
+      }
 
       @for (draft of drafts(); track draft.id) {
         <article class="catalog-draft-card">
           <div class="catalog-draft-card-header">
             <strong>{{ kindLabel(draft.kind) }}</strong>
-            <p-button
-              type="button"
-              label="Eliminar"
-              severity="danger"
-              [outlined]="true"
-              size="small"
-              [disabled]="saving()"
-              (onClick)="removeDraft(draft.id)"
-            />
+            @if (!isSingleMode()) {
+              <p-button
+                type="button"
+                label="Eliminar"
+                severity="danger"
+                [outlined]="true"
+                size="small"
+                [disabled]="saving()"
+                (onClick)="removeDraft(draft.id)"
+              />
+            }
           </div>
 
           <div class="catalog-form">
@@ -516,46 +548,52 @@
           </div>
         </article>
       } @empty {
-        <p class="catalog-empty-hint">Aún no has añadido componentes.</p>
+        @if (isSingleMode()) {
+          <p class="catalog-empty-hint">Selecciona el tipo para comenzar el registro.</p>
+        } @else {
+          <p class="catalog-empty-hint">Aún no has añadido componentes.</p>
+        }
       }
 
-      <div class="add-component-row">
-        @if (canAddMore()) {
-          <button
-            type="button"
-            class="catalog-add-button"
-            [class.is-cancel]="showTypePicker()"
-            [disabled]="saving()"
-            (click)="toggleTypePicker()"
-          >
-            @if (!showTypePicker()) {
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path d="M8 3.2v9.6M3.2 8h9.6" />
-              </svg>
-            }
-            {{ showTypePicker() ? 'Cancelar' : 'Añadir componente' }}
-          </button>
-        } @else if (drafts().length > 0) {
-          <span class="catalog-empty-hint">Ya agregaste un componente de cada tipo.</span>
-        }
+      @if (!isSingleMode()) {
+        <div class="add-component-row">
+          @if (canAddMore()) {
+            <button
+              type="button"
+              class="catalog-add-button"
+              [class.is-cancel]="showTypePicker()"
+              [disabled]="saving()"
+              (click)="toggleTypePicker()"
+            >
+              @if (!showTypePicker()) {
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="M8 3.2v9.6M3.2 8h9.6" />
+                </svg>
+              }
+              {{ showTypePicker() ? 'Cancelar' : 'Añadir componente' }}
+            </button>
+          } @else if (drafts().length > 0) {
+            <span class="catalog-empty-hint">Ya agregaste un componente de cada tipo.</span>
+          }
 
-        @if (showTypePicker() && canAddMore()) {
-          <div class="catalog-field type-picker">
-            <label for="nc-component-kind">Tipo</label>
-            <p-select size="small" [fluid]="true"
-              inputId="nc-component-kind"
-              [options]="availableKindOptions()"
-              optionLabel="label"
-              optionValue="value"
-              [ngModel]="pendingKind()"
-              (ngModelChange)="onKindSelected($event)"
-              name="pendingKind"
-              placeholder="Selecciona tipo…"
-              appendTo="body"
-            />
-          </div>
-        }
-      </div>
+          @if (showTypePicker() && canAddMore()) {
+            <div class="catalog-field type-picker">
+              <label for="nc-component-kind">Tipo</label>
+              <p-select size="small" [fluid]="true"
+                inputId="nc-component-kind"
+                [options]="availableKindOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="pendingKind()"
+                (ngModelChange)="onKindSelected($event)"
+                name="pendingKind"
+                placeholder="Selecciona tipo…"
+                appendTo="body"
+              />
+            </div>
+          }
+        </div>
+      }
     </div>
 
     @if (formError()) {

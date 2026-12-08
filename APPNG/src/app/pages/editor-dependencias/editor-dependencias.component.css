@@ -58,8 +58,44 @@
   padding: 4px 2px;
 }
 
-.editor-catalog-item--new-group .editor-catalog-name {
+.editor-catalog-item--new-group .editor-catalog-name,
+.editor-catalog-item--new-component .editor-catalog-name {
   color: var(--brand-primary);
+}
+
+button.editor-catalog-item--new-component {
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px dashed color-mix(in srgb, var(--brand-primary) 40%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand-primary-soft) 55%, #fff);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+button.editor-catalog-item--new-component:hover {
+  background: color-mix(in srgb, var(--brand-primary-soft) 75%, #fff);
+  border-color: var(--brand-primary);
+}
+
+button.editor-catalog-item--new-component:focus-visible {
+  border-color: var(--brand-primary);
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+button.editor-catalog-item--new-component:active {
+  cursor: pointer;
+}
+
+.editor-catalog-icon--new {
+  background: var(--brand-primary-soft);
+  border-color: color-mix(in srgb, var(--brand-primary) 35%, var(--line));
+  color: var(--brand-primary-dark);
 }
 
 .editor-catalog-icon--group {
