@@ -1,6 +1,12 @@
 :host {
   display: block;
-  height: 100%;
+  /*
+   * Altura acotada al viewport: el shell no fija height en main-content,
+   * así que height:100% no limita el crecimiento. Restamos el chrome del
+   * shell (topbar 52 + padding main 44 + footer ~49 ≈ 145px).
+   */
+  height: calc(100dvh - 145px);
+  max-height: calc(100dvh - 145px);
   min-height: 0;
   color: var(--text);
   font-size: 14px;
@@ -15,12 +21,17 @@
   box-sizing: border-box;
 }
 
+.editor-page > app-catalog-header {
+  flex: none;
+}
+
 .editor-workspace {
   display: grid;
   grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
-  flex: 1 1 auto;
-  min-height: 320px;
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 .editor-workspace--panel {
@@ -40,18 +51,14 @@
 .editor-catalog-section {
   display: flex;
   flex-direction: column;
+  flex: none;
   min-height: 0;
 }
 
 .editor-catalog-section--components {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   border-top: 1px solid var(--line);
-}
-
-.editor-catalog-body--groups {
-  flex: none;
-  max-height: 220px;
 }
 
 .editor-catalog-state-slot {
@@ -64,6 +71,7 @@
 }
 
 button.editor-catalog-item--new-component {
+  flex: none;
   box-sizing: border-box;
   width: calc(100% - 24px);
   margin: 10px 12px 0;
@@ -194,11 +202,18 @@ button.editor-catalog-item--new-component:active {
 }
 
 .editor-catalog-body {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+/* Después de .editor-catalog-body para que flex:none no quede pisado. */
+.editor-catalog-body--groups {
+  flex: none;
+  max-height: 220px;
 }
 
 .editor-catalog-list {
@@ -402,7 +417,7 @@ button.editor-catalog-item--new-component:active {
 .editor-canvas-wrap {
   position: relative;
   min-width: 0;
-  min-height: 280px;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
@@ -546,15 +561,16 @@ button.editor-catalog-item--new-component:active {
 @media (max-width: 900px) {
   .editor-workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(220px, 40%) minmax(280px, 1fr);
+    grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
   }
 
   .editor-workspace--panel {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(180px, 30%) minmax(240px, 1fr) minmax(220px, 40%);
+    grid-template-rows: minmax(0, 30%) minmax(0, 1fr) minmax(0, 40%);
   }
 
   .editor-catalog {
     max-height: 40vh;
+    min-height: 0;
   }
 }
