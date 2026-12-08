@@ -21,6 +21,23 @@ describe('EditorCanvasSession', () => {
     expect(session.allEdgeIdsIncludingDraft()).toEqual(['dep-10', 'draft-1']);
   });
 
+  it('registra grupos y limpia pertenencia persistida', () => {
+    const session = new EditorCanvasSession();
+    session.registerGroup(5, 'group-5');
+    session.registerNode(1, 'comp-1');
+    session.setPersistedGroupId(1, 5);
+
+    expect(session.hasGroup(5)).toBe(true);
+    expect(session.getGroupNodeId(5)).toBe('group-5');
+    expect(session.getPersistedGroupId(1)).toBe(5);
+    expect(session.hasNodes()).toBe(true);
+
+    session.clear();
+    expect(session.hasGroup(5)).toBe(false);
+    expect(session.getPersistedGroupId(1)).toBeNull();
+    expect(session.hasNodes()).toBe(false);
+  });
+
   it('detecta tripletas conocidas en lienzo y en caché', () => {
     const session = new EditorCanvasSession();
     session.registerEdge({

@@ -19,6 +19,7 @@ import {
   NgDiagramBackgroundComponent,
   NgDiagramComponent,
   NgDiagramEdgeTemplateMap,
+  NgDiagramGroupsService,
   NgDiagramModelService,
   NgDiagramNodeTemplateMap,
   NgDiagramPaletteItemComponent,
@@ -27,9 +28,12 @@ import {
   NgDiagramViewportService,
   type Edge,
   type EdgeDrawEndedEvent,
+  type GroupMembershipChangedEvent,
   type LinkingConfig,
   type NgDiagramConfig,
+  type NodeResizeEndedEvent,
   type PaletteItemDroppedEvent,
+  type Point,
   type SelectionChangedEvent,
   type SelectionMovedEvent,
 } from 'ng-diagram';
@@ -38,6 +42,8 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { ToastService } from '../../core/toast.service';
 import { NavIconComponent } from '../../layout/nav-icon.component';
+import { ComponentGroupsService } from '../../modules/catalogo-principal/components/component-groups/component-groups.service';
+import type { ComponentGroup } from '../../modules/catalogo-principal/components/component-groups/models/component-group.model';
 import { ComponentsService } from '../../modules/catalogo-principal/components/componentes/components.service';
 import {
   type CatalogComponent,
@@ -54,11 +60,24 @@ import { DependencyTypesService } from '../../modules/dependencias/components/ti
 import type { DependencyType } from '../../modules/dependencias/components/tipos-de-dependencia/models/dependency-type.model';
 import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../shared/catalog/catalog-state.component';
+import { DeleteGroupDialogComponent } from '../../shared/catalog/delete-group-dialog/delete-group-dialog.component';
+import { DIAGRAM_NODE_EXPAND_HANDLER } from '../../shared/diagram/diagram-node-expand.token';
+import { DIAGRAM_NODE_REMOVE_HANDLER } from '../../shared/diagram/diagram-node-remove.token';
 import { provideDiagramEngine } from '../../shared/diagram/diagram.providers';
+import { DependencyEdgeComponent } from '../../shared/diagram/edges/dependency-edge.component';
+import { ensureEdgesFloatingAuto } from '../../shared/diagram/edges/floating-edges.utils';
+import type { DiagramLayoutDirection } from '../../shared/diagram/layout/diagram-layout.config';
 import { DiagramLayoutService } from '../../shared/diagram/layout/diagram-layout.service';
 import { arrowheadsForFlowTipe } from '../../shared/diagram/mapping/diagram-mapper';
-import { EditorComponentNodeComponent } from './components/editor-component-node/editor-component-node.component';
-import { EditorDependencyEdgeComponent } from './components/editor-dependency-edge/editor-dependency-edge.component';
+import { ComponentShapeNodeComponent } from '../../shared/diagram/nodes/component-shape-node.component';
+import { DiagramViewportToolbarComponent } from '../../shared/diagram/toolbar/diagram-viewport-toolbar.component';
+import { EditorCreateGroupDialogComponent } from './components/editor-create-group-dialog/editor-create-group-dialog.component';
+import { EditorGroupNodeComponent } from './components/editor-group-node/editor-group-node.component';
+import {
+  EditorGroupPanelComponent,
+  type EditorGroupPanelContext,
+  type EditorGroupPanelMember,
+} from './components/editor-group-panel/editor-group-panel.component';
 import {
   EditorPropertyPanelComponent,
   type EditorPropertyForm,
@@ -71,6 +90,7 @@ import {
   editorDisplayAcronym,
   editorTypeIcon,
   editorTypeLabel,
+  toDiagramComponentType,
 } from './models/editor-component-type';
 import {
   EDITOR_EDGE_TYPE,
@@ -81,6 +101,15 @@ import {
   type EditorEdgeData,
 } from './models/editor-edge.models';
 import {
+  buildEditorGroupPaletteItem,
+  buildNewGroupPaletteItem,
+  EDITOR_GROUP_TYPE,
+  EDITOR_NEW_GROUP_MARKER,
+  isEditorGroupData,
+  type EditorGroupData,
+  type EditorGroupPaletteItem,
+} from './models/editor-group.models';
+import {
   buildEditorPaletteItem,
   EDITOR_NODE_SIZE,
   EDITOR_NODE_TYPE,
@@ -88,7 +117,11 @@ import {
   type EditorPaletteItem,
 } from './models/editor-node.models';
 import { EditorCanvasSession } from './services/editor-canvas-session.service';
+import { EditorGroupCanvasService } from './services/editor-group-canvas.service';
+import { EditorGroupLayoutService } from './services/editor-group-layout.service';
+import { EditorGroupMembershipService } from './services/editor-group-membership.service';
 import { EditorNeighborhoodLoader } from './services/editor-neighborhood.loader';
+import { refreshParallelEdgeStyles } from './services/editor-parallel-edges';
 
 type CatalogViewState = 'loading' | 'ready' | 'error';
 
@@ -102,6 +135,13 @@ interface CatalogListItem {
   searchText: string;
   paletteItem: EditorPaletteItem;
   raw: CatalogComponent;
+  groupId: number | null;
+}
+
+interface GroupListItem {
+  groupId: number;
+  name: string;
+  paletteItem: EditorGroupPaletteItem;
 }
 
 interface ActiveConnection {
@@ -140,39 +180,80 @@ function serializeForm(form: EditorPropertyForm): string {
     NgDiagramBackgroundComponent,
     NgDiagramPaletteItemComponent,
     NgDiagramPaletteItemPreviewComponent,
+    DiagramViewportToolbarComponent,
     EditorPropertyPanelComponent,
+    EditorGroupPanelComponent,
+    EditorCreateGroupDialogComponent,
+    DeleteGroupDialogComponent,
   ],
   providers: [
     provideDiagramEngine(),
     EditorCanvasSession,
     EditorNeighborhoodLoader,
+    EditorGroupMembershipService,
+    EditorGroupCanvasService,
+    EditorGroupLayoutService,
     ConfirmationService,
+    {
+      provide: DIAGRAM_NODE_EXPAND_HANDLER,
+      useFactory: (session: EditorCanvasSession) => ({
+        expandComponent: (componentId: string | number) => {
+          const id = Number(componentId);
+          if (Number.isFinite(id)) session.requestExpand(id);
+        },
+      }),
+      deps: [EditorCanvasSession],
+    },
+    {
+      provide: DIAGRAM_NODE_REMOVE_HANDLER,
+      useFactory: (session: EditorCanvasSession) => ({
+        removeComponent: (componentId: string | number) => {
+          const id = Number(componentId);
+          if (Number.isFinite(id)) session.requestRemove(id);
+        },
+      }),
+      deps: [EditorCanvasSession],
+    },
   ],
   templateUrl: './editor-dependencias.component.html',
   styleUrl: './editor-dependencias.component.css',
 })
 export class EditorDependenciasComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
+  private readonly componentGroupsService = inject(ComponentGroupsService);
   private readonly dependencyTypesService = inject(DependencyTypesService);
   private readonly dependenciesService = inject(DependenciesService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly modelService = inject(NgDiagramModelService);
+  private readonly groupsService = inject(NgDiagramGroupsService);
   private readonly selection = inject(NgDiagramSelectionService);
   private readonly viewport = inject(NgDiagramViewportService);
   private readonly layoutService = inject(DiagramLayoutService);
   private readonly neighborhoodLoader = inject(EditorNeighborhoodLoader);
+  private readonly groupCanvas = inject(EditorGroupCanvasService);
+  private readonly groupLayout = inject(EditorGroupLayoutService);
+  private readonly membership = inject(EditorGroupMembershipService);
   private readonly toast = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
   readonly session = inject(EditorCanvasSession);
 
   readonly componentTypeOptions = EDITOR_COMPONENT_TYPE_OPTIONS;
   readonly nodeSize = EDITOR_NODE_SIZE;
+  readonly orientation = signal<'vertical' | 'horizontal'>('vertical');
+  readonly orientationOptions = [
+    { label: 'Vertical', value: 'vertical' as const },
+    { label: 'Horizontal', value: 'horizontal' as const },
+  ];
+  readonly layoutBusy = signal(false);
 
   private readonly linking: Partial<LinkingConfig> = {
     validateConnection: (source, _sourcePort, target) => {
       if (!source || !target) return false;
       if (source.id === target.id) return false;
+      if ('isGroup' in source && source.isGroup) return false;
+      if ('isGroup' in target && target.isGroup) return false;
+      if (source.type === EDITOR_GROUP_TYPE || target.type === EDITOR_GROUP_TYPE) return false;
       if (this.session.hasDraft()) return false;
       if (this.saving()) return false;
       return true;
@@ -181,6 +262,7 @@ export class EditorDependenciasComponent implements OnInit {
       ...edge,
       type: EDITOR_EDGE_TYPE,
       routing: edge.routing ?? 'orthogonal',
+      sourcePort: undefined,
       sourceArrowhead: undefined,
       ...arrowheadsForFlowTipe('O'),
     }),
@@ -190,6 +272,8 @@ export class EditorDependenciasComponent implements OnInit {
         label: 'Nueva dependencia',
         flowTipe: 'O',
         labelPosition: 0.5,
+        parallelIndex: 0,
+        parallelCount: 1,
         dependencyId: null,
         dependencyTypeId: null,
         dependencyScope: 'INTERNAL',
@@ -202,7 +286,11 @@ export class EditorDependenciasComponent implements OnInit {
         id: draftId,
         type: EDITOR_EDGE_TYPE,
         routing: 'orthogonal',
+        routingMode: 'auto',
         relinkable: false,
+        sourcePort: undefined,
+        targetPort: undefined,
+        points: undefined,
         sourceArrowhead: undefined,
         ...arrowheadsForFlowTipe('O'),
         data,
@@ -215,15 +303,19 @@ export class EditorDependenciasComponent implements OnInit {
   readonly config: NgDiagramConfig = createDiagramEditorConfig({}, this.linking);
   readonly model = signal(initializeModel({ nodes: [], edges: [] }, this.injector));
   readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    [EDITOR_NODE_TYPE, EditorComponentNodeComponent],
+    [EDITOR_NODE_TYPE, ComponentShapeNodeComponent],
+    [EDITOR_GROUP_TYPE, EditorGroupNodeComponent],
   ]);
   readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([
-    [EDITOR_EDGE_TYPE, EditorDependencyEdgeComponent],
+    [EDITOR_EDGE_TYPE, DependencyEdgeComponent],
   ]);
 
   readonly catalogState = signal<CatalogViewState>('loading');
   readonly catalogError = signal('');
   readonly components = signal<CatalogListItem[]>([]);
+  readonly groups = signal<GroupListItem[]>([]);
+  readonly groupsState = signal<CatalogViewState>('loading');
+  readonly groupsError = signal('');
   readonly dependencyTypes = signal<DependencyType[]>([]);
   readonly searchTerm = signal('');
   readonly selectedType = signal<ComponentType | ''>('');
@@ -235,6 +327,28 @@ export class EditorDependenciasComponent implements OnInit {
   readonly formError = signal('');
   readonly saving = signal(false);
   readonly deleting = signal(false);
+
+  readonly groupPanelOpen = signal(false);
+  readonly groupPanelContext = signal<EditorGroupPanelContext | null>(null);
+  readonly groupPanelLoading = signal(false);
+  readonly groupDeleting = signal(false);
+
+  readonly createGroupVisible = signal(false);
+  readonly createGroupSaving = signal(false);
+  readonly createGroupError = signal('');
+  private pendingCreateGroupPosition: Point | null = null;
+
+  readonly deleteGroupVisible = signal(false);
+  readonly deleteGroupError = signal('');
+  readonly deleteGroupLoading = signal(false);
+  readonly deleteGroupReady = signal(false);
+  private readonly deleteGroupTarget = signal<{
+    groupId: number;
+    name: string;
+    componentCount: number;
+  } | null>(null);
+
+  readonly newGroupPaletteItem = buildNewGroupPaletteItem();
 
   private active: ActiveConnection | null = null;
   private selectionGuardDepth = 0;
@@ -283,13 +397,24 @@ export class EditorDependenciasComponent implements OnInit {
 
   readonly canvasCountLabel = computed(() => {
     const nodes = this.session.nodeCount();
+    const groups = this.session.groupCount();
     const edges = this.session.edgeCount();
     const nodePart = nodes === 1 ? '1 componente' : `${nodes} componentes`;
+    const groupPart = groups === 1 ? '1 grupo' : `${groups} grupos`;
     const edgePart = edges === 1 ? '1 dependencia' : `${edges} dependencias`;
-    return `${nodePart} · ${edgePart}`;
+    return `${nodePart} · ${groupPart} · ${edgePart}`;
   });
 
-  readonly workspacePanelOpen = computed(() => this.panelOpen() && this.panelContext() != null);
+  readonly workspacePanelOpen = computed(
+    () =>
+      (this.panelOpen() && this.panelContext() != null)
+      || (this.groupPanelOpen() && this.groupPanelContext() != null),
+  );
+
+  readonly deleteGroupName = computed(() => this.deleteGroupTarget()?.name ?? '');
+  readonly deleteGroupComponentCount = computed(
+    () => this.deleteGroupTarget()?.componentCount ?? 0,
+  );
 
   constructor() {
     this.session.removeRequests$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((componentId) => {
@@ -298,10 +423,19 @@ export class EditorDependenciasComponent implements OnInit {
     this.session.expandRequests$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((componentId) => {
       void this.expandComponent(componentId);
     });
+    this.membership.membershipPersisted$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((groupIds) => {
+        const openId = this.groupPanelContext()?.groupId;
+        if (openId != null && groupIds.includes(openId)) {
+          void this.refreshGroupPanelMembers(openId);
+        }
+      });
   }
 
   ngOnInit(): void {
     this.loadComponents();
+    this.loadGroups();
     this.loadDependencyTypes();
   }
 
@@ -323,7 +457,43 @@ export class EditorDependenciasComponent implements OnInit {
   }
 
   onSelectionMoved(event: SelectionMovedEvent): void {
+    // No layout automático tras movimientos manuales; solo libera edges manuales residuales.
     this.layoutService.releaseManualEdges(event);
+  }
+
+  onNodeResizeEnded(event: NodeResizeEndedEvent): void {
+    const node = event.node;
+    if (!node || !('isGroup' in node) || !node.isGroup || !node.size) return;
+    void this.groupLayout.markCustomSize(node.id, {
+      width: node.size.width,
+      height: node.size.height,
+    });
+  }
+
+  layoutDirection(): DiagramLayoutDirection {
+    return this.orientation() === 'horizontal' ? 'RIGHT' : 'DOWN';
+  }
+
+  async onOrientationChange(value: 'vertical' | 'horizontal'): Promise<void> {
+    if (this.orientation() === value || this.layoutBusy()) return;
+    this.orientation.set(value);
+    this.layoutBusy.set(true);
+    try {
+      // Solo reflow visual de interiores de grupos; sin HTTP ni ELK top-level.
+      await this.groupLayout.layoutAllExpandedGroups(this.layoutDirection());
+    } finally {
+      this.layoutBusy.set(false);
+    }
+  }
+
+  async onToolbarReset(): Promise<void> {
+    if (this.layoutBusy()) return;
+    this.layoutBusy.set(true);
+    try {
+      await this.groupLayout.layoutAllExpandedGroups(this.layoutDirection());
+    } finally {
+      this.layoutBusy.set(false);
+    }
   }
 
   async onEdgeDrawEnded(event: EdgeDrawEndedEvent): Promise<void> {
@@ -362,6 +532,8 @@ export class EditorDependenciasComponent implements OnInit {
       await this.discardActive(false);
     }
 
+    await ensureEdgesFloatingAuto(this.modelService, [edge.id]);
+    await refreshParallelEdgeStyles(this.modelService, [edge.id]);
     this.session.setDraftEdgeId(edge.id);
     this.openPanel({
       edgeId: edge.id,
@@ -401,8 +573,33 @@ export class EditorDependenciasComponent implements OnInit {
       } else {
         this.closePanelState();
       }
+      this.closeGroupPanel();
 
       await this.openExistingEdge(selectedEdge);
+      return;
+    }
+
+    const selectedGroup = event.selectedNodes.find(
+      (node) => ('isGroup' in node && node.isGroup) || node.type === EDITOR_GROUP_TYPE,
+    );
+    if (selectedGroup && event.selectedNodes.length === 1 && event.selectedEdges.length === 0) {
+      if (this.hasPendingChanges()) {
+        const ok = await this.confirmDiscard(
+          'Cambios pendientes',
+          'Hay cambios sin guardar. ¿Descartarlos?',
+        );
+        if (!ok) {
+          await this.reselectActive();
+          return;
+        }
+        await this.discardActive(false);
+      } else if (this.active?.mode === 'create') {
+        await this.discardActive(false);
+      } else {
+        this.closePanelState();
+      }
+
+      await this.openGroupPanel(selectedGroup.id);
       return;
     }
 
@@ -416,17 +613,24 @@ export class EditorDependenciasComponent implements OnInit {
         return;
       }
       await this.discardActive(true);
+      this.closeGroupPanel();
       return;
     }
 
     if (this.panelOpen() && this.active?.mode === 'create') {
       await this.discardActive(true);
+      this.closeGroupPanel();
       return;
     }
 
     if (this.panelOpen()) {
       this.closePanelState();
     }
+    this.closeGroupPanel();
+  }
+
+  onGroupMembershipChanged(event: GroupMembershipChangedEvent): void {
+    this.membership.onMembershipChanged(event);
   }
 
   onSearchChange(value: string): void {
@@ -515,6 +719,7 @@ export class EditorDependenciasComponent implements OnInit {
 
       if (this.diagramReady()) {
         await this.modelService.deleteEdges([edgeId]).catch(() => undefined);
+        await refreshParallelEdgeStyles(this.modelService);
       }
 
       this.closePanelState();
@@ -592,6 +797,11 @@ export class EditorDependenciasComponent implements OnInit {
   }
 
   async onPaletteItemDropped(event: PaletteItemDroppedEvent): Promise<void> {
+    if (('isGroup' in event.node && event.node.isGroup) || event.node.type === EDITOR_GROUP_TYPE) {
+      await this.onGroupPaletteDropped(event);
+      return;
+    }
+
     const data = event.node.data as EditorNodeData;
     const componentId = data?.componentId;
     if (componentId == null || !Number.isFinite(componentId)) {
@@ -603,6 +813,7 @@ export class EditorDependenciasComponent implements OnInit {
     if (existingId) {
       await this.modelService.deleteNodes([event.node.id]);
       await this.focusNode(existingId);
+      await this.ensureComponentInPersistedGroup(componentId, existingId);
       const status = this.session.getNeighborhoodStatus(componentId);
       if (status === 'idle' || status === 'error') {
         await this.neighborhoodLoader.loadNeighborhood(componentId, this.catalogLookup(), {
@@ -613,6 +824,25 @@ export class EditorDependenciasComponent implements OnInit {
     }
 
     this.session.registerNode(componentId, event.node.id);
+    const persistedGroupId = this.resolveCatalogGroupId(componentId);
+    this.session.setPersistedGroupId(componentId, persistedGroupId);
+
+    const dropGroup = this.findGroupAt(event.dropPosition);
+    if (dropGroup) {
+      const dropGroupId = this.session.getGroupIdByNodeId(dropGroup.id) ?? null;
+      await this.membership.joinDroppedComponent(event.node.id, componentId, dropGroup.id, {
+        persist: dropGroupId !== persistedGroupId,
+        persistedGroupId,
+      });
+    } else if (persistedGroupId != null && this.session.hasGroup(persistedGroupId)) {
+      await this.membership.runSuppressed(async () => {
+        const groupNodeId = this.session.getGroupNodeId(persistedGroupId);
+        if (groupNodeId) {
+          await this.groupsService.addToGroup(groupNodeId, [event.node.id]);
+        }
+      });
+    }
+
     await this.selection.select([event.node.id]);
     await this.neighborhoodLoader.loadNeighborhood(componentId, this.catalogLookup(), {
       forceNetwork: true,
@@ -632,16 +862,170 @@ export class EditorDependenciasComponent implements OnInit {
     } else {
       this.closePanelState();
     }
+    this.closeGroupPanel();
 
     const edgeIds = this.session.allEdgeIdsIncludingDraft();
-    const nodeIds = this.session.nodeIds();
-    this.session.clear();
-    if (!this.diagramReady()) return;
-    if (edgeIds.length > 0) {
-      await this.modelService.deleteEdges(edgeIds);
+    const nodeIds = this.session.allDiagramNodeIds();
+    await this.membership.runSuppressed(async () => {
+      this.session.clear();
+      if (!this.diagramReady()) return;
+      if (edgeIds.length > 0) {
+        await this.modelService.deleteEdges(edgeIds);
+      }
+      if (nodeIds.length > 0) {
+        await this.modelService.deleteNodes(nodeIds);
+      }
+    });
+  }
+
+  async onCreateGroupConfirm(name: string): Promise<void> {
+    if (this.createGroupSaving()) return;
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.length > 200) {
+      this.createGroupError.set('El nombre es obligatorio y no puede exceder 200 caracteres.');
+      return;
     }
-    if (nodeIds.length > 0) {
-      await this.modelService.deleteNodes(nodeIds);
+
+    const position = this.pendingCreateGroupPosition ?? { x: 120, y: 120 };
+    this.createGroupSaving.set(true);
+    this.createGroupError.set('');
+
+    try {
+      const created = await firstValueFrom(
+        this.componentGroupsService.createGroup({ name: trimmed }),
+      );
+      const groupId = created.id;
+      const groupName = created.name;
+      if (groupId == null || !Number.isFinite(groupId)) {
+        throw new Error('La respuesta no incluye id de grupo.');
+      }
+
+      const nodeId = await this.groupCanvas.addEmptyGroup(groupId, groupName, position);
+      this.upsertGroupListItem({ id: groupId, name: groupName });
+      this.createGroupVisible.set(false);
+      this.pendingCreateGroupPosition = null;
+      this.createGroupError.set('');
+      await this.focusNode(nodeId);
+      this.toast.success('Grupo creado correctamente');
+    } catch (error: unknown) {
+      this.createGroupError.set(this.resolveGroupError(error, 'create'));
+    } finally {
+      this.createGroupSaving.set(false);
+    }
+  }
+
+  onCreateGroupCancel(): void {
+    if (this.createGroupSaving()) return;
+    this.createGroupVisible.set(false);
+    this.createGroupError.set('');
+    this.pendingCreateGroupPosition = null;
+  }
+
+  async onDeleteGroupRequest(): Promise<void> {
+    const ctx = this.groupPanelContext();
+    if (!ctx || this.groupDeleting() || this.deleteGroupLoading()) return;
+
+    this.deleteGroupError.set('');
+    this.deleteGroupReady.set(false);
+    this.deleteGroupTarget.set(null);
+    this.deleteGroupLoading.set(true);
+    this.deleteGroupVisible.set(true);
+
+    try {
+      const [group, members] = await Promise.all([
+        firstValueFrom(this.componentGroupsService.getGroup(ctx.groupId)),
+        firstValueFrom(this.componentGroupsService.getGroupComponents(ctx.groupId)),
+      ]);
+
+      const name = String(group?.name ?? '').trim();
+      if (!name || group?.id == null || !Number.isFinite(group.id)) {
+        throw new Error('La respuesta del grupo no incluye nombre válido.');
+      }
+
+      const memberList = Array.isArray(members) ? members : [];
+      const componentCount = memberList.filter(
+        (row) => row.componentId != null && Number.isFinite(row.componentId),
+      ).length;
+
+      this.deleteGroupTarget.set({
+        groupId: group.id,
+        name,
+        componentCount,
+      });
+      this.deleteGroupReady.set(true);
+    } catch (error: unknown) {
+      this.deleteGroupReady.set(false);
+      this.deleteGroupTarget.set(null);
+      this.deleteGroupError.set(this.resolveGroupError(error, 'load'));
+    } finally {
+      this.deleteGroupLoading.set(false);
+    }
+  }
+
+  onDeleteGroupCancel(): void {
+    if (this.groupDeleting()) return;
+    this.deleteGroupVisible.set(false);
+    this.deleteGroupError.set('');
+    this.deleteGroupReady.set(false);
+    this.deleteGroupLoading.set(false);
+    this.deleteGroupTarget.set(null);
+  }
+
+  async onDeleteGroupConfirm(): Promise<void> {
+    const target = this.deleteGroupTarget();
+    if (!target || !this.deleteGroupReady() || this.groupDeleting() || this.deleteGroupLoading()) {
+      return;
+    }
+
+    this.groupDeleting.set(true);
+    this.deleteGroupError.set('');
+
+    try {
+      // Miembros persistidos (incluidos no visibles) ya consultados al abrir el modal.
+      const members = await firstValueFrom(
+        this.componentGroupsService.getGroupComponents(target.groupId),
+      );
+      const memberIds = (Array.isArray(members) ? members : [])
+        .map((row) => row.componentId)
+        .filter((id): id is number => id != null && Number.isFinite(id));
+
+      await firstValueFrom(this.componentGroupsService.deleteGroup(target.groupId));
+
+      await this.membership.runSuppressed(async () => {
+        const groupNodeId = this.session.getGroupNodeId(target.groupId) ?? `group-${target.groupId}`;
+        const canvasMemberNodeIds = memberIds
+          .map((id) => this.session.getNodeId(id))
+          .filter((id): id is string => !!id);
+        const edgeIds = new Set<string>();
+        for (const componentId of memberIds) {
+          for (const edgeId of this.session.unregisterNode(componentId)) {
+            edgeIds.add(edgeId);
+          }
+        }
+        this.session.unregisterGroup(target.groupId);
+        this.session.clearPersistedGroupIds(memberIds);
+
+        if (edgeIds.size > 0) {
+          await this.modelService.deleteEdges([...edgeIds]).catch(() => undefined);
+        }
+        const nodesToDelete = [...canvasMemberNodeIds, groupNodeId];
+        if (nodesToDelete.length > 0) {
+          await this.modelService.deleteNodes([...new Set(nodesToDelete)]).catch(() => undefined);
+        }
+      });
+
+      this.groups.update((rows) => rows.filter((row) => row.groupId !== target.groupId));
+      this.loadComponents();
+      this.closeGroupPanel();
+      this.deleteGroupVisible.set(false);
+      this.deleteGroupReady.set(false);
+      this.deleteGroupTarget.set(null);
+      await this.guardedSelect([]);
+      this.toast.success('Grupo eliminado correctamente');
+    } catch (error: unknown) {
+      this.deleteGroupError.set(this.resolveGroupError(error, 'delete'));
+    } finally {
+      this.groupDeleting.set(false);
     }
   }
 
@@ -668,17 +1052,16 @@ export class EditorDependenciasComponent implements OnInit {
       type: EDITOR_EDGE_TYPE,
       source: draftEdge?.source ?? '',
       target: draftEdge?.target ?? '',
-      sourcePort: draftEdge?.sourcePort,
-      targetPort: draftEdge?.targetPort,
-      routing: draftEdge?.routing ?? 'orthogonal',
-      routingMode: draftEdge?.routingMode,
-      points: draftEdge?.points,
+      routing: 'orthogonal',
+      routingMode: 'auto',
       relinkable: false,
       ...arrows,
       data: {
         label: typeName,
         flowTipe,
         labelPosition: draftEdge?.data?.labelPosition ?? 0.5,
+        parallelIndex: draftEdge?.data?.parallelIndex ?? 0,
+        parallelCount: draftEdge?.data?.parallelCount ?? 1,
         dependencyId,
         dependencyTypeId: form.dependencyTypeId,
         dependencyScope: form.dependencyScope,
@@ -690,6 +1073,8 @@ export class EditorDependenciasComponent implements OnInit {
 
     await this.modelService.deleteEdges([draftId]);
     await this.modelService.addEdges([persistedEdge]);
+    await ensureEdgesFloatingAuto(this.modelService, [persistedId]);
+    await refreshParallelEdgeStyles(this.modelService, [persistedId]);
 
     this.session.clearDraft();
     this.session.registerEdge({
@@ -858,6 +1243,9 @@ export class EditorDependenciasComponent implements OnInit {
     if (current.mode === 'create') {
       this.session.clearDraft();
       await this.modelService.deleteEdges([current.edgeId]).catch(() => undefined);
+      if (this.diagramReady()) {
+        await refreshParallelEdgeStyles(this.modelService);
+      }
     } else {
       await this.restoreActiveSnapshot();
     }
@@ -947,6 +1335,7 @@ export class EditorDependenciasComponent implements OnInit {
     if (!this.diagramReady()) return;
     if (edgeIds.length > 0) {
       await this.modelService.deleteEdges([...new Set(edgeIds)]);
+      await refreshParallelEdgeStyles(this.modelService);
     }
     await this.modelService.deleteNodes([nodeId]);
   }
@@ -1056,6 +1445,27 @@ export class EditorDependenciasComponent implements OnInit {
     });
   }
 
+  private loadGroups(): void {
+    this.groupsState.set('loading');
+    this.groupsError.set('');
+
+    this.componentGroupsService.getGroups().subscribe({
+      next: (rows) => {
+        const list = (Array.isArray(rows) ? rows : [])
+          .map((row) => this.toGroupListItem(row))
+          .filter((row): row is GroupListItem => row !== null)
+          .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+        this.groups.set(list);
+        this.groupsState.set('ready');
+      },
+      error: (error: unknown) => {
+        this.groups.set([]);
+        this.groupsState.set('error');
+        this.groupsError.set(this.resolveGroupError(error, 'load'));
+      },
+    });
+  }
+
   private loadDependencyTypes(): void {
     this.dependencyTypesService.getAllDependencyTypes().subscribe({
       next: (rows) => {
@@ -1064,6 +1474,164 @@ export class EditorDependenciasComponent implements OnInit {
       error: () => {
         this.dependencyTypes.set([]);
       },
+    });
+  }
+
+  private async onGroupPaletteDropped(event: PaletteItemDroppedEvent): Promise<void> {
+    const data = event.node.data;
+    if (!isEditorGroupData(data)) {
+      await this.modelService.deleteNodes([event.node.id]);
+      return;
+    }
+
+    const dropPosition = event.dropPosition ?? event.node.position;
+    await this.modelService.deleteNodes([event.node.id]);
+
+    if (data.groupId === EDITOR_NEW_GROUP_MARKER) {
+      this.pendingCreateGroupPosition = dropPosition;
+      this.createGroupError.set('');
+      this.createGroupVisible.set(true);
+      return;
+    }
+
+    if (this.session.hasGroup(data.groupId)) {
+      const existingId = this.session.getGroupNodeId(data.groupId);
+      if (existingId) await this.focusNode(existingId);
+      return;
+    }
+
+    try {
+      const members = await firstValueFrom(
+        this.componentGroupsService.getGroupComponents(data.groupId),
+      );
+      const nodeId = await this.groupCanvas.loadExistingGroup({
+        groupId: data.groupId,
+        name: data.name,
+        position: dropPosition,
+        members: Array.isArray(members) ? members : [],
+        catalog: this.catalogLookup(),
+        catalogById: this.componentsById(),
+        direction: this.layoutDirection(),
+      });
+      await this.focusNode(nodeId);
+    } catch (error: unknown) {
+      this.toast.error('No se pudo cargar el grupo', this.resolveGroupError(error, 'load'));
+    }
+  }
+
+  private findGroupAt(position: Point) {
+    return this.modelService
+      .getNodesInRange(position, 1)
+      .filter((node) => ('isGroup' in node && node.isGroup) || node.type === EDITOR_GROUP_TYPE)
+      .sort((a, b) => (b.computedZIndex ?? 0) - (a.computedZIndex ?? 0))[0] ?? null;
+  }
+
+  private resolveCatalogGroupId(componentId: number): number | null {
+    const raw = this.componentsById().get(componentId);
+    const groupId = raw?.groupId;
+    return groupId != null && Number.isFinite(groupId) ? groupId : null;
+  }
+
+  private async ensureComponentInPersistedGroup(
+    componentId: number,
+    nodeId: string,
+  ): Promise<void> {
+    const persistedGroupId =
+      this.session.getPersistedGroupId(componentId) ?? this.resolveCatalogGroupId(componentId);
+    this.session.setPersistedGroupId(componentId, persistedGroupId);
+    if (persistedGroupId == null || !this.session.hasGroup(persistedGroupId)) return;
+
+    const groupNodeId = this.session.getGroupNodeId(persistedGroupId);
+    if (!groupNodeId) return;
+    const node = this.modelService.getNodeById(nodeId);
+    if (node?.groupId === groupNodeId) return;
+
+    await this.membership.runSuppressed(async () => {
+      await this.groupsService.addToGroup(groupNodeId, [nodeId]);
+    });
+  }
+
+  private async openGroupPanel(nodeId: string): Promise<void> {
+    const node = this.modelService.getNodeById(nodeId);
+    const data = node?.data as EditorGroupData | undefined;
+    const groupId = data?.groupId ?? this.session.getGroupIdByNodeId(nodeId);
+    if (groupId == null || !Number.isFinite(groupId)) {
+      this.closeGroupPanel();
+      return;
+    }
+
+    this.groupPanelOpen.set(true);
+    this.groupPanelContext.set({
+      groupId,
+      name: data?.name ?? `Grupo ${groupId}`,
+      members: [],
+    });
+    await this.refreshGroupPanelMembers(groupId);
+  }
+
+  private async refreshGroupPanelMembers(groupId: number): Promise<void> {
+    this.groupPanelLoading.set(true);
+    try {
+      const members = await firstValueFrom(
+        this.componentGroupsService.getGroupComponents(groupId),
+      );
+      const mapped: EditorGroupPanelMember[] = (Array.isArray(members) ? members : [])
+        .map((row) => this.toGroupPanelMember(row))
+        .filter((row): row is EditorGroupPanelMember => row !== null)
+        .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+      const current = this.groupPanelContext();
+      if (!current || current.groupId !== groupId) return;
+      this.groupPanelContext.set({ ...current, members: mapped });
+    } catch (error: unknown) {
+      this.toast.error('No se pudieron cargar los componentes del grupo', this.resolveGroupError(error, 'load'));
+    } finally {
+      this.groupPanelLoading.set(false);
+    }
+  }
+
+  private closeGroupPanel(): void {
+    this.groupPanelOpen.set(false);
+    this.groupPanelContext.set(null);
+    this.groupPanelLoading.set(false);
+  }
+
+  private toGroupPanelMember(row: CatalogComponent): EditorGroupPanelMember | null {
+    const componentId = row.componentId;
+    if (componentId == null || !Number.isFinite(componentId)) return null;
+    const componentType = String(row.componentType ?? '')
+      .trim()
+      .toUpperCase() as ComponentType;
+    if (!(componentType in EDITOR_COMPONENT_TYPE_LABELS)) return null;
+    const name = String(row.name ?? '').trim() || 'Sin nombre';
+    return {
+      componentId,
+      name,
+      typeLabel: editorTypeLabel(componentType),
+      componentType,
+      icon: editorTypeIcon(componentType),
+      acronym: editorDisplayAcronym(name, row.acronym),
+    };
+  }
+
+  private toGroupListItem(row: ComponentGroup): GroupListItem | null {
+    const groupId = row.id;
+    if (groupId == null || !Number.isFinite(groupId)) return null;
+    const name = String(row.name ?? '').trim() || `Grupo ${groupId}`;
+    return {
+      groupId,
+      name,
+      paletteItem: buildEditorGroupPaletteItem({ groupId, name }),
+    };
+  }
+
+  private upsertGroupListItem(row: ComponentGroup): void {
+    const item = this.toGroupListItem(row);
+    if (!item) return;
+    this.groups.update((current) => {
+      const next = current.filter((entry) => entry.groupId !== item.groupId);
+      next.push(item);
+      return next.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
     });
   }
 
@@ -1080,6 +1648,8 @@ export class EditorDependenciasComponent implements OnInit {
     const acronym = editorDisplayAcronym(name, row.acronym);
     const typeLabel = editorTypeLabel(componentType);
     const icon = editorTypeIcon(componentType);
+    const groupId =
+      row.groupId != null && Number.isFinite(row.groupId) ? Number(row.groupId) : null;
 
     return {
       componentId,
@@ -1093,12 +1663,35 @@ export class EditorDependenciasComponent implements OnInit {
         componentId,
         name,
         typeLabel,
-        componentType,
+        componentType: toDiagramComponentType(componentType),
         acronym,
         icon,
       }),
       raw: row,
+      groupId,
     };
+  }
+
+  private resolveGroupError(
+    error: unknown,
+    action: 'create' | 'delete' | 'load',
+  ): string {
+    if (error instanceof HttpErrorResponse) {
+      const msg = (error.error as { msg?: string } | null)?.msg;
+      if (typeof msg === 'string' && msg.trim()) return msg.trim();
+      if (error.status === 0) return 'No fue posible conectar con el servicio de grupos.';
+      if (error.status === 403) return 'No tienes autorización para esta operación.';
+      if (error.status === 404) {
+        return action === 'create'
+          ? 'No fue posible crear el grupo.'
+          : 'El grupo no existe o ya fue eliminado.';
+      }
+      if (error.status === 409) return 'Ya existe un grupo con ese nombre.';
+      if (error.status === 400) return 'Datos inválidos. Revisa el nombre del grupo.';
+    }
+    if (action === 'delete') return 'No fue posible eliminar el grupo.';
+    if (action === 'create') return 'No fue posible crear el grupo.';
+    return 'No fue posible consultar los grupos.';
   }
 
   private resolveLoadError(error: unknown): string {

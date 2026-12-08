@@ -16,6 +16,8 @@ export const NAV_ICONS: Record<string, string> = {
   roles: 'M8 1.8 13.2 4v4.4c0 2.8-2.1 4.4-5.2 5.6C4.9 12.8 2.8 11.2 2.8 8.4V4z',
   areas: 'M2.8 13.6V3.2h6.2v10.4M9 13.6V6.4h4.2v7.2M4.4 5.6h2.2M4.4 8.2h2.2M10.4 8.6h1.4M2.8 13.6h10.4',
   components: 'M8 2.2 13.4 5 8 7.8 2.6 5zM2.6 5v6L8 13.8 13.4 11V5M8 7.8v6',
+  /** Misma representación visual de grupos que en el Editor de Dependencias. */
+  'component-groups': 'M2.8 2.6h10.4v4H2.8zM2.8 9.4h10.4v4H2.8zM5 4.6h.1M5 11.4h.1',
   systems: 'M2.8 2.6h10.4v4H2.8zM2.8 9.4h10.4v4H2.8zM5 4.6h.1M5 11.4h.1',
   apis: 'M6.2 3.1C4.8 3.5 4.2 4.3 4.2 5.4v1.3c0 .8-.5 1.3-1.3 1.5.8.2 1.3.7 1.3 1.5v1.3c0 1.1.6 1.9 2 2.3M9.8 3.1c1.4.4 2 1.2 2 2.3v1.3c0 .8.5 1.3 1.3 1.5-.8.2-1.3.7-1.3 1.5v1.3c0 1.1-.6 1.9-2 2.3',
   databases:

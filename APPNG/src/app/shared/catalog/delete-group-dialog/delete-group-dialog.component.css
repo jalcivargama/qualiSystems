@@ -1,0 +1,55 @@
+.delete-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text, #1f2430);
+}
+
+.delete-group-lead,
+.delete-group-warning,
+.delete-group-status {
+  margin: 0;
+}
+
+.delete-group-name {
+  font-weight: 700;
+  color: var(--text, #1f2430);
+}
+
+.delete-group-warning {
+  font-weight: 600;
+}
+
+.delete-group-body p {
+  margin: 0;
+}
+
+.delete-group-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.delete-group-body li {
+  margin: 2px 0;
+}
+
+.delete-group-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger, #b42318);
+}
+
+.delete-group-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.catalog-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}

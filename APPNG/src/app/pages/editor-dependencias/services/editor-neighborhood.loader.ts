@@ -11,12 +11,14 @@ import { ToastService } from '../../../core/toast.service';
 import type { CatalogComponent } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
 import { DependenciesService } from '../../../modules/dependencias/components/dependencias/dependencies.service';
 import type { Dependency } from '../../../modules/dependencias/components/dependencias/models/dependency.model';
+import { ensureEdgesFloatingAuto } from '../../../shared/diagram/edges/floating-edges.utils';
 import { arrowheadsForFlowTipe } from '../../../shared/diagram/mapping/diagram-mapper';
 import {
   EDITOR_COMPONENT_TYPE_LABELS,
   editorDisplayAcronym,
   editorTypeIcon,
   editorTypeLabel,
+  toDiagramComponentType,
 } from '../models/editor-component-type';
 import {
   EDITOR_EDGE_TYPE,
@@ -26,12 +28,15 @@ import {
   type EditorEdgeData,
 } from '../models/editor-edge.models';
 import {
+  buildEditorNodeData,
   EDITOR_NODE_SIZE,
   EDITOR_NODE_TYPE,
   editorNodeId,
+  editorNodeSizeForType,
   type EditorNodeData,
 } from '../models/editor-node.models';
 import { EditorCanvasSession } from './editor-canvas-session.service';
+import { refreshParallelEdgeStyles } from './editor-parallel-edges';
 import { layoutNewNodesAroundAnchor } from './editor-partial-layout';
 
 export interface CatalogLookup {
@@ -80,6 +85,7 @@ export class EditorNeighborhoodLoader {
 
     const generation = this.session.snapshotGeneration();
     if (!this.session.tryStartInFlight(componentId, generation)) return;
+    await this.syncNodeExpandVisual(componentId);
 
     let outcome: NeighborhoodNotifyOutcome = 'none';
     let failed = false;
@@ -107,12 +113,14 @@ export class EditorNeighborhoodLoader {
         return;
       }
       this.session.setNeighborhoodStatus(componentId, 'loaded');
+      await this.syncNodeExpandVisual(componentId);
     } catch (error: unknown) {
       failed = true;
       if (this.session.isStale(generation) || !this.session.hasComponent(componentId)) {
         return;
       }
       this.session.setNeighborhoodStatus(componentId, 'error');
+      await this.syncNodeExpandVisual(componentId);
       this.toast.error('No se pudieron cargar las dependencias', this.resolveError(error));
     } finally {
       this.session.endInFlight(componentId);
@@ -128,6 +136,123 @@ export class EditorNeighborhoodLoader {
     if (options.notifyOutcome && !failed) {
       this.emitOutcomeToast(outcome);
     }
+  }
+
+  /**
+   * Carga edges entre componentes ya presentes en el lienzo (o un subconjunto).
+   * No crea nodos nuevos ni expande el grafo externo.
+   */
+  async loadRelationsAmongPresent(
+    componentIds: number[],
+    catalog: CatalogLookup,
+  ): Promise<void> {
+    const uniqueIds = [...new Set(componentIds)].filter((id) => this.session.hasComponent(id));
+    if (uniqueIds.length === 0) return;
+
+    const present = new Set(uniqueIds);
+    const generation = this.session.snapshotGeneration();
+    const pairCounters = new Map<string, number>();
+    const edgesToAdd: Edge<EditorEdgeData>[] = [];
+    const edgeMeta = new Map<
+      string,
+      {
+        edgeId: string;
+        dependencyId: number;
+        originComponentId: number;
+        targetComponentId: number;
+        dependencyTypeId: number;
+      }
+    >();
+
+    for (const componentId of uniqueIds) {
+      if (this.session.isStale(generation)) return;
+
+      let dependencies = this.session.getCachedNeighborhood(componentId);
+      if (!dependencies) {
+        try {
+          const rows = await firstValueFrom(
+            this.dependenciesService.getDependenciesByComponentId(componentId),
+          );
+          dependencies = this.filterLiveDependencies(Array.isArray(rows) ? rows : []);
+          if (this.session.isStale(generation)) return;
+          this.session.setCachedNeighborhood(componentId, dependencies);
+        } catch {
+          continue;
+        }
+      }
+
+      for (const dependency of this.listDirectDependencies(componentId, dependencies)) {
+        const dependencyId = dependency.dependencyId;
+        if (dependencyId == null || !Number.isFinite(dependencyId)) continue;
+        if (this.session.isDependencyDeleted(dependencyId)) continue;
+        if (this.session.hasEdge(dependencyId)) continue;
+        if (edgeMeta.has(editorEdgeId(dependencyId))) continue;
+
+        const originId = Number(dependency.originComponentId);
+        const targetId = Number(dependency.targetComponentId);
+        if (!present.has(originId) || !present.has(targetId)) continue;
+        if (!this.session.hasComponent(originId) || !this.session.hasComponent(targetId)) continue;
+
+        const pairKey = `${Math.min(originId, targetId)}:${Math.max(originId, targetId)}`;
+        const parallelIndex = pairCounters.get(pairKey) ?? 0;
+        pairCounters.set(pairKey, parallelIndex + 1);
+        const style = parallelEdgeStyle(parallelIndex);
+        const flowTipe = toEditorFlowTipe(dependency.flowTipe);
+        const arrows = arrowheadsForFlowTipe(flowTipe);
+        const edgeId = editorEdgeId(dependencyId);
+        const sourceId = this.session.getNodeId(originId);
+        const targetNodeId = this.session.getNodeId(targetId);
+        if (!sourceId || !targetNodeId) continue;
+
+        edgesToAdd.push({
+          id: edgeId,
+          type: EDITOR_EDGE_TYPE,
+          source: sourceId,
+          target: targetNodeId,
+          routing: 'orthogonal',
+          routingMode: 'auto',
+          ...arrows,
+          data: {
+            label: catalog.typeName(dependency.dependencyTypeId),
+            flowTipe,
+            labelPosition: style.labelPosition,
+            parallelIndex: style.parallelIndex,
+            parallelCount: 1,
+            dependencyId,
+            dependencyTypeId: dependency.dependencyTypeId,
+            dependencyScope: dependency.dependencyScope ?? null,
+            criticality: dependency.criticality ?? null,
+            description: dependency.description ?? null,
+            status: 'persisted',
+          },
+        });
+        edgeMeta.set(edgeId, {
+          edgeId,
+          dependencyId,
+          originComponentId: originId,
+          targetComponentId: targetId,
+          dependencyTypeId: Number(dependency.dependencyTypeId),
+        });
+      }
+    }
+
+    if (this.session.isStale(generation) || edgesToAdd.length === 0) return;
+
+    for (const edge of edgesToAdd) {
+      const meta = edgeMeta.get(edge.id);
+      if (!meta || this.session.hasEdge(meta.dependencyId)) continue;
+      this.session.registerEdge(meta);
+    }
+
+    await this.modelService.addEdges(edgesToAdd);
+    await ensureEdgesFloatingAuto(
+      this.modelService,
+      edgesToAdd.map((edge) => edge.id),
+    );
+    await refreshParallelEdgeStyles(
+      this.modelService,
+      edgesToAdd.map((edge) => edge.id),
+    );
   }
 
   private emitOutcomeToast(outcome: NeighborhoodNotifyOutcome): void {
@@ -279,14 +404,15 @@ export class EditorNeighborhoodLoader {
         type: EDITOR_EDGE_TYPE,
         source: sourceId,
         target: targetNodeId,
-        sourcePort: style.sourcePort,
-        targetPort: style.targetPort,
         routing: 'orthogonal',
+        routingMode: 'auto',
         ...arrows,
         data: {
           label: catalog.typeName(dependency.dependencyTypeId),
           flowTipe,
           labelPosition: style.labelPosition,
+          parallelIndex: style.parallelIndex,
+          parallelCount: 1,
           dependencyId,
           dependencyTypeId: dependency.dependencyTypeId,
           dependencyScope: dependency.dependencyScope ?? null,
@@ -320,6 +446,12 @@ export class EditorNeighborhoodLoader {
     for (const node of nodesToAdd) {
       if (!this.session.hasComponent(node.data.componentId)) {
         this.session.registerNode(node.data.componentId, node.id);
+        const catalogRow = catalog.getById(node.data.componentId);
+        const groupId = catalogRow?.groupId;
+        this.session.setPersistedGroupId(
+          node.data.componentId,
+          groupId != null && Number.isFinite(groupId) ? Number(groupId) : null,
+        );
       }
     }
     for (const edge of edgesToAdd) {
@@ -354,6 +486,14 @@ export class EditorNeighborhoodLoader {
       });
       if (liveEdges.length > 0) {
         await this.modelService.addEdges(liveEdges);
+        await ensureEdgesFloatingAuto(
+          this.modelService,
+          liveEdges.map((edge) => edge.id),
+        );
+        await refreshParallelEdgeStyles(
+          this.modelService,
+          liveEdges.map((edge) => edge.id),
+        );
       }
     }
     if (this.session.isStale(generation) || !this.session.hasComponent(anchorComponentId)) {
@@ -439,31 +579,31 @@ export class EditorNeighborhoodLoader {
     if (!row) return null;
 
     const name = String(row.name ?? '').trim() || 'Sin nombre';
-    const componentType = String(row.componentType ?? '')
-      .trim()
-      .toUpperCase() as EditorNodeData['componentType'];
-    if (!(componentType in EDITOR_COMPONENT_TYPE_LABELS)) return null;
-    const typeLabel = editorTypeLabel(componentType);
+    const rawType = String(row.componentType ?? '').trim().toUpperCase();
+    if (!(rawType in EDITOR_COMPONENT_TYPE_LABELS)) return null;
+    const catalogType = rawType as keyof typeof EDITOR_COMPONENT_TYPE_LABELS;
+    const componentType = toDiagramComponentType(catalogType);
+    const typeLabel = editorTypeLabel(catalogType);
     const acronym = editorDisplayAcronym(name, row.acronym);
-    const icon = editorTypeIcon(componentType);
+    const icon = editorTypeIcon(catalogType);
 
+    const size = editorNodeSizeForType(componentType);
     return {
       id: editorNodeId(componentId),
       type: EDITOR_NODE_TYPE,
       position: { x: 0, y: 0 },
-      size: { width: EDITOR_NODE_SIZE.width, height: EDITOR_NODE_SIZE.height },
+      size: { width: size.width, height: size.height },
       autoSize: false,
       resizable: false,
       rotatable: false,
-      data: {
-        label: name,
+      data: buildEditorNodeData({
         componentId,
         name,
         typeLabel,
         componentType,
         acronym,
         icon,
-      },
+      }),
     };
   }
 
@@ -475,6 +615,22 @@ export class EditorNeighborhoodLoader {
       this.session.getNodeId(componentId)
       ?? pending.find((node) => node.data.componentId === componentId)?.id
     );
+  }
+
+  private async syncNodeExpandVisual(componentId: number): Promise<void> {
+    const nodeId = this.session.getNodeId(componentId);
+    if (!nodeId) return;
+    const node = this.modelService.getNodeById(nodeId);
+    if (!node?.data || typeof node.data !== 'object') return;
+    const status = this.session.getNeighborhoodStatus(componentId);
+    await this.modelService.updateNode(nodeId, {
+      data: {
+        ...(node.data as EditorNodeData),
+        expandLoading: status === 'loading',
+        expandError: status === 'error',
+        hasMore: true,
+      },
+    });
   }
 
   private resolveError(error: unknown): string {

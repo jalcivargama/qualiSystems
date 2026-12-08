@@ -30,6 +30,23 @@
         styleClass="poc-scenario-select"
       />
     </div>
+    @if (scenario() === 'parallels') {
+      <div class="poc-toolbar__scenario">
+        <label class="poc-scenario-label" for="poc-direction">Orientación</label>
+        <p-select
+          inputId="poc-direction"
+          size="small"
+          [options]="directionOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="layoutDirection()"
+          [disabled]="layoutBusy()"
+          (ngModelChange)="onDirectionChange($event)"
+          appendTo="body"
+          styleClass="poc-scenario-select"
+        />
+      </div>
+    }
   </app-diagram-viewport-toolbar>
 
   <div class="poc-canvas-wrap" [class.poc-canvas-wrap--ready]="ready()">

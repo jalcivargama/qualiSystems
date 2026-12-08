@@ -1,4 +1,18 @@
 import type { ComponentType } from '../../../modules/catalogo-principal/components/componentes/models/component.model';
+import type { DiagramComponentType } from '../../../shared/diagram/models/diagram.models';
+
+/** Mapea tipos de catálogo a simbología geométrica compartida. */
+export function toDiagramComponentType(type: ComponentType | string): DiagramComponentType {
+  switch (type) {
+    case 'SYSTEM':
+    case 'API':
+    case 'DATABASE':
+    case 'INFRASTRUCTURE':
+      return type;
+    default:
+      return 'GENERIC';
+  }
+}
 
 export const EDITOR_COMPONENT_TYPE_OPTIONS: { value: ComponentType | ''; label: string }[] = [
   { value: '', label: 'Todos los tipos' },

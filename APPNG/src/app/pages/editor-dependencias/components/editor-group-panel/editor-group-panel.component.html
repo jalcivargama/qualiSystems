@@ -1,0 +1,70 @@
+<aside class="editor-props" aria-label="Detalles del grupo">
+  <div class="editor-props-head">
+    <div class="editor-group-panel-title-row">
+      <div>
+        <h2>{{ context().name }}</h2>
+        <p>{{ countLabel() }}</p>
+      </div>
+      <button
+        type="button"
+        pButton
+        severity="danger"
+        [outlined]="true"
+        size="small"
+        class="editor-group-panel-delete"
+        [disabled]="deleting()"
+        [loading]="deleting()"
+        pTooltip="Eliminar grupo"
+        tooltipPosition="left"
+        aria-label="Eliminar grupo"
+        (click)="onRemove()"
+      >
+        <svg
+          pButtonIcon
+          viewBox="0 0 16 16"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5.5 6.2v6.2a.8.8 0 0 0 .8.8h3.4a.8.8 0 0 0 .8-.8V6.2" />
+          <path d="M4 5.5h8" />
+          <path d="M6.6 5.5V4.4a.8.8 0 0 1 .8-.8h1.2a.8.8 0 0 1 .8.8v1.1" />
+          <path d="M7.2 7.6v3.2M8.8 7.6v3.2" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="editor-props-body">
+    @if (loadingMembers()) {
+      <p class="editor-group-panel-status">Cargando componentes…</p>
+    } @else if (context().members.length === 0) {
+      <p class="editor-group-panel-status">Este grupo no tiene componentes asignados.</p>
+    } @else {
+      <ul class="editor-group-panel-list" role="list">
+        @for (member of context().members; track member.componentId) {
+          <li class="editor-group-panel-item">
+            <span class="editor-group-panel-icon" [attr.data-type]="member.componentType" aria-hidden="true">
+              <app-nav-icon [name]="member.icon" />
+            </span>
+            <span class="editor-group-panel-copy">
+              <strong>{{ member.name }}</strong>
+              <span>
+                {{ member.typeLabel }}
+                @if (member.acronym) {
+                  <span aria-hidden="true">·</span>
+                  <span>{{ member.acronym }}</span>
+                }
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</aside>

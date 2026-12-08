@@ -75,6 +75,11 @@ export class ShellComponent {
       icon: 'components',
       items: [
         { label: 'Componentes', route: '/catalogos/catalog_component', icon: 'components' },
+        {
+          label: 'Grupos de componentes',
+          route: '/catalogos/component-groups',
+          icon: 'component-groups',
+        },
         { label: 'Sistemas', route: '/catalogos/system_detail', icon: 'systems' },
         { label: 'APIs', route: '/catalogos/api_detail', icon: 'apis' },
         { label: 'Bases de datos', route: '/catalogos/database_detail', icon: 'databases' },

@@ -1,0 +1,89 @@
+<ng-diagram-node-resize-adornment [defaultResizable]="!collapsed()">
+  <div
+    class="arch-group"
+    [class.arch-group--collapsed]="collapsed()"
+    [class.arch-group--selected]="node().selected"
+    [class.arch-group--primary]="isPrimary()"
+    ngDiagramNodeSelected
+    [node]="node()"
+    ngDiagramGroupHighlighted
+  >
+    <div class="arch-group-header">
+      <button
+        type="button"
+        class="arch-group-toggle"
+        data-no-drag
+        data-no-pan
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="collapsed() ? 'Expandir grupo' : 'Colapsar grupo'"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="toggleCollapse($event)"
+      >
+        <svg
+          class="arch-group-toggle-icon"
+          [class.arch-group-toggle-icon--expanded]="!collapsed()"
+          viewBox="0 0 16 16"
+          width="14"
+          height="14"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 3.5 10.5 8 6 12.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <div class="arch-group-title" [title]="title()">{{ title() }}</div>
+
+      <span class="arch-group-count" [attr.aria-label]="count() + ' componentes'">
+        {{ count() }}
+      </span>
+
+      @if (hasMore()) {
+        <button
+          type="button"
+          class="arch-group-load-more"
+          data-no-drag
+          data-no-pan
+          [disabled]="loading()"
+          aria-label="Cargar más dependencias"
+          pTooltip="Cargar más dependencias"
+          tooltipPosition="top"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="loadMore($event)"
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            @if (loading()) {
+              <path
+                d="M8 2.8a5.2 5.2 0 1 0 5.2 5.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            } @else {
+              <path
+                d="M3.2 8h9.6M8 3.2v9.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            }
+          </svg>
+        </button>
+      }
+    </div>
+
+    <!-- Puertos invisibles: solo re-ruteo visual al colapsar. -->
+    <ng-diagram-port id="port-top" side="top" type="both" />
+    <ng-diagram-port id="port-right" side="right" type="both" />
+    <ng-diagram-port id="port-bottom" side="bottom" type="both" />
+    <ng-diagram-port id="port-left" side="left" type="both" />
+  </div>
+</ng-diagram-node-resize-adornment>

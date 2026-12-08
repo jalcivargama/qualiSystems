@@ -1,133 +1,64 @@
-import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
-import { vi } from 'vitest';
-import { routes } from '../../app.routes';
-import { ShellComponent } from '../../layout/shell.component';
-import { AuthService } from '../login/auth.service';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of, Subject } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastService } from '../../core/toast.service';
+import { ComponentGroupsService } from '../../modules/catalogo-principal/components/component-groups/component-groups.service';
 import { DependencyExplorerApiService } from '../explorador-dependencias/dependency-explorer-api.service';
-import { ExploradorDependenciasComponent } from '../explorador-dependencias/explorador-dependencias.component';
-import type { ArchitectureGraphResponse } from '../explorador-dependencias/models/architecture-graph-response.model';
-import type { DependencyExplorerOption } from '../explorador-dependencias/models/dependency-explorer-option.model';
-import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
 import { DiagramaArquitecturaComponent } from './diagrama-arquitectura.component';
+import type { ArchitectureGraphInitialResponse } from './models/architecture-diagram.models';
+import { ArchitectureDiagramApiService } from './services/architecture-diagram-api.service';
 
 describe('DiagramaArquitecturaComponent', () => {
-  const option = (
-    id: number,
-    componentType: ComponentType,
-    name = `Componente ${id}`,
-  ): DependencyExplorerOption => ({
-    componentId: id,
-    componentType,
-    componentTypeLabel: componentType,
-    name,
-    acronym: `C${id}`,
-    isActive: 'Y',
-  });
-
-  const graphResponse: ArchitectureGraphResponse = {
-    rootComponentId: 1,
-    components: [
+  const graphResponse: ArchitectureGraphInitialResponse = {
+    rootType: 'COMPONENT',
+    rootId: 1,
+    primaryGroupId: null,
+    selectedComponentId: 1,
+    groups: [],
+    nodes: [
       {
         componentId: 1,
-        componentType: 'SYSTEM',
-        componentTypeLabel: 'Sistema',
-        name: 'Componente 1',
-        acronym: 'C1',
-        isActive: 'Y',
-        resourceType: 'I',
-      },
-      {
-        componentId: 2,
-        componentType: 'DATABASE',
-        componentTypeLabel: 'Base de datos',
-        name: 'Componente 2',
-        acronym: 'C2',
-        isActive: 'Y',
-        resourceType: 'I',
-      },
-      {
-        componentId: 3,
         componentType: 'API',
         componentTypeLabel: 'API',
-        name: 'Componente 3',
-        acronym: 'C3',
+        name: 'API Raíz',
+        acronym: 'ROOT',
         isActive: 'Y',
-        resourceType: 'I',
-      },
-      {
-        componentId: 4,
-        componentType: 'INFRASTRUCTURE',
-        componentTypeLabel: 'Infraestructura',
-        name: 'Componente 4',
-        acronym: 'C4',
-        isActive: 'Y',
-        resourceType: 'I',
-      },
-      {
-        componentId: 5,
-        componentType: 'EXTERNAL_SERVICE',
-        componentTypeLabel: 'Servicio externo',
-        name: 'Componente 5',
-        acronym: 'C5',
-        isActive: 'Y',
-        resourceType: 'E',
+        resourceType: null,
+        groupId: null,
+        hasMore: false,
       },
     ],
-    dependencies: [
-      {
-        dependencyId: 1,
-        originComponentId: 1,
-        targetComponentId: 2,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-      {
-        dependencyId: 2,
-        originComponentId: 1,
-        targetComponentId: 3,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-      {
-        dependencyId: 3,
-        originComponentId: 1,
-        targetComponentId: 4,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-      {
-        dependencyId: 4,
-        originComponentId: 1,
-        targetComponentId: 5,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-      {
-        dependencyId: 5,
-        originComponentId: 2,
-        targetComponentId: 3,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-      {
-        dependencyId: 6,
-        originComponentId: 3,
-        targetComponentId: 1,
-        flowTipe: 'O',
-        dependencyType: { dependencyTypeId: 1, typeCode: 'REST_API', typeName: 'API REST' },
-      },
-    ],
+    edges: [],
+    hasMore: false,
+    frontierComponentIds: [],
   };
 
-  const getComponent = vi.fn();
+  const getGroupGraph = vi.fn(() => of(graphResponse));
   const getComponentGraph = vi.fn(() => of(graphResponse));
+  const expandGraph = vi.fn(() =>
+    of({
+      rootType: 'COMPONENT' as const,
+      rootId: 1,
+      primaryGroupId: null,
+      addedGroups: [],
+      addedNodes: [],
+      addedEdges: [],
+      updatedGroups: [],
+      updatedNodes: [],
+      hasMore: false,
+      frontierComponentIds: [],
+    }),
+  );
 
-  beforeEach(() => {
-    getComponent.mockClear();
-    getComponentGraph.mockClear();
+  beforeEach(async () => {
+    getGroupGraph.mockReset();
+    getComponentGraph.mockReset();
+    expandGraph.mockReset();
+    getGroupGraph.mockImplementation(() => of(graphResponse));
+    getComponentGraph.mockImplementation(() => of(graphResponse));
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -136,71 +67,110 @@ describe('DiagramaArquitecturaComponent', () => {
         disconnect(): void {}
       },
     );
-    TestBed.configureTestingModule({
-      imports: [DiagramaArquitecturaComponent, ShellComponent],
+
+    await TestBed.configureTestingModule({
+      imports: [DiagramaArquitecturaComponent],
       providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: {} },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of({
+              get: () => null,
+            }),
+          },
+        },
+        {
+          provide: ToastService,
+          useValue: {
+            error: vi.fn(),
+            success: vi.fn(),
+            info: vi.fn(),
+          },
+        },
         {
           provide: DependencyExplorerApiService,
           useValue: {
             getComponents: () =>
               of([
-                option(1, 'SYSTEM'),
-                option(2, 'DATABASE'),
-                option(3, 'API'),
-                option(4, 'INFRASTRUCTURE'),
-                option(5, 'EXTERNAL_SERVICE'),
+                {
+                  componentId: 1,
+                  componentType: 'API',
+                  componentTypeLabel: 'API',
+                  name: 'API Raíz',
+                  acronym: 'ROOT',
+                  isActive: 'Y',
+                },
               ]),
-            getComponent,
+          },
+        },
+        {
+          provide: ComponentGroupsService,
+          useValue: {
+            getGroups: () => of([{ id: 7, name: 'Grupo Demo' }]),
+          },
+        },
+        {
+          provide: ArchitectureDiagramApiService,
+          useValue: {
+            getGroupGraph,
             getComponentGraph,
+            expandGraph,
           },
         },
       ],
-    });
+    }).compileComponents();
   });
 
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('registers the architecture diagram route in the Inicio menu', () => {
-    const shell = TestBed.createComponent(ShellComponent).componentInstance;
-    expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items).toContainEqual({
-      label: 'Diagrama de Arquitectura',
-      route: '/diagrama-arquitectura',
-      icon: 'architecture-diagram',
-    });
-    const shellRoute = routes.find((route) => route.component === ShellComponent);
-    expect(
-      shellRoute?.children?.find((route) => route.path === 'diagrama-arquitectura')?.component,
-    ).toBe(DiagramaArquitecturaComponent);
-  });
-
-  it('loads architecture from consolidated /graph without BFS or explorer host', async () => {
+  function createFixture(): ComponentFixture<DiagramaArquitecturaComponent> {
     const fixture = TestBed.createComponent(DiagramaArquitecturaComponent);
     fixture.detectChanges();
+    return fixture;
+  }
+
+  it('carga catálogo con grupos priorizados sobre componentes', async () => {
+    const fixture = createFixture();
     await fixture.whenStable();
-    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.groups().length).toBe(1);
+    expect(component.components().length).toBe(1);
+    expect(component.selectorOptions()[0]?.priority).toBe(0);
+    expect(component.selectorOptions()[0]?.icon).toBe('component-groups');
+  });
 
-    expect(fixture.debugElement.query(By.directive(ExploradorDependenciasComponent))).toBeNull();
-
-    const host: HTMLElement = fixture.nativeElement;
-    expect(host.querySelector('h1')?.textContent).toBe('Diagrama de Arquitectura');
-    expect(host.querySelector('.diagram-print-button')).toBeNull();
-
-    const diagram = fixture.componentInstance;
-    await diagram.onComponentSelected('1');
-    fixture.detectChanges();
+  it('consulta grafo por componente con architecture API', async () => {
+    const fixture = createFixture();
     await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(getComponent).not.toHaveBeenCalled();
-    expect(getComponentGraph).toHaveBeenCalledTimes(1);
+    await fixture.componentInstance.onRootSelected('c:1');
     expect(getComponentGraph).toHaveBeenCalledWith(1);
-    expect(diagram.nodeCount()).toBe(5);
-    expect(diagram.edgeCount()).toBe(6);
-    expect(diagram.viewState()).toBe('layout');
-    expect(host.querySelector('ng-diagram')).not.toBeNull();
-    expect(host.querySelector('app-diagram-viewport-toolbar')).not.toBeNull();
-    expect(host.textContent).toContain('Construyendo diagrama');
+    expect(getGroupGraph).not.toHaveBeenCalled();
+  });
+
+  it('consulta grafo por grupo con architecture API', async () => {
+    const fixture = createFixture();
+    await fixture.whenStable();
+    await fixture.componentInstance.onRootSelected('g:7');
+    expect(getGroupGraph).toHaveBeenCalledWith(7);
+  });
+
+  it('descarta respuestas obsoletas al cambiar de selección', async () => {
+    const first$ = new Subject<ArchitectureGraphInitialResponse>();
+    getComponentGraph
+      .mockImplementationOnce(() => first$.asObservable())
+      .mockImplementationOnce(() => of(graphResponse));
+
+    const fixture = createFixture();
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+
+    const first = component.onRootSelected('c:1');
+    await component.onRootSelected('c:1');
+    first$.next(graphResponse);
+    first$.complete();
+    await first;
+
+    expect(getComponentGraph).toHaveBeenCalledTimes(2);
+    expect(component.viewState()).not.toBe('error');
   });
 });

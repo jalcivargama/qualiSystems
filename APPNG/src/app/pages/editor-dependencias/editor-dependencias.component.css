@@ -37,24 +37,80 @@
   overflow: hidden;
 }
 
+.editor-catalog-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editor-catalog-section--components {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.editor-catalog-body--groups {
+  flex: none;
+  max-height: 220px;
+}
+
+.editor-catalog-state-slot {
+  padding: 4px 2px;
+}
+
+.editor-catalog-item--new-group .editor-catalog-name {
+  color: var(--brand-primary);
+}
+
+.editor-catalog-icon--group {
+  background: var(--brand-primary-soft);
+  border-color: color-mix(in srgb, var(--brand-primary) 35%, var(--line));
+  color: var(--brand-primary-dark);
+}
+
+.editor-group-preview {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 180px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f7f5f9;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.editor-canvas {
+  --ngd-group-border-color: var(--line);
+  --ngd-group-border-color-hover: var(--brand-primary);
+  --ngd-group-border-color-highlight: var(--brand-primary);
+  --ngd-group-box-shadow-color-highlight: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  --ngd-group-border-radius: 8px;
+  --ngd-group-highlight-size: 2px;
+}
+
 .editor-catalog-head {
   flex: none;
-  padding: 12px 12px 8px;
+  padding: 12px 12px 10px;
   border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--brand-primary-soft) 35%, #fff);
 }
 
 .editor-catalog-head h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
+  text-transform: none;
 }
 
 .editor-catalog-head p {
   margin: 4px 0 0;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--text-muted);
 }
 
@@ -321,14 +377,35 @@
   position: absolute;
   top: 8px;
   right: 8px;
+  left: 8px;
   z-index: 3;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px 4px 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: color-mix(in srgb, #fff 92%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, #fff 94%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
+  pointer-events: auto;
+}
+
+.editor-canvas-toolbar__orientation {
+  flex: none;
+  min-width: 128px;
+}
+
+.editor-viewport-toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .editor-viewport-toolbar .diagram-toolbar {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
 }
 
 .editor-canvas-count {

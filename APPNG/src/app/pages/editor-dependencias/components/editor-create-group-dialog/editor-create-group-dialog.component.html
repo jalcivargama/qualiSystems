@@ -1,0 +1,55 @@
+<p-dialog
+  [header]="'Nuevo grupo'"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [dismissableMask]="!saving()"
+  [style]="{ width: '420px' }"
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+>
+  <div class="create-group-body">
+    <div class="catalog-field">
+      <label for="editor-create-group-name">Nombre del grupo <abbr title="obligatorio">*</abbr></label>
+      <input
+        pInputText
+        pSize="small"
+        fluid
+        id="editor-create-group-name"
+        name="groupName"
+        type="text"
+        autocomplete="off"
+        [maxlength]="maxLength"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+        [disabled]="saving()"
+        placeholder="Ej. QColisión"
+      />
+      <span class="create-group-hint">Máximo {{ maxLength }} caracteres.</span>
+    </div>
+
+    @if (error()) {
+      <p class="create-group-error" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <ng-template #footer>
+    <div class="create-group-footer">
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="saving()"
+        (onClick)="onCancel()"
+      />
+      <p-button
+        label="Crear grupo"
+        [loading]="saving()"
+        [disabled]="!canSubmit()"
+        (onClick)="onSubmit()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

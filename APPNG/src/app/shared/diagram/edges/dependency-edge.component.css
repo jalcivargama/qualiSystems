@@ -2,7 +2,12 @@
   display: contents;
 }
 
-.editor-edge-label {
+ng-diagram-base-edge.selected {
+  --edge-stroke: var(--brand-primary);
+  --edge-stroke-width: 2;
+}
+
+.diagram-edge-label {
   display: inline-block;
   padding: 2px 6px;
   border: 1px solid var(--line);
@@ -17,20 +22,11 @@
   box-shadow: 0 0 0 2px #ffffff;
 }
 
-.editor-edge-label--selected {
+.diagram-edge-label--selected,
+.diagram-edge-label--draft {
   border-color: color-mix(in srgb, var(--brand-primary) 55%, var(--line));
   background: var(--brand-primary-soft);
   color: var(--brand-primary-dark);
   font-weight: 700;
-}
-
-.editor-edge-label--draft {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--brand-primary) 50%, var(--line));
-  background: var(--brand-primary-soft);
-  color: var(--brand-primary-dark);
-}
-
-.editor-edge-label--saving {
-  opacity: 0.85;
+  box-shadow: 0 0 0 2px var(--brand-primary-soft);
 }

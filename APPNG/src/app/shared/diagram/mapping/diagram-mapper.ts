@@ -52,6 +52,7 @@ function mapNode(
       external: input.external === true,
       ...(input.isRoot ? { isRoot: true } : {}),
       ...(input.tooltipLines?.length ? { tooltipLines: [...input.tooltipLines] } : {}),
+      ...(input.hasMore ? { hasMore: true } : {}),
     },
   };
 }
@@ -88,6 +89,9 @@ function mapEdge(
       label: input.label,
       flowTipe,
       labelPosition,
+      ...(input.description != null && input.description !== ''
+        ? { description: input.description }
+        : {}),
     },
     ...arrowheadsForFlowTipe(flowTipe),
   };

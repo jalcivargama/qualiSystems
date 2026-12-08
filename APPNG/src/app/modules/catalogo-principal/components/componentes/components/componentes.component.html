@@ -148,7 +148,8 @@
           [options]="componentTypeOptions"
           optionLabel="label"
           optionValue="value"
-          [(ngModel)]="form.componentType"
+          [ngModel]="form.componentType"
+          (ngModelChange)="onComponentTypeChange($event)"
           name="componentType"
           appendTo="body"
         />
@@ -167,17 +168,36 @@
       </div>
       <div class="catalog-field">
         <label for="field-name">Nombre <abbr title="obligatorio">*</abbr></label>
-        <input
-          pInputText pSize="small" fluid
-          id="field-name"
-          name="name"
-          type="text"
-          [(ngModel)]="form.name"
-          required
-          maxlength="200"
-          placeholder="Ingresa nombre"
-          autocomplete="off"
-        />
+        @if (form.componentType === 'DATABASE') {
+          <div class="catalog-name-compose" role="group" aria-label="Nombre de base de datos">
+            <span class="catalog-name-compose-affix" aria-hidden="true">{{ databaseNamePrefix }}</span>
+            <input
+              pInputText pSize="small"
+              id="field-name"
+              name="name"
+              type="text"
+              [ngModel]="form.name"
+              (ngModelChange)="onDatabaseNameChange($event)"
+              required
+              [maxlength]="databaseNameCoreMaxLength"
+              placeholder="Nombre central"
+              autocomplete="off"
+            />
+            <span class="catalog-name-compose-affix is-suffix" aria-hidden="true">{{ databaseNameSuffix }}</span>
+          </div>
+        } @else {
+          <input
+            pInputText pSize="small" fluid
+            id="field-name"
+            name="name"
+            type="text"
+            [(ngModel)]="form.name"
+            required
+            maxlength="200"
+            placeholder="Ingresa nombre"
+            autocomplete="off"
+          />
+        }
       </div>
       <div class="catalog-field">
         <label for="field-acronym">Acrónimo</label>
