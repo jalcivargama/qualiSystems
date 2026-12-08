@@ -26,6 +26,14 @@ import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
 import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
 import { NuevoComponenteForm } from '../nuevo-componente-modal/nuevo-componente-modal.models';
+import {
+  DATABASE_COMPONENT_NAME_MAX_LENGTH,
+  DATABASE_NAME_CORE_MAX_LENGTH,
+  DATABASE_NAME_PREFIX,
+  DATABASE_NAME_SUFFIX,
+  buildDatabaseComponentName,
+  stripDatabaseNameAffixes,
+} from '../database-component-name';
 
 type ComponentRow = CatalogComponent & { _rowId: string };
 
@@ -81,6 +89,9 @@ export class ComponentesComponent implements OnInit {
 
   readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
   readonly resourceTypeSelectOptions = TIPOS_RECURSOS_OPTIONS;
+  readonly databaseNamePrefix = DATABASE_NAME_PREFIX;
+  readonly databaseNameSuffix = DATABASE_NAME_SUFFIX;
+  readonly databaseNameCoreMaxLength = DATABASE_NAME_CORE_MAX_LENGTH;
 
   private readonly componentTypeLabels = Object.fromEntries(
     this.componentTypeOptions.map((option) => [option.value, option.label]),
@@ -178,9 +189,14 @@ export class ComponentesComponent implements OnInit {
   openEdit(row: ComponentRow): void {
     this.isEditing.set(true);
     this.editingComponentId.set(row.componentId ?? null);
+    const componentType = row.componentType;
+    const rawName = row.name ?? '';
     this.form = {
-      componentType: row.componentType,
-      name: row.name ?? '',
+      componentType,
+      name:
+        componentType === 'DATABASE'
+          ? stripDatabaseNameAffixes(rawName)
+          : rawName,
       acronym: row.acronym ?? '',
       resourceType: row.resourceType ?? '',
       description: row.description ?? '',
@@ -188,6 +204,18 @@ export class ComponentesComponent implements OnInit {
     };
     this.formError.set('');
     this.modalOpen.set(true);
+  }
+
+  onComponentTypeChange(type: ComponentType): void {
+    const previousType = this.form.componentType;
+    if (previousType !== 'DATABASE' && type === 'DATABASE') {
+      this.form.name = stripDatabaseNameAffixes(this.form.name);
+    }
+    this.form.componentType = type;
+  }
+
+  onDatabaseNameChange(value: string): void {
+    this.form.name = stripDatabaseNameAffixes(value);
   }
 
   onDialogVisible(open: boolean): void {
@@ -218,7 +246,7 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    const label = this.form.name.trim() || id;
+    const label = this.resolvePayloadName() || String(id);
     this.confirmation.confirm({
       header: 'Eliminar componente',
       message: `¿Eliminar el componente "${label}"?`,
@@ -249,13 +277,13 @@ export class ComponentesComponent implements OnInit {
   save(): void {
     if (this.saving() || this.deleting()) return;
 
-    const name = this.form.name.trim();
+    const name = this.resolvePayloadName();
     if (!this.form.componentType || !name || !this.form.isActive) {
       this.formError.set('Completa los campos obligatorios.');
       return;
     }
 
-    if (name.length > 200) {
+    if (name.length > DATABASE_COMPONENT_NAME_MAX_LENGTH) {
       this.formError.set('El nombre no puede superar 200 caracteres.');
       return;
     }
@@ -324,6 +352,15 @@ export class ComponentesComponent implements OnInit {
         this.toastService.error(this.resolveErrorMessage(error, 'create'));
       },
     });
+  }
+
+  private resolvePayloadName(): string {
+    const raw = this.form.name.trim();
+    if (!raw) return '';
+    if (this.form.componentType === 'DATABASE') {
+      return buildDatabaseComponentName(raw);
+    }
+    return raw;
   }
 
   private loadComponents(): void {

@@ -49,6 +49,14 @@ import {
   PROTOCOL_OPTIONS,
   SYSTEM_STATUS_OPTIONS,
 } from './nuevo-componente-modal.models';
+import {
+  DATABASE_COMPONENT_NAME_MAX_LENGTH,
+  DATABASE_NAME_CORE_MAX_LENGTH,
+  DATABASE_NAME_PREFIX,
+  DATABASE_NAME_SUFFIX,
+  buildDatabaseComponentName,
+  stripDatabaseNameAffixes,
+} from '../database-component-name';
 
 @Component({
   selector: 'app-nuevo-componente-modal',
@@ -101,6 +109,9 @@ export class NuevoComponenteModalComponent implements OnInit {
   readonly deploymentEnvironments = DEPLOYMENT_ENVIRONMENTS;
   readonly resourceTypeOptions = TIPOS_RECURSOS_OPTIONS;
   readonly authenticationMethodOptions = TIPOS_AUTENTIFICACION_OPTIONS;
+  readonly databaseNamePrefix = DATABASE_NAME_PREFIX;
+  readonly databaseNameSuffix = DATABASE_NAME_SUFFIX;
+  readonly databaseNameCoreMaxLength = DATABASE_NAME_CORE_MAX_LENGTH;
   readonly maxComponents = MAX_NUEVO_COMPONENTES;
   readonly transformToLowerCase = transformInputToLowerCase;
   readonly transformPasteToLower = transformPasteToLowerCase;
@@ -227,7 +238,13 @@ export class NuevoComponenteModalComponent implements OnInit {
     value: string,
   ): void {
     this.drafts.update((list) =>
-      list.map((draft) => (draft.id === draftId ? { ...draft, [field]: value } : draft)),
+      list.map((draft) => {
+        if (draft.id !== draftId) return draft;
+        if (field === 'name' && draft.kind === 'DATABASE') {
+          return { ...draft, name: stripDatabaseNameAffixes(value) };
+        }
+        return { ...draft, [field]: value };
+      }),
     );
   }
 
@@ -422,8 +439,11 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   private validateDraft(draft: NuevoComponenteDraft): string | null {
-    const name = draft.name.trim();
+    const name = this.resolveDraftName(draft);
     if (!name) return 'El nombre es obligatorio.';
+    if (name.length > DATABASE_COMPONENT_NAME_MAX_LENGTH) {
+      return 'El nombre no puede superar 200 caracteres.';
+    }
     if (!draft.isActive) return 'Selecciona si el componente está activo.';
 
     if (draft.kind === 'SYSTEM') {
@@ -490,7 +510,7 @@ export class NuevoComponenteModalComponent implements OnInit {
     const { id: _id, ...rest } = draft;
     return {
       ...structuredClone(rest),
-      name: draft.name.trim(),
+      name: this.resolveDraftName(draft),
       acronym: draft.acronym.trim(),
       resourceType: draft.resourceType.trim(),
       description: draft.description.trim(),
@@ -498,6 +518,15 @@ export class NuevoComponenteModalComponent implements OnInit {
       responsibleRoleId: draft.kind === 'SYSTEM' ? draft.responsibleRoleId : null,
       technologyIds: [...draft.technologyIds],
     };
+  }
+
+  private resolveDraftName(draft: NuevoComponenteDraft): string {
+    const raw = draft.name.trim();
+    if (!raw) return '';
+    if (draft.kind === 'DATABASE') {
+      return buildDatabaseComponentName(raw);
+    }
+    return raw;
   }
 
   private saveOne(payload: NuevoComponenteForm): Observable<NuevoComponenteForm> {

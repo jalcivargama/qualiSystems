@@ -47,18 +47,41 @@
           <div class="catalog-form">
             <div class="catalog-field">
               <label [attr.for]="'nc-name-' + draft.id">Nombre <abbr title="obligatorio">*</abbr></label>
-              <input
-                pInputText pSize="small" fluid
-                [id]="'nc-name-' + draft.id"
-                [name]="'name-' + draft.id"
-                type="text"
-                [ngModel]="draft.name"
-                (ngModelChange)="patchCommonField(draft.id, 'name', $event)"
-                required
-                maxlength="200"
-                placeholder="Ingresa nombre"
-                autocomplete="off"
-              />
+              @if (draft.kind === 'DATABASE') {
+                <div
+                  class="catalog-name-compose"
+                  role="group"
+                  [attr.aria-label]="'Nombre de base de datos ' + draft.id"
+                >
+                  <span class="catalog-name-compose-affix" aria-hidden="true">{{ databaseNamePrefix }}</span>
+                  <input
+                    pInputText pSize="small"
+                    [id]="'nc-name-' + draft.id"
+                    [name]="'name-' + draft.id"
+                    type="text"
+                    [ngModel]="draft.name"
+                    (ngModelChange)="patchCommonField(draft.id, 'name', $event)"
+                    required
+                    [maxlength]="databaseNameCoreMaxLength"
+                    placeholder="Nombre central"
+                    autocomplete="off"
+                  />
+                  <span class="catalog-name-compose-affix is-suffix" aria-hidden="true">{{ databaseNameSuffix }}</span>
+                </div>
+              } @else {
+                <input
+                  pInputText pSize="small" fluid
+                  [id]="'nc-name-' + draft.id"
+                  [name]="'name-' + draft.id"
+                  type="text"
+                  [ngModel]="draft.name"
+                  (ngModelChange)="patchCommonField(draft.id, 'name', $event)"
+                  required
+                  maxlength="200"
+                  placeholder="Ingresa nombre"
+                  autocomplete="off"
+                />
+              }
             </div>
 
             <div class="catalog-field">
@@ -417,7 +440,7 @@
                   />
                 </div>
                 <div class="catalog-field">
-                  <label [attr.for]="'nc-db-instance-' + draft.id">Instancia</label>
+                  <label [attr.for]="'nc-db-instance-' + draft.id">Instancia/Host</label>
                   <input
                     pInputText pSize="small" fluid
                     [id]="'nc-db-instance-' + draft.id"
@@ -433,7 +456,7 @@
                   />
                 </div>
                 <div class="catalog-field">
-                  <label [attr.for]="'nc-db-schema-' + draft.id">Esquema</label>
+                  <label [attr.for]="'nc-db-schema-' + draft.id">Esquema/Servicio</label>
                   <input
                     pInputText pSize="small" fluid
                     [id]="'nc-db-schema-' + draft.id"
