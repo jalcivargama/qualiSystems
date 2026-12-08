@@ -7,7 +7,7 @@ import type {
   DiagramNodeInput,
 } from '../../shared/diagram/models/diagram.models';
 
-export type PocScenario = 'normal' | 'complex';
+export type PocScenario = 'normal' | 'complex' | 'parallels';
 
 export interface PocScenarioOption {
   label: string;
@@ -17,6 +17,7 @@ export interface PocScenarioOption {
 export const POC_SCENARIO_OPTIONS: PocScenarioOption[] = [
   { label: 'Grafo normal', value: 'normal' },
   { label: 'Grafo complejo', value: 'complex' },
+  { label: 'Relaciones paralelas', value: 'parallels' },
 ];
 
 /** Id visual y de negocio de la raíz del grafo de prueba. */
@@ -91,6 +92,58 @@ const COMPLEX_EDGES: DiagramEdgeInput[] = [
 ];
 
 /**
+ * Fixture de validación Fase 1: paralelas mismo sentido, sentidos opuestos,
+ * bidireccional y relación simple. Sin consumir BACK.
+ */
+const PARALLEL_NODES: DiagramNodeInput[] = [
+  {
+    componentId: 'sys-a',
+    label: 'Sistema A',
+    typeLabel: 'Sistema',
+    componentType: 'SYSTEM',
+    isRoot: true,
+  },
+  {
+    componentId: 'api-b',
+    label: 'API B',
+    typeLabel: 'API',
+    componentType: 'API',
+  },
+  {
+    componentId: 'db-c',
+    label: 'BD C',
+    typeLabel: 'Base de datos',
+    componentType: 'DATABASE',
+  },
+  {
+    componentId: 'infra-d',
+    label: 'Infra D',
+    typeLabel: 'Infraestructura',
+    componentType: 'INFRASTRUCTURE',
+  },
+];
+
+const PARALLEL_EDGES: DiagramEdgeInput[] = [
+  { id: 'p1', sourceId: 'sys-a', targetId: 'api-b', label: 'REST', flowTipe: 'O' },
+  { id: 'p2', sourceId: 'sys-a', targetId: 'api-b', label: 'SOAP', flowTipe: 'O' },
+  { id: 'p3', sourceId: 'api-b', targetId: 'sys-a', label: 'CALLBACK', flowTipe: 'O' },
+  { id: 'p4', sourceId: 'api-b', targetId: 'db-c', label: 'JNDI', flowTipe: 'B' },
+  { id: 'p5', sourceId: 'db-c', targetId: 'infra-d', label: 'DBLINK', flowTipe: 'O' },
+  { id: 'p6', sourceId: 'db-c', targetId: 'infra-d', label: 'NATIVE', flowTipe: 'O' },
+  { id: 'p7', sourceId: 'db-c', targetId: 'infra-d', label: 'FILE', flowTipe: 'O' },
+];
+
+function edgesForScenario(scenario: PocScenario): DiagramEdgeInput[] {
+  if (scenario === 'complex') return COMPLEX_EDGES;
+  if (scenario === 'parallels') return PARALLEL_EDGES;
+  return NORMAL_EDGES;
+}
+
+function nodesForScenario(scenario: PocScenario): DiagramNodeInput[] {
+  return scenario === 'parallels' ? PARALLEL_NODES : POC_NODES;
+}
+
+/**
  * Grafo estático exclusivo del PoC, construido con el mapper compartido.
  * En este escenario id visual === componentId (nodos únicos).
  */
@@ -98,7 +151,11 @@ export function createPocDiagramModel(
   scenario: PocScenario = 'normal'
 ): { nodes: Node<DiagramNodeData>[]; edges: Edge<DiagramEdgeData>[] } {
   return buildDiagramModel({
-    nodes: POC_NODES,
-    edges: scenario === 'complex' ? COMPLEX_EDGES : NORMAL_EDGES,
+    nodes: nodesForScenario(scenario),
+    edges: edgesForScenario(scenario),
   });
+}
+
+export function pocRootId(scenario: PocScenario): string {
+  return scenario === 'parallels' ? 'sys-a' : POC_ROOT_ID;
 }

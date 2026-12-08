@@ -25,6 +25,7 @@ import {
   EDITOR_GROUP_SIZE,
   type EditorGroupData,
 } from '../../models/editor-group.models';
+import { refreshParallelEdgeStyles } from '../../services/editor-parallel-edges';
 
 /**
  * Group nativo del Editor de Dependencias.
@@ -90,38 +91,40 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
       )
       .map((edge) => edge.id);
 
-    void this.diagramService.transaction(() => {
-      void this.modelService.updateNodes(
-        directChildren.map(({ id }) => ({ id, hidden: true })),
-      );
-
-      if (internalEdgeIds.length > 0) {
-        void this.modelService.updateEdges(
-          internalEdgeIds.map((id) => ({ id, hidden: true })),
+    void this.diagramService
+      .transaction(() => {
+        void this.modelService.updateNodes(
+          directChildren.map(({ id }) => ({ id, hidden: true })),
         );
-      }
 
-      void this.modelService.updateEdges(
-        reroutedEdges.map(({ edgeId, endpoint }) => ({
-          id: edgeId,
-          routing: 'orthogonal' as const,
-          routingMode: 'auto' as const,
-          points: undefined,
-          ...endpointPatch(endpoint, groupId),
-        })),
-      );
+        if (internalEdgeIds.length > 0) {
+          void this.modelService.updateEdges(
+            internalEdgeIds.map((id) => ({ id, hidden: true })),
+          );
+        }
 
-      void this.modelService.updateNode(groupId, {
-        autoSize: false,
-        size: { ...EDITOR_GROUP_COLLAPSED_SIZE },
-        data: {
-          ...node.data,
-          collapsed: true,
-          expandedSize: node.size ?? { ...EDITOR_GROUP_SIZE },
-          reroutedEdges,
-        },
-      });
-    });
+        void this.modelService.updateEdges(
+          reroutedEdges.map(({ edgeId, endpoint }) => ({
+            id: edgeId,
+            routing: 'orthogonal' as const,
+            routingMode: 'auto' as const,
+            points: undefined,
+            ...endpointPatch(endpoint, groupId),
+          })),
+        );
+
+        void this.modelService.updateNode(groupId, {
+          autoSize: false,
+          size: { ...EDITOR_GROUP_COLLAPSED_SIZE },
+          data: {
+            ...node.data,
+            collapsed: true,
+            expandedSize: node.size ?? { ...EDITOR_GROUP_SIZE },
+            reroutedEdges,
+          },
+        });
+      })
+      .then(() => refreshParallelEdgeStyles(this.modelService));
   }
 
   private expandGroup(): void {
@@ -146,31 +149,33 @@ export class EditorGroupNodeComponent implements NgDiagramGroupNodeTemplate<Edit
       )
       .map((edge) => edge.id);
 
-    void this.diagramService.transaction(() => {
-      void this.modelService.updateEdges(
-        restoreUpdates.map((update) => ({
-          ...update,
-          routing: 'orthogonal' as const,
-          routingMode: 'auto' as const,
-          points: undefined,
-          sourcePort: undefined,
-          targetPort: undefined,
-        })),
-      );
-      if (internalEdgeIds.length > 0) {
+    void this.diagramService
+      .transaction(() => {
         void this.modelService.updateEdges(
-          internalEdgeIds.map((id) => ({ id, hidden: false })),
+          restoreUpdates.map((update) => ({
+            ...update,
+            routing: 'orthogonal' as const,
+            routingMode: 'auto' as const,
+            points: undefined,
+            sourcePort: undefined,
+            targetPort: undefined,
+          })),
         );
-      }
-      void this.modelService.updateNodes(
-        directChildren.map(({ id }) => ({ id, hidden: false })),
-      );
-      void this.modelService.updateNode(node.id, {
-        autoSize: false,
-        size: expandedSize ?? { ...EDITOR_GROUP_SIZE },
-        resizable: true,
-        data: { ...data, collapsed: false },
-      });
-    });
+        if (internalEdgeIds.length > 0) {
+          void this.modelService.updateEdges(
+            internalEdgeIds.map((id) => ({ id, hidden: false })),
+          );
+        }
+        void this.modelService.updateNodes(
+          directChildren.map(({ id }) => ({ id, hidden: false })),
+        );
+        void this.modelService.updateNode(node.id, {
+          autoSize: false,
+          size: expandedSize ?? { ...EDITOR_GROUP_SIZE },
+          resizable: true,
+          data: { ...data, collapsed: false },
+        });
+      })
+      .then(() => refreshParallelEdgeStyles(this.modelService));
   }
 }

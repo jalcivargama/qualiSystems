@@ -55,11 +55,23 @@ export { provideDiagramEngine } from './diagram.providers';
 export { ComponentShapeNodeComponent } from './nodes/component-shape-node.component';
 export { DependencyEdgeComponent } from './edges/dependency-edge.component';
 export {
+  hasDrawableEdgePath,
+  resolveRenderedDependencyEdge,
+} from './edges/dependency-edge.render';
+export {
+  canonicalPairKey,
   ensureEdgesFloatingAuto,
   FLOATING_AUTO_EDGE,
+  inferSide,
+  offsetAnchorOnSide,
+  PARALLEL_EDGE_GAP,
+  PARALLEL_STUB_LENGTH,
   parallelEdgeStyle,
   parallelOrthogonalPoints,
+  resolveParallelGap,
+  snapAnchorToShape,
 } from './edges/floating-edges.utils';
+export { refreshParallelEdgeStyles } from './edges/parallel-edge-index';
 export { DiagramViewportToolbarComponent } from './toolbar/diagram-viewport-toolbar.component';
 
 export {

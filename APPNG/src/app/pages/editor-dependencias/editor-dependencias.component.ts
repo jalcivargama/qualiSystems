@@ -719,6 +719,7 @@ export class EditorDependenciasComponent implements OnInit {
 
       if (this.diagramReady()) {
         await this.modelService.deleteEdges([edgeId]).catch(() => undefined);
+        await refreshParallelEdgeStyles(this.modelService);
       }
 
       this.closePanelState();
@@ -1242,6 +1243,9 @@ export class EditorDependenciasComponent implements OnInit {
     if (current.mode === 'create') {
       this.session.clearDraft();
       await this.modelService.deleteEdges([current.edgeId]).catch(() => undefined);
+      if (this.diagramReady()) {
+        await refreshParallelEdgeStyles(this.modelService);
+      }
     } else {
       await this.restoreActiveSnapshot();
     }
@@ -1331,6 +1335,7 @@ export class EditorDependenciasComponent implements OnInit {
     if (!this.diagramReady()) return;
     if (edgeIds.length > 0) {
       await this.modelService.deleteEdges([...new Set(edgeIds)]);
+      await refreshParallelEdgeStyles(this.modelService);
     }
     await this.modelService.deleteNodes([nodeId]);
   }

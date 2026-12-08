@@ -47,4 +47,25 @@ describe('createPocDiagramModel', () => {
     expect(both?.sourceArrowhead).toBe('ng-diagram-arrow');
     expect(both?.targetArrowhead).toBe('ng-diagram-arrow');
   });
+
+  it('escenario parallels: incluye pares con múltiples aristas y tipos de figura', () => {
+    const { nodes, edges } = createPocDiagramModel('parallels');
+    const types = new Set(nodes.map((node) => node.data.componentType));
+    const sysApi = edges.filter(
+      (edge) =>
+        (edge.source === 'sys-a' && edge.target === 'api-b') ||
+        (edge.source === 'api-b' && edge.target === 'sys-a'),
+    );
+    const dbInfra = edges.filter(
+      (edge) => edge.source === 'db-c' && edge.target === 'infra-d',
+    );
+
+    expect(types.has('SYSTEM')).toBe(true);
+    expect(types.has('API')).toBe(true);
+    expect(types.has('DATABASE')).toBe(true);
+    expect(types.has('INFRASTRUCTURE')).toBe(true);
+    expect(sysApi.length).toBe(3);
+    expect(dbInfra.length).toBe(3);
+    expect(edges.some((edge) => edge.data.flowTipe === 'B')).toBe(true);
+  });
 });

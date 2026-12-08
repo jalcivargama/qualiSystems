@@ -4,7 +4,7 @@
 
 ng-diagram-base-edge.selected {
   --edge-stroke: var(--brand-primary);
-  --edge-stroke-width: 2.25;
+  --edge-stroke-width: 2;
 }
 
 .diagram-edge-label {
