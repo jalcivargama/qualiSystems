@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
   apiUrl: '/sysapi',
-  version: '2.3.5',
+  version: '2.3.6',
   secretKey: 'Qs1st3m4sK3y',
 };
