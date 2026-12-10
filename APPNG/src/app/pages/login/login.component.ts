@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -87,8 +88,10 @@ export class LoginComponent implements OnDestroy {
           this.toastService.error(response.msg);
         }
       },
-      error: (error) => {
-        
+      error: (error: HttpErrorResponse) => {
+        if ((error?.url ?? '').includes('/csrf')) {
+          this.toastService.error('No se pudo iniciar sesión');
+        }
       }
     })
   }
