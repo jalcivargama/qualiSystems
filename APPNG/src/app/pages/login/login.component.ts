@@ -15,7 +15,7 @@ import { transformInputToUpperCase } from '../../shared/functions/input.function
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   host: {
-    '(window:blur)': 'hidePassword()',
+    '(window:blur)': 'hideCredential()',
   },
 })
 export class LoginComponent implements OnDestroy {
@@ -25,11 +25,11 @@ export class LoginComponent implements OnDestroy {
   readonly toastService = inject(ToastService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('credentialInput') private credentialInput?: ElementRef<HTMLInputElement>;
   
   loginForm: FormGroup;
 
-  showPassword = false;
+  showCredential = false;
   formError = '';
   error = '';
 
@@ -40,31 +40,31 @@ export class LoginComponent implements OnDestroy {
      */
     this.loginForm = new FormGroup({
       username: new FormControl('', [Validators.required]),
-      password: new FormControl('', [Validators.required])
+      credential: new FormControl('', [Validators.required])
     });
   }
 
-  togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
+  toggleCredentialVisibility(): void {
+    this.showCredential = !this.showCredential;
   }
 
-  hidePassword(): void {
-    this.showPassword = false;
-    this.applyPasswordMaskToDom();
+  hideCredential(): void {
+    this.showCredential = false;
+    this.applyCredentialMaskToDom();
     this.changeDetectorRef.detectChanges();
-    this.applyPasswordMaskToDom();
+    this.applyCredentialMaskToDom();
   }
 
   ngOnDestroy(): void {
-    this.showPassword = false;
-    this.applyPasswordMaskToDom();
+    this.showCredential = false;
+    this.applyCredentialMaskToDom();
   }
 
   submit(): void {
     this.formError = '';
-    this.hidePassword();
+    this.hideCredential();
 
-    if (!this.isPasswordMaskedInDom()) {
+    if (!this.isCredentialMaskedInDom()) {
       return;
     }
 
@@ -72,7 +72,7 @@ export class LoginComponent implements OnDestroy {
     
     const loginDto : LoginDto = {
       username: this.loginForm.value.username,
-      password: this.loginForm.value.password
+      password: this.loginForm.value.credential
     };
 
     this.authService.login(loginDto).subscribe({
@@ -93,14 +93,14 @@ export class LoginComponent implements OnDestroy {
     })
   }
 
-  private applyPasswordMaskToDom(): void {
-    const input = this.passwordInput?.nativeElement;
+  private applyCredentialMaskToDom(): void {
+    const input = this.credentialInput?.nativeElement;
     if (input) {
       input.type = 'password';
     }
   }
 
-  private isPasswordMaskedInDom(): boolean {
-    return this.passwordInput?.nativeElement.type === 'password';
+  private isCredentialMaskedInDom(): boolean {
+    return this.credentialInput?.nativeElement.type === 'password';
   }
 }
