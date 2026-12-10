@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
@@ -14,12 +14,18 @@ import { transformInputToUpperCase } from '../../shared/functions/input.function
   imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
+  host: {
+    '(window:blur)': 'hidePassword()',
+  },
 })
-export class LoginComponent {
+export class LoginComponent implements OnDestroy {
 
   transformToUpperCase = transformInputToUpperCase
 
   readonly toastService = inject(ToastService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
+  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
   
   loginForm: FormGroup;
 
@@ -38,8 +44,29 @@ export class LoginComponent {
     });
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  hidePassword(): void {
+    this.showPassword = false;
+    this.applyPasswordMaskToDom();
+    this.changeDetectorRef.detectChanges();
+    this.applyPasswordMaskToDom();
+  }
+
+  ngOnDestroy(): void {
+    this.showPassword = false;
+    this.applyPasswordMaskToDom();
+  }
+
   submit(): void {
     this.formError = '';
+    this.hidePassword();
+
+    if (!this.isPasswordMaskedInDom()) {
+      return;
+    }
 
     if(this.loginForm.invalid) return; 
     
@@ -64,5 +91,16 @@ export class LoginComponent {
         
       }
     })
+  }
+
+  private applyPasswordMaskToDom(): void {
+    const input = this.passwordInput?.nativeElement;
+    if (input) {
+      input.type = 'password';
+    }
+  }
+
+  private isPasswordMaskedInDom(): boolean {
+    return this.passwordInput?.nativeElement.type === 'password';
   }
 }
