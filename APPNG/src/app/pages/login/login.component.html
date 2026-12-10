@@ -43,25 +43,14 @@
           />
         </div>
 
-        <div class="credential-label">
-          <label for="credential">Contraseña</label>
-          <button
-            type="button"
-            class="text-button"
-            [attr.aria-pressed]="showCredential"
-            (click)="toggleCredentialVisibility()"
-          >
-            {{ showCredential ? 'Ocultar' : 'Mostrar' }}
-          </button>
-        </div>
+        <label for="credential">Contraseña</label>
         <div class="input-wrap">
           <span aria-hidden="true">⌑</span>
           <input
-            #credentialInput
             id="credential"
             name="credential"
             formControlName="credential"
-            [type]="showCredential ? 'text' : 'password'"
+            type="password"
             autocomplete="off"
             spellcheck="false"
             autocapitalize="off"
