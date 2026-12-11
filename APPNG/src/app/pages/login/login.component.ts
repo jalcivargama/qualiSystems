@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
@@ -14,22 +15,15 @@ import { transformInputToUpperCase } from '../../shared/functions/input.function
   imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
-  host: {
-    '(window:blur)': 'hideCredential()',
-  },
 })
-export class LoginComponent implements OnDestroy {
+export class LoginComponent {
 
   transformToUpperCase = transformInputToUpperCase
 
   readonly toastService = inject(ToastService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
-
-  @ViewChild('credentialInput') private credentialInput?: ElementRef<HTMLInputElement>;
   
   loginForm: FormGroup;
 
-  showCredential = false;
   formError = '';
   error = '';
 
@@ -44,29 +38,8 @@ export class LoginComponent implements OnDestroy {
     });
   }
 
-  toggleCredentialVisibility(): void {
-    this.showCredential = !this.showCredential;
-  }
-
-  hideCredential(): void {
-    this.showCredential = false;
-    this.applyCredentialMaskToDom();
-    this.changeDetectorRef.detectChanges();
-    this.applyCredentialMaskToDom();
-  }
-
-  ngOnDestroy(): void {
-    this.showCredential = false;
-    this.applyCredentialMaskToDom();
-  }
-
   submit(): void {
     this.formError = '';
-    this.hideCredential();
-
-    if (!this.isCredentialMaskedInDom()) {
-      return;
-    }
 
     if(this.loginForm.invalid) return; 
     
@@ -87,20 +60,11 @@ export class LoginComponent implements OnDestroy {
           this.toastService.error(response.msg);
         }
       },
-      error: (error) => {
-        
+      error: (error: HttpErrorResponse) => {
+        if ((error?.url ?? '').includes('/csrf')) {
+          this.toastService.error('No se pudo iniciar sesión');
+        }
       }
     })
-  }
-
-  private applyCredentialMaskToDom(): void {
-    const input = this.credentialInput?.nativeElement;
-    if (input) {
-      input.type = 'password';
-    }
-  }
-
-  private isCredentialMaskedInDom(): boolean {
-    return this.credentialInput?.nativeElement.type === 'password';
   }
 }

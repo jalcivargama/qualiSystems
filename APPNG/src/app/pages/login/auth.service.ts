@@ -3,10 +3,11 @@ import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { LoginDto } from './models/login.dto';
-import { Observable } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { ApiResponse } from '../../shared/models/response.type';
 import { LoginResponseDto } from './models/login.response.dto';
 import { decrypt, encrypt } from '../../config/crypto';
+import { CsrfService } from '../../core/csrf.service';
 
 const TOKEN = 'TOKEN';
 
@@ -18,7 +19,8 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly csrfService: CsrfService,
   ){}
 
   signOut(): void {
@@ -38,7 +40,9 @@ export class AuthService {
 
 
   login(loginDto: LoginDto) : Observable<ApiResponse<LoginResponseDto>>{
-    return this.http.post<ApiResponse<LoginResponseDto>>(`${this.baseUrl}/login`, loginDto);
+    return this.csrfService.prepareLogin().pipe(
+      switchMap(() => this.http.post<ApiResponse<LoginResponseDto>>(`${this.baseUrl}/login`, loginDto)),
+    );
   }
 
   setToken(token: string): void {
