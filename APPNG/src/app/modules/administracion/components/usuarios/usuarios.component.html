@@ -1,0 +1,240 @@
+<app-catalog-header
+  title="Usuarios"
+  description="Consulta, actualiza y desactiva cuentas de acceso."
+  icon="users"
+  [count]="loadingList() || listError() ? null : users().length"
+>
+  <button type="button" (click)="openCreate()" [disabled]="loading() || saving() || deactivating()">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3.2v9.6M3.2 8h9.6" />
+    </svg>
+    Nuevo usuario
+  </button>
+</app-catalog-header>
+
+<app-catalog-surface [busy]="loading() || saving() || deactivating()">
+  <app-catalog-toolbar
+    [shown]="filteredUsers().length"
+    [total]="users().length"
+    [loading]="loadingList()"
+    [(query)]="searchTerm"
+    placeholder="Buscar por usuario, nombre, ID, persona o correo…"
+    searchLabel="Buscar usuarios"
+  />
+  @if (listError()) {
+    <div class="list-error" role="alert">
+      <span>{{ listError() }}</span>
+      <button class="catalog-row-action" type="button" (click)="loadUsers()" [disabled]="loadingList()">Reintentar</button>
+    </div>
+  }
+  <p-table
+    [value]="filteredUsers()"
+    [loading]="loadingList()"
+    styleClass="catalog-grid"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '52rem' }"
+  >
+    <ng-template #header>
+      <tr>
+        <th>ID</th><th>Usuario</th><th>Nombre completo</th><th>Correo</th>
+        <th>ID de persona</th><th>Estatus</th><th class="catalog-col-actions">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr>
+        <td>{{ row.idUsuario }}</td>
+        <td>{{ row.usuario }}</td>
+        <td>{{ fullName(row) }}</td>
+        <td>{{ row.email || '—' }}</td>
+        <td>{{ row.personId || '—' }}</td>
+        <td>{{ row.estatus }}</td>
+        <td class="catalog-col-actions">
+          <button
+            class="catalog-row-action"
+            type="button"
+            [disabled]="loading() || saving() || deactivating()"
+            [attr.aria-label]="'Administrar ' + row.usuario"
+            (click)="selectUser(row)"
+          >Administrar</button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="7">
+        @if (loadingList()) {
+          <app-catalog-state heading="Cargando usuarios..." />
+        } @else if (listError()) {
+          <app-catalog-state heading="No se pudo cargar el listado" detail="Intenta nuevamente." />
+        } @else if (searchTerm()) {
+          <app-catalog-state heading="No encontramos resultados" detail="Prueba con otro término de búsqueda." />
+        } @else {
+          <app-catalog-state heading="Sin usuarios" detail="No hay registros para mostrar." />
+        }
+      </td></tr>
+    </ng-template>
+  </p-table>
+</app-catalog-surface>
+
+<p-dialog
+  [visible]="modalOpen()"
+  (visibleChange)="onDialogVisible($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving() && !deactivating() && !passwordModalOpen()"
+  [closeOnEscape]="!saving() && !deactivating() && !passwordModalOpen()"
+  appendTo="body"
+  [style]="{ width: 'min(46rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">
+      {{ selectedUser() ? 'Editar usuario' : 'Nuevo usuario' }}
+    </span>
+  </ng-template>
+  <p class="catalog-dialog-copy">
+    {{ selectedUser() ? 'Actualiza los datos del usuario seleccionado.' : 'Completa los datos para registrar un usuario.' }}
+  </p>
+  <form (ngSubmit)="save()" novalidate>
+    <div class="catalog-form">
+      @if (selectedUser(); as user) {
+        <div class="catalog-field">
+          <label for="field-usuario">Usuario</label>
+          <input pInputText pSize="small" fluid id="field-usuario" [value]="user.usuario" disabled />
+          <small class="catalog-field-hint">El identificador de acceso no es editable.</small>
+        </div>
+      } @else {
+        <div class="catalog-field">
+          <label for="field-usuario-nuevo">Usuario <abbr title="obligatorio">*</abbr></label>
+          <input pInputText pSize="small" fluid id="field-usuario-nuevo" name="usuario"
+            [(ngModel)]="createForm.usuario" maxlength="25" autocomplete="off" required />
+        </div>
+      }
+      <div class="catalog-field">
+        <label for="field-nombre">Nombre</label>
+        <input pInputText pSize="small" fluid id="field-nombre" name="nombreUsuario"
+          [(ngModel)]="createForm.nombreUsuario" maxlength="50" autocomplete="given-name" />
+      </div>
+      <div class="catalog-field">
+        <label for="field-paterno">Apellido paterno</label>
+        <input pInputText pSize="small" fluid id="field-paterno" name="paterno"
+          [(ngModel)]="createForm.paterno" maxlength="50" autocomplete="family-name" />
+      </div>
+      <div class="catalog-field">
+        <label for="field-materno">Apellido materno</label>
+        <input pInputText pSize="small" fluid id="field-materno" name="materno"
+          [(ngModel)]="createForm.materno" autocomplete="off" />
+      </div>
+      @if (!selectedUser()) {
+        <div class="catalog-field">
+          <label for="field-password">Contraseña <abbr title="obligatorio">*</abbr></label>
+          <input pInputText pSize="small" fluid id="field-password" name="password" type="password"
+            [(ngModel)]="createForm.password" autocomplete="new-password" required />
+        </div>
+      }
+
+      <div class="catalog-field">
+        <label for="field-perfil">Perfil <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true" inputId="field-perfil" name="idPerfil"
+          [options]="profileOptions" optionLabel="label" optionValue="value"
+          [ngModel]="createForm.idPerfil" (ngModelChange)="onProfileChange($event)"
+          placeholder="Selecciona un perfil" appendTo="body" />
+        @if (selectedUser() && createForm.idPerfil !== null && createForm.idPerfil !== 1 && createForm.idPerfil !== 2) {
+          <small class="catalog-field-hint">Perfil actual: {{ createForm.idPerfil }}. Ya no está disponible para nuevas selecciones y se conservará si no lo cambias.</small>
+        }
+      </div>
+      <div class="catalog-field">
+        <label for="field-estatus">Estatus <abbr title="obligatorio">*</abbr></label>
+        <p-select size="small" [fluid]="true" inputId="field-estatus" name="estatus"
+          [options]="statusOptions" optionLabel="label" optionValue="value"
+          [ngModel]="form.estatus" (ngModelChange)="onStatusChange($event)"
+          placeholder="Selecciona un estatus" appendTo="body" />
+      </div>
+      <div class="catalog-field">
+        <label for="field-email">Correo</label>
+        <input pInputText pSize="small" fluid id="field-email" name="email" type="email"
+          [(ngModel)]="form.email" autocomplete="email" />
+      </div>
+      <div class="catalog-field">
+        <label for="field-personId">Persona</label>
+        <p-select size="small" [fluid]="true" inputId="field-personId" name="personId"
+          [options]="personOptions()" optionLabel="label" optionValue="value" optionDisabled="disabled"
+          [(ngModel)]="form.personId" [showClear]="true" [filter]="true" filterBy="label"
+          [loading]="loadingPeople()" [disabled]="loadingPeople() || !!peopleError()"
+          placeholder="Selecciona una persona" appendTo="body" />
+        <small class="catalog-field-hint">Selección opcional.</small>
+        @if (peopleError()) {
+          <small class="catalog-field-error" role="alert">{{ peopleError() }}</small>
+          <button type="button" class="catalog-row-action" (click)="loadPeople()" [disabled]="loadingPeople()">Reintentar</button>
+        }
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
+    }
+    <div class="catalog-form-actions">
+      @if (selectedUser()) {
+        <p-button type="button" label="Cambiar contraseña" severity="secondary" [outlined]="true" size="small"
+          [disabled]="saving() || deactivating() || passwordModalOpen()" (onClick)="openPasswordModal()" />
+        <p-button type="button" label="Desactivar" severity="danger" [outlined]="true" size="small"
+          [disabled]="saving() || deactivating() || isInactive()" [loading]="deactivating()"
+          (onClick)="confirmDeactivate()" />
+      }
+      <div class="catalog-form-actions-end">
+        <p-button type="button" label="Cancelar" severity="secondary" [outlined]="true" size="small"
+          [disabled]="saving() || deactivating()" (onClick)="closeModal()" />
+        <p-button type="submit" [label]="selectedUser() ? 'Guardar cambios' : 'Crear usuario'" size="small"
+          [disabled]="saving() || deactivating()" [loading]="saving()" />
+      </div>
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [visible]="passwordModalOpen()"
+  (visibleChange)="!$event && closePasswordModal()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!savingPassword()"
+  [closeOnEscape]="!savingPassword()"
+  appendTo="body"
+  [style]="{ width: 'min(32rem, calc(100vw - 2rem))' }"
+>
+  <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
+    <span class="catalog-dialog-title" [id]="ariaLabelledBy">Cambiar contraseña</span>
+  </ng-template>
+  <p class="catalog-dialog-copy">Cambiar contraseña de {{ selectedUser()?.usuario }}.</p>
+  <form (ngSubmit)="changePassword()" novalidate>
+    <div class="catalog-form">
+      <div class="catalog-field is-wide">
+        <label for="password-actual">Contraseña actual</label>
+        <input pInputText pSize="small" fluid id="password-actual" name="actual" type="password"
+          [(ngModel)]="passwordForm.actual" autocomplete="current-password" required />
+      </div>
+      <div class="catalog-field is-wide">
+        <label for="password-nueva">Nueva contraseña</label>
+        <input pInputText pSize="small" fluid id="password-nueva" name="nueva" type="password"
+          [(ngModel)]="passwordForm.nueva" autocomplete="new-password" required />
+      </div>
+      <div class="catalog-field is-wide">
+        <label for="password-confirmacion">Confirmar nueva contraseña</label>
+        <input pInputText pSize="small" fluid id="password-confirmacion" name="confirmacion" type="password"
+          [(ngModel)]="passwordForm.confirmacion" autocomplete="new-password" required />
+      </div>
+    </div>
+    @if (passwordError()) {
+      <p class="catalog-form-error" role="alert">{{ passwordError() }}</p>
+    }
+    <div class="catalog-form-actions">
+      <div class="catalog-form-actions-end">
+        <p-button type="button" label="Cancelar" severity="secondary" [outlined]="true" size="small"
+          [disabled]="savingPassword()" (onClick)="closePasswordModal()" />
+        <p-button type="submit" label="Cambiar contraseña" size="small"
+          [disabled]="savingPassword()" [loading]="savingPassword()" />
+      </div>
+    </div>
+  </form>
+</p-dialog>
+
+<p-confirmDialog [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }" />

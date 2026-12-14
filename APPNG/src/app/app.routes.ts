@@ -27,6 +27,7 @@ import { DependenciasComponent } from './modules/dependencias/components/depende
 import { FlujosDeDatosComponent } from './modules/dependencias/components/flujos-de-datos/flujos-de-datos.component';
 import { BusquedaComponentesComponent } from './pages/busqueda-componentes/busqueda-componentes.component';
 import { EditorDependenciasComponent } from './pages/editor-dependencias/editor-dependencias.component';
+import { UsuariosComponent } from './modules/administracion/components/usuarios/usuarios.component';
 
 const requireSession = () => {
   const auth = inject(AuthService);
@@ -70,6 +71,7 @@ export const routes: Routes = [
       { path: 'catalogos/infrastructure_detail', component: InfraestructuraComponent },
       { path: 'catalogos/system_deployment', component: DesplieguesComponent },
       { path: 'catalogos/person', component: PersonasComponent },
+      { path: 'catalogos/user', component: UsuariosComponent },
       { path: 'catalogos/responsibility_role', component: RolesDeResponsabilidadComponent },
       { path: 'catalogos/system_responsibility', component: ResponsablesDeSistemasComponent },
       { path: 'system_responsibility', component: ResponsablesDeSistemasComponent },

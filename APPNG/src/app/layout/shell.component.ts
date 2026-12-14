@@ -66,6 +66,7 @@ export class ShellComponent {
         { label: 'Tecnología', route: '/catalogos/technology', icon: 'technology' },
         { label: 'Tipos de dependencia', route: '/catalogos/dependency_type', icon: 'dependency-type' },
         { label: 'Personas', route: '/catalogos/person', icon: 'people' },
+        { label: 'Usuarios', route: '/catalogos/user', icon: 'users' },
         { label: 'Roles de responsabilidad', route: '/catalogos/responsibility_role', icon: 'roles' },
         { label: 'Áreas', route: '/catalogos/area', icon: 'areas' },
       ],
