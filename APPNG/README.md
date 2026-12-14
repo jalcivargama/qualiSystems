@@ -58,6 +58,21 @@ El login es solamente una simulación del prototipo, no un control de acceso seg
 
 `CATALOG_COMPONENT`, `SYSTEM_DETAIL`, `API_DETAIL`, `DATABASE_DETAIL`, `INFRASTRUCTURE_DETAIL`, `SYSTEM_DEPLOYMENT`, `PERSON`, `RESPONSIBILITY_ROLE`, `SYSTEM_RESPONSIBILITY`, `TECHNOLOGY`, `COMPONENT_TECHNOLOGY`, `DEPENDENCY_TYPE`, `DEPENDENCY` y `DATA_FLOW`.
 
+En **Catálogos → Usuarios**, el listado se consulta mediante `GET /user/getusers`
+del backend configurado. Seleccionar un registro consulta su detalle antes de
+editarlo en un modal; el alta utiliza `POST /user/adduser`. Utiliza HTTPS para
+proteger las contraseñas en tránsito. La edición permite cambiar nombre y apellidos;
+el botón «Cambiar contraseña» solicita la contraseña actual y la nueva con confirmación.
+El backend actual recibe los apellidos como `apaternoUsuario` y `amaternoUsuario`.
+Las rutas de usuarios
+requieren controles de autorización efectivos en el servidor antes de producción.
+La persona es opcional y se selecciona del catálogo `GET /catalogos/people`;
+su identificador se envía como texto. Los perfiles disponibles son Administrador
+y Consulta; los perfiles anteriores se conservan hasta que se modifiquen.
+La edición del perfil requiere la versión del
+backend que acepta `idPerfil` en `PUT /user/updateuser/{id}`. El estatus `I`
+de una baja lógica se conserva si no se modifica el estatus en el formulario.
+
 Las relaciones del prototipo utilizan identificadores de muestra; no validan las claves foráneas de Oracle. Los formularios, búsqueda, altas, edición y eliminación permiten recorrer los flujos de interfaz con datos de demostración.
 
 El menú **Inicio → Explorar dependencias** abre un árbol navegable desde cualquier componente. Las relaciones se recorren desde el origen hacia el destino; cada tarjeta presenta el detalle de subtipo disponible, responsables y roles, stack y despliegues. Los ciclos se identifican y se detienen para evitar recursión infinita.
