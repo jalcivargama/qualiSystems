@@ -2,7 +2,48 @@
 
 ## 1. Objetivo
 
-Proporcionar el endpoint agregado que alimenta la vista `/busqueda-componentes`.
+Proporcionar el endpoint agregado que alimenta las vistas `/busqueda-componentes`
+y `/busqueda-responsables`, con los mismos filtros y criterios.
+
+La vista `/busqueda-responsables` muestra selección por checkbox y las columnas
+Nombre, Acrónimo, Descripción y Responsables. Una nueva búsqueda o la acción
+Limpiar reinicia la selección.
+
+### Envío de correos a responsables
+
+El botón **Enviar correos** abre un modal para los registros seleccionados.
+Los correos se consultan en `/catalogos/people` usando los `personId` de todas
+sus responsabilidades y se eliminan duplicados sin distinguir mayúsculas.
+Si un registro no tiene responsables o falta un correo válido, se informa en el
+modal y se bloquea el envío para evitar excluir destinatarios silenciosamente.
+
+```http
+POST /sysapi/catalogos/enviar-correos
+Content-Type: application/json
+Authorization: Bearer <JWT>
+```
+
+```json
+{
+  "adjuntos": [
+    { "adjuntoB64": "JVBERi0xLjQ=", "nombreArchivo": "aviso.pdf" }
+  ],
+  "asunto": "Aviso a responsables",
+  "cuerpoCorreo": "Mensaje con\nvarias líneas",
+  "destinatarios": ["responsable@ejemplo.com"]
+}
+```
+
+Asunto y Mensaje son obligatorios. Los adjuntos son opcionales, admiten múltiples
+imágenes y PDF y se envían en Base64 sin el prefijo `data:...;base64,`.
+Una respuesta `201 Created` confirma el envío:
+
+```json
+{ "body": {}, "codigo": "string", "msg": "string" }
+```
+
+Un `401 Unauthorized` se informa en el modal; los errores conservan el contenido
+del formulario para que el usuario pueda corregirlo o reintentar.
 
 La búsqueda debe localizar componentes que cumplan **al menos uno** de los criterios
 enviados:

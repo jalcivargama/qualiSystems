@@ -1,0 +1,91 @@
+<app-busqueda-componentes
+  [responsiblesMode]="true"
+  (selectedResultsChange)="selectedResults = $event"
+>
+  <p-button
+    label="Enviar correos"
+    size="small"
+    [disabled]="!selectedResults.length || modalOpen"
+    (onClick)="openMail()"
+  />
+</app-busqueda-componentes>
+
+<p-dialog
+  header="Enviar correos"
+  [(visible)]="modalOpen"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!sending && !readingFiles && !loadingRecipients"
+  [closeOnEscape]="!sending && !readingFiles && !loadingRecipients"
+  appendTo="body"
+  [style]="{ width: 'min(46rem, calc(100vw - 2rem))' }"
+>
+  <form (ngSubmit)="send()">
+    @if (loadingRecipients) {
+      <p role="status">Consultando correos de los responsables...</p>
+    } @else if (recipientError) {
+      <p class="catalog-form-error" role="alert">{{ recipientError }}</p>
+    } @else {
+      <p class="catalog-dialog-copy">{{ destinatarios.length }} destinatarios (sin duplicados).</p>
+      <p class="catalog-field-hint" style="overflow-wrap: anywhere">{{ destinatarios.join(', ') }}</p>
+    }
+    <div class="catalog-form">
+      <div class="catalog-field is-wide">
+        <label for="mail-subject">Asunto <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText pSize="small" fluid
+          id="mail-subject" name="asunto" type="text"
+          [(ngModel)]="asunto" required [disabled]="sending"
+        />
+      </div>
+      <div class="catalog-field is-wide">
+        <label for="mail-message">Mensaje <abbr title="obligatorio">*</abbr></label>
+        <textarea
+          pTextarea [fluid]="true"
+          id="mail-message" name="cuerpoCorreo" rows="6"
+          [(ngModel)]="cuerpoCorreo" required [disabled]="sending"
+        ></textarea>
+      </div>
+      <div class="catalog-field is-wide">
+        <label for="mail-attachments">Adjuntos (imágenes y PDF)</label>
+        <input
+          #fileInput id="mail-attachments" type="file" multiple
+          accept="image/*,application/pdf"
+          [disabled]="sending || readingFiles"
+          (change)="selectFiles(fileInput)"
+        />
+        @if (readingFiles) {
+          <small role="status">Leyendo archivos...</small>
+        }
+        @for (attachment of adjuntos; track $index) {
+          <div>
+            <span>{{ attachment.nombreArchivo }}</span>
+            <p-button
+              type="button" label="Quitar" severity="secondary" [text]="true" size="small"
+              [ariaLabel]="'Quitar ' + attachment.nombreArchivo"
+              [disabled]="sending || readingFiles"
+              (onClick)="removeAttachment($index)"
+            />
+          </div>
+        }
+      </div>
+    </div>
+    @if (formError) {
+      <p class="catalog-form-error" role="alert">{{ formError }}</p>
+    }
+    <div class="catalog-form-actions">
+      <div class="catalog-form-actions-end">
+        <p-button
+          type="button" label="Cancelar" severity="secondary" [outlined]="true" size="small"
+          [disabled]="sending || readingFiles || loadingRecipients"
+          (onClick)="modalOpen = false"
+        />
+        <p-button
+          type="submit" label="Enviar" size="small"
+          [loading]="sending" [disabled]="!canSend"
+        />
+      </div>
+    </div>
+  </form>
+</p-dialog>

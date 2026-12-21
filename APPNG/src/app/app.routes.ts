@@ -26,6 +26,7 @@ import { TiposDeDependenciaComponent } from './modules/dependencias/components/t
 import { DependenciasComponent } from './modules/dependencias/components/dependencias/dependencias.component';
 import { FlujosDeDatosComponent } from './modules/dependencias/components/flujos-de-datos/flujos-de-datos.component';
 import { BusquedaComponentesComponent } from './pages/busqueda-componentes/busqueda-componentes.component';
+import { BusquedaResponsablesComponent } from './pages/busqueda-responsables/busqueda-responsables.component';
 import { EditorDependenciasComponent } from './pages/editor-dependencias/editor-dependencias.component';
 import { UsuariosComponent } from './modules/administracion/components/usuarios/usuarios.component';
 
@@ -60,6 +61,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardComponent },
       { path: 'busqueda-componentes', component: BusquedaComponentesComponent },
+      { path: 'busqueda-responsables', component: BusquedaResponsablesComponent },
       { path: 'explorador-dependencias', component: ExploradorDependenciasComponent },
       { path: 'component-diagram', component: ArquitecturaComponent },
       { path: 'diagrama-arquitectura', component: DiagramaArquitecturaComponent },

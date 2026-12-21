@@ -57,6 +57,7 @@ export class ShellComponent {
         { label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' },
         { label: 'Diagrama de Arquitectura', route: '/diagrama-arquitectura', icon: 'architecture-diagram' },
         { label: 'Buscar componentes', route: '/busqueda-componentes', icon: 'search' },
+        { label: 'Buscar responsables', route: '/busqueda-responsables', icon: 'search' },
       ],
     },
     {
