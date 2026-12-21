@@ -1,9 +1,11 @@
 <app-catalog-header
-  title="Búsqueda de componentes"
+  [title]="responsiblesMode() ? 'Búsqueda de responsables' : 'Búsqueda de componentes'"
   description="Encuentra componentes por cualquier dato general, tecnología o responsable."
   icon="search"
   [count]="resultCount"
-/>
+>
+  <ng-content />
+</app-catalog-header>
 
 <section class="search-panel" aria-label="Criterios de búsqueda">
   <form class="search-form" (ngSubmit)="search()">
@@ -195,6 +197,9 @@
 <app-catalog-surface [busy]="searching">
   <p-table
     [value]="results"
+    dataKey="componentId"
+    [selection]="selectedResults"
+    (selectionChange)="onSelectionChange($event)"
     [loading]="searching"
     styleClass="catalog-grid search-grid"
     responsiveLayout="scroll"
@@ -202,43 +207,66 @@
   >
     <ng-template #header>
       <tr>
-        <th>Tipo</th>
+        @if (responsiblesMode()) {
+          <th style="width: 3rem">
+            <p-tableHeaderCheckbox
+              ariaLabel="Seleccionar todos los registros"
+              [disabled]="searching || !results.length"
+            />
+          </th>
+        } @else {
+          <th>Tipo</th>
+        }
         <th>Nombre</th>
         <th>Acrónimo</th>
         <th>Descripción</th>
-        <th>Tecnologías</th>
+        @if (!responsiblesMode()) {
+          <th>Tecnologías</th>
+        }
         <th>Responsables</th>
-        <th>Estatus</th>
-        <th class="catalog-col-actions">Acciones</th>
+        @if (!responsiblesMode()) {
+          <th>Estatus</th>
+          <th class="catalog-col-actions">Acciones</th>
+        }
       </tr>
     </ng-template>
 
     <ng-template #body let-result>
       <tr
         class="search-row"
-        tabindex="0"
-        title="Doble clic para abrir en el explorador"
-        (dblclick)="openComponent(result)"
-        (keydown.enter)="openComponent(result)"
+        [attr.tabindex]="responsiblesMode() ? null : 0"
+        [title]="responsiblesMode() ? '' : 'Doble clic para abrir en el explorador'"
+        (dblclick)="!responsiblesMode() && openComponent(result)"
+        (keydown.enter)="!responsiblesMode() && openComponent(result)"
       >
-        <td>
-          <span class="search-type">
-            <svg
-              viewBox="0 0 16 16"
-              width="14"
-              height="14"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path [attr.d]="typeIconPath(result.componentType)" />
-            </svg>
-            {{ result.componentTypeLabel }}
-          </span>
-        </td>
+        @if (responsiblesMode()) {
+          <td>
+            <p-tableCheckbox
+              [value]="result"
+              [ariaLabel]="'Seleccionar ' + result.name"
+              [disabled]="searching"
+            />
+          </td>
+        } @else {
+          <td>
+            <span class="search-type">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path [attr.d]="typeIconPath(result.componentType)" />
+              </svg>
+              {{ result.componentTypeLabel }}
+            </span>
+          </td>
+        }
         <td>
           <strong class="search-name">{{ result.name }}</strong>
         </td>
@@ -246,29 +274,31 @@
         <td class="search-description" [title]="result.description || ''">
           {{ result.description || '—' }}
         </td>
-        <td class="search-cell-tags">
-          @if (result.technologies.length) {
-            <div class="search-tag-list">
-              @for (technology of visibleTechnologies(result); track technology.technologyId) {
-                <span class="search-tag" [title]="technologyLabel(technology)">
-                  {{ technologyLabel(technology) }}
-                </span>
-              }
-              @if (hiddenTechnologyCount(result) > 0) {
-                <button
-                  type="button"
-                  class="search-tag search-tag-more"
-                  [attr.aria-label]="'Ver ' + hiddenTechnologyCount(result) + ' tecnologías más'"
-                  (click)="openTechnologyDetails($event, result, detailPopover)"
-                >
-                  +{{ hiddenTechnologyCount(result) }}
-                </button>
-              }
-            </div>
-          } @else {
-            <span class="search-muted">Sin tecnologías</span>
-          }
-        </td>
+        @if (!responsiblesMode()) {
+          <td class="search-cell-tags">
+            @if (result.technologies.length) {
+              <div class="search-tag-list">
+                @for (technology of visibleTechnologies(result); track technology.technologyId) {
+                  <span class="search-tag" [title]="technologyLabel(technology)">
+                    {{ technologyLabel(technology) }}
+                  </span>
+                }
+                @if (hiddenTechnologyCount(result) > 0) {
+                  <button
+                    type="button"
+                    class="search-tag search-tag-more"
+                    [attr.aria-label]="'Ver ' + hiddenTechnologyCount(result) + ' tecnologías más'"
+                    (click)="openTechnologyDetails($event, result, detailPopover)"
+                  >
+                    +{{ hiddenTechnologyCount(result) }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="search-muted">Sin tecnologías</span>
+            }
+          </td>
+        }
         <td class="search-cell-tags">
           @if (result.responsibilities.length) {
             <div class="search-tag-list">
@@ -298,41 +328,43 @@
             <span class="search-muted">Sin responsables</span>
           }
         </td>
-        <td>
-          <span
-            class="search-status"
-            [class.is-active]="result.isActive === 'Y'"
-            [class.is-inactive]="result.isActive !== 'Y'"
-          >
-            <i aria-hidden="true"></i>
-            {{ result.isActive === 'Y' ? 'Activo' : 'Inactivo' }}
-          </span>
-        </td>
-        <td class="catalog-col-actions">
-          <button
-            class="catalog-row-action"
-            type="button"
-            [attr.aria-label]="'Abrir ' + result.name + ' en el explorador'"
-            (click)="openComponent(result, $event)"
-          >
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path [attr.d]="exploreIcon" />
-            </svg>
-            <span>Abrir</span>
-          </button>
-        </td>
+        @if (!responsiblesMode()) {
+          <td>
+            <span
+              class="search-status"
+              [class.is-active]="result.isActive === 'Y'"
+              [class.is-inactive]="result.isActive !== 'Y'"
+            >
+              <i aria-hidden="true"></i>
+              {{ result.isActive === 'Y' ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td class="catalog-col-actions">
+            <button
+              class="catalog-row-action"
+              type="button"
+              [attr.aria-label]="'Abrir ' + result.name + ' en el explorador'"
+              (click)="openComponent(result, $event)"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path [attr.d]="exploreIcon" />
+              </svg>
+              <span>Abrir</span>
+            </button>
+          </td>
+        }
       </tr>
     </ng-template>
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="8">
+        <td [attr.colspan]="responsiblesMode() ? 5 : 8">
           @if (searching) {
             <app-catalog-state heading="Buscando componentes…" />
           } @else if (!hasSearched) {
             <app-catalog-state
               heading="Configura los criterios y ejecuta la búsqueda"
-              detail="Usa Abrir o el doble clic sobre un resultado para verlo en el explorador."
+              [detail]="responsiblesMode() ? 'Selecciona los registros para enviar correos a sus responsables.' : 'Usa Abrir o el doble clic sobre un resultado para verlo en el explorador.'"
             />
           } @else {
             <app-catalog-state

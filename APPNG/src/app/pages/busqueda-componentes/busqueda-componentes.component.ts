@@ -6,6 +6,8 @@ import {
   DestroyRef,
   OnInit,
   inject,
+  input,
+  output,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -76,6 +78,10 @@ const VISIBLE_TAGS = 2;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BusquedaComponentesComponent implements OnInit {
+  readonly responsiblesMode = input(false);
+  readonly selectedResultsChange = output<ComponentSearchResult[]>();
+  selectedResults: ComponentSearchResult[] = [];
+
   private readonly searchService = inject(ComponentSearchService);
   private readonly technologiesService = inject(TechnologiesService);
   private readonly peopleService = inject(PeopleService);
@@ -123,6 +129,7 @@ export class BusquedaComponentesComponent implements OnInit {
       return;
     }
 
+    this.onSelectionChange([]);
     this.searching = true;
     this.searchService.search(criteria).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (results) => {
@@ -142,10 +149,16 @@ export class BusquedaComponentesComponent implements OnInit {
   }
 
   clear(): void {
+    this.onSelectionChange([]);
     this.form = this.emptyForm();
     this.results = [];
     this.hasSearched = false;
     this.changeDetector.markForCheck();
+  }
+
+  onSelectionChange(results: ComponentSearchResult[]): void {
+    this.selectedResults = results;
+    this.selectedResultsChange.emit(results);
   }
 
   openComponent(result: ComponentSearchResult, event?: Event): void {

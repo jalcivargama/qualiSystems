@@ -75,7 +75,9 @@ export class UsuariosComponent implements OnInit {
   readonly peopleOptions = signal<{ label: string; value: string; disabled?: boolean }[]>([]);
   readonly profileOptions = [
     { label: 'Administrador', value: 1 },
-    { label: 'Consulta', value: 2 },
+    { label: 'Editor', value: 2 },
+    { label: 'Supervisor', value: 3 },
+    { label: 'Consulta', value: 4 },
   ];
   readonly statusOptions = [
     { label: 'Activo', value: '1' },
