@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { CatalogStoreService, MockRecord } from '../../core/catalog-store.service';
+import { DashboardResponse, DashboardService } from './dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -8,36 +9,54 @@ import { CatalogStoreService, MockRecord } from '../../core/catalog-store.servic
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
-export class DashboardComponent {
-  readonly systems: Array<MockRecord & { name: string; owner_area: string; criticality: string; system_status: string }>;
-  readonly systemCount: number;
-  readonly dependencyCount: number;
-  readonly apiCount: number;
-  readonly criticalCount: number;
+export class DashboardComponent implements OnInit {
+  private readonly dashboardService = inject(DashboardService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private readonly store: CatalogStoreService) {
-    const components = this.store.getRecords('catalog_component');
-    this.systems = this.store.getRecords('system_detail').map((detail) => {
-      const component = components.find((row) => String(row['component_id']) === String(detail['component_id']));
-      return {
-        ...detail,
-        name: String(component?.['name'] ?? 'Sistema sin nombre'),
-        owner_area: String(detail['owner_area'] ?? '—'),
-        criticality: String(detail['criticality'] ?? '—'),
-        system_status: String(detail['system_status'] ?? '—'),
-      };
+  readonly dashboard = signal<DashboardResponse | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal('');
+
+  ngOnInit(): void {
+    this.loadDashboard();
+  }
+
+  loadDashboard(): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.dashboard.set(null);
+    this.dashboardService.getDashboard().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        if (!isDashboardResponse(response)) {
+          this.error.set('El dashboard recibió datos inválidos.');
+          return;
+        }
+        this.dashboard.set(response);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.error.set('No fue posible cargar el dashboard. Intenta nuevamente.');
+      },
     });
-    this.systemCount = components.filter((item) => item['component_type'] === 'SYSTEM').length;
-    this.dependencyCount = this.store.count('dependency');
-    this.apiCount = components.filter((item) => item['component_type'] === 'API').length;
-    this.criticalCount = this.store.getRecords('dependency').filter((item) => item['criticality'] === 'CRITICAL').length;
   }
 
   initials(name: string): string {
-    return name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+    return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
   }
+}
 
-  readable(value: string): string {
-    return value.toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-  }
+function isDashboardResponse(value: unknown): value is DashboardResponse {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const data = value as Record<string, unknown>;
+  const metrics = ['sistemas', 'sistemasexternos', 'sistemasinternos', 'sistemascriticos'];
+  return metrics.every((key) => typeof data[key] === 'string' && data[key].trim().length > 0)
+    && Array.isArray(data['sistemasasociados'])
+    && data['sistemasasociados'].every((item: unknown) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+      const system = item as Record<string, unknown>;
+      return typeof system['nombre'] === 'string' && typeof system['alias'] === 'string'
+        && typeof system['criticidad'] === 'string';
+    });
 }

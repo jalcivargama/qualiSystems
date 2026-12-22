@@ -26,6 +26,11 @@ describe('UsuariosComponent', () => {
       { personId: 0, fullName: 'Persona Cero', isActive: 'Y' },
       { personId: 456, fullName: 'Persona Ejemplo', isActive: 'Y' },
     ]);
+    const profiles = http.match(`${environment.apiUrl}/catalogos/perfiles`);
+    profiles.forEach((profileRequest) => profileRequest.flush([
+      { id: 1, nombre: 'Administrador' }, { id: 2, nombre: 'Editor' },
+      { id: 3, nombre: 'Supervisor' }, { id: 4, nombre: 'Consulta' },
+    ]));
   }
 
   beforeEach(async () => {
@@ -130,7 +135,7 @@ describe('UsuariosComponent', () => {
     fixture.componentInstance.openCreate();
     flushPeople();
     fixture.componentInstance.createForm.usuario = 'existente';
-    fixture.componentInstance.createForm.idPerfil = 1;
+    fixture.componentInstance.createForm.id = 1;
     fixture.componentInstance.createForm.password = 'clave';
     fixture.componentInstance.form.estatus = '1';
     fixture.componentInstance.save();
@@ -159,7 +164,7 @@ describe('UsuariosComponent', () => {
     http.expectNone(`${environment.apiUrl}/user/adduser`);
   });
 
-  it('excluye el perfil externo y permite crear sin persona', () => {
+  it('permite crear sin persona usando los perfiles del catálogo', () => {
     const fixture = TestBed.createComponent(UsuariosComponent);
     fixture.detectChanges();
     http.expectOne(`${environment.apiUrl}/user/getusers`).flush({ codigo: '001', msg: 'OK', body: [] });
@@ -178,7 +183,7 @@ describe('UsuariosComponent', () => {
     expect(document.body.querySelector('#field-isActive')).toBeNull();
     component.save();
     const request = http.expectOne(`${environment.apiUrl}/user/adduser`);
-    expect(component.profileOptions.map((option) => option.value)).toEqual([1, 2]);
+    expect(component.profileOptions().map((option) => option.value)).toEqual([1, 2, 3, 4]);
     expect(request.request.body.idPerfil).toBe(1);
     expect(request.request.body.personId).toBeNull();
     expect(request.request.body).not.toHaveProperty('resourceType');
@@ -370,6 +375,7 @@ describe('UsuariosComponent', () => {
     const component = fixture.componentInstance;
     component.openCreate();
     http.expectOne(`${environment.apiUrl}/catalogos/people`).flush('Error', { status: 500, statusText: 'Error' });
+    http.expectOne(`${environment.apiUrl}/catalogos/perfiles`).flush([]);
     fixture.detectChanges();
     expect(document.body.textContent).toContain('No fue posible cargar las personas');
     component.loadPeople();

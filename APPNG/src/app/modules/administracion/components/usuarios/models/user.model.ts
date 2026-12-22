@@ -4,6 +4,11 @@ export interface ApiResponse<T> {
   body: T | null;
 }
 
+export interface UserProfile {
+  id: number;
+  nombre: string;
+}
+
 export interface User {
   idUsuario: number;
   usuario: string;

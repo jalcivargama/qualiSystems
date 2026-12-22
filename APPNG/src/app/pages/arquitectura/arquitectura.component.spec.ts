@@ -98,10 +98,7 @@ describe('ArquitecturaComponent', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('registers the architecture route in the Inicio menu', () => {
-    const shell = TestBed.createComponent(ShellComponent).componentInstance;
-    expect(shell.navigationGroups.find((group) => group.label === 'Inicio')?.items)
-      .toContainEqual({ label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' });
+  it('registers the architecture route', () => {
     const shellRoute = routes.find((route) => route.component === ShellComponent);
     expect(shellRoute?.children?.find((route) => route.path === 'component-diagram')?.component)
       .toBe(ArquitecturaComponent);

@@ -135,11 +135,17 @@
       <div class="catalog-field">
         <label for="field-perfil">Perfil <abbr title="obligatorio">*</abbr></label>
         <p-select size="small" [fluid]="true" inputId="field-perfil" name="idPerfil"
-          [options]="profileOptions" optionLabel="label" optionValue="value"
+          [options]="selectableProfiles()" optionLabel="label" optionValue="value" optionDisabled="disabled"
           [ngModel]="createForm.idPerfil" (ngModelChange)="onProfileChange($event)"
+          [loading]="loadingProfiles()" [disabled]="loadingProfiles() || !!profilesError()"
           placeholder="Selecciona un perfil" appendTo="body" />
-        @if (selectedUser() && createForm.idPerfil !== null && createForm.idPerfil !== 1 && createForm.idPerfil !== 2) {
+        @if (!loadingProfiles() && !profilesError() && selectedUser() && createForm.idPerfil !== null
+          && selectableProfiles()[0]?.disabled && createForm.idPerfil === selectedUser()?.idPerfil) {
           <small class="catalog-field-hint">Perfil actual: {{ createForm.idPerfil }}. Ya no está disponible para nuevas selecciones y se conservará si no lo cambias.</small>
+        }
+        @if (profilesError()) {
+          <small class="catalog-field-error" role="alert">{{ profilesError() }}</small>
+          <button type="button" class="catalog-row-action" (click)="loadProfiles()" [disabled]="loadingProfiles()">Reintentar</button>
         }
       </div>
       <div class="catalog-field">
@@ -184,7 +190,7 @@
         <p-button type="button" label="Cancelar" severity="secondary" [outlined]="true" size="small"
           [disabled]="saving() || deactivating()" (onClick)="closeModal()" />
         <p-button type="submit" [label]="selectedUser() ? 'Guardar cambios' : 'Crear usuario'" size="small"
-          [disabled]="saving() || deactivating()" [loading]="saving()" />
+          [disabled]="saving() || deactivating() || loadingProfiles() || !!profilesError()" [loading]="saving()" />
       </div>
     </div>
   </form>

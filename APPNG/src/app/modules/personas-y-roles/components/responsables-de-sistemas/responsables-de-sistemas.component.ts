@@ -352,6 +352,7 @@ export class ResponsablesDeSistemasComponent implements OnInit {
         .subscribe({
           next: () => {
             this.toastService.success('Responsabilidad de sistema actualizada correctamente');
+            this.saving.set(false);
             this.closeModal();
             this.loadSystemResponsibilities();
           },
@@ -369,6 +370,7 @@ export class ResponsablesDeSistemasComponent implements OnInit {
     this.systemResponsibilitiesService.createSystemResponsibility(createBody).subscribe({
       next: () => {
         this.toastService.success('Responsabilidad de sistema creada correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadSystemResponsibilities();
       },
@@ -384,6 +386,14 @@ export class ResponsablesDeSistemasComponent implements OnInit {
     this.loadError.set('');
     this.systemResponsibilitiesService.getAllSystemResponsibilities().subscribe({
       next: (items) => {
+        if (!Array.isArray(items) || items.some((item) => !item || typeof item !== 'object')) {
+          this.loading.set(false);
+          this.rows.set([]);
+          const message = 'La respuesta de responsabilidades de sistema contiene datos inválidos.';
+          this.loadError.set(message);
+          this.toastService.error(message);
+          return;
+        }
         this.rows.set(items.map((item) => this.toRow(item)));
         this.loading.set(false);
       },

@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { ApiResponse, User, UserCreateRequest, UserPasswordRequest, UserResponse, UserUpdateRequest } from './models/user.model';
+import { ApiResponse, User, UserCreateRequest, UserPasswordRequest, UserProfile, UserResponse, UserUpdateRequest } from './models/user.model';
 
 const JSON_HEADERS = new HttpHeaders({ Accept: 'application/json' });
 
@@ -11,6 +11,10 @@ export class UsersService {
   private readonly baseUrl = `${environment.apiUrl}/user`;
 
   constructor(private readonly http: HttpClient) {}
+
+  getProfiles(): Observable<UserProfile[]> {
+    return this.http.get<UserProfile[]>(`${environment.apiUrl}/catalogos/perfiles`);
+  }
 
   getUsers(): Observable<ApiResponse<User[]>> {
     return this.http

@@ -79,6 +79,23 @@
   scrollbar-width: thin;
 }
 
+.menu-state {
+  display: grid;
+  gap: 8px;
+  margin: 8px;
+  color: #4f4852;
+  font-size: 13px;
+}
+
+.menu-state button {
+  padding: 4px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--brand-primary-dark);
+  cursor: pointer;
+}
+
 .group + .group { margin-top: 10px; }
 
 .group-toggle,
@@ -268,6 +285,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: min(45vw, 360px);
   height: 24px;
   padding: 0 8px;
   border-radius: 6px;
@@ -278,7 +297,14 @@
   letter-spacing: 0.04em;
 }
 
+.environment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -307,8 +333,6 @@
   font-size: 11px;
   font-weight: 700;
 }
-
-.user-name { font-size: 13px; font-weight: 600; }
 
 .icon-button {
   width: 32px;
@@ -399,8 +423,7 @@
 
 @media (max-width: 720px) {
   .location,
-  .brand-compact .brand-name,
-  .user-name { display: none; }
+  .brand-compact .brand-name { display: none; }
   .topbar { gap: 8px; padding: 0 12px; }
   .main-content { padding: 12px; }
   .app-footer span:last-child { display: none; }

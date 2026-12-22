@@ -73,12 +73,9 @@ export class UsuariosComponent implements OnInit {
   readonly loadingPeople = signal(false);
   readonly peopleError = signal('');
   readonly peopleOptions = signal<{ label: string; value: string; disabled?: boolean }[]>([]);
-  readonly profileOptions = [
-    { label: 'Administrador', value: 1 },
-    { label: 'Editor', value: 2 },
-    { label: 'Supervisor', value: 3 },
-    { label: 'Consulta', value: 4 },
-  ];
+  readonly loadingProfiles = signal(false);
+  readonly profilesError = signal('');
+  readonly profileOptions = signal<{ label: string; value: number; disabled?: boolean }[]>([]);
   readonly statusOptions = [
     { label: 'Activo', value: '1' },
     { label: 'Inactivo', value: '0' },
@@ -94,6 +91,16 @@ export class UsuariosComponent implements OnInit {
     const currentId = this.selectedUser()?.personId;
     if (currentId != null && currentId !== '' && !options.some((option) => option.value === currentId)) {
       return [{ label: `Persona no encontrada (ID: ${currentId})`, value: currentId, disabled: true }, ...options];
+    }
+    return options;
+  });
+
+  readonly selectableProfiles = computed(() => {
+    const options = this.profileOptions();
+    const currentId = this.selectedUser()?.idPerfil;
+    if (!this.loadingProfiles() && !this.profilesError() && currentId != null
+      && !options.some((option) => option.value === currentId)) {
+      return [{ label: `Perfil no disponible (ID: ${currentId})`, value: currentId, disabled: true }, ...options];
     }
     return options;
   });
@@ -152,6 +159,7 @@ export class UsuariosComponent implements OnInit {
         this.setSelectedUser(user);
         this.modalOpen.set(true);
         this.loadPeople();
+        this.loadProfiles();
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
@@ -169,6 +177,30 @@ export class UsuariosComponent implements OnInit {
     this.statusChanged = false;
     this.modalOpen.set(true);
     this.loadPeople();
+    this.loadProfiles();
+  }
+
+  loadProfiles(): void {
+    if (this.loadingProfiles()) return;
+    this.loadingProfiles.set(true);
+    this.profilesError.set('');
+    this.profileOptions.set([]);
+    this.usersService.getProfiles().subscribe({
+      next: (profiles) => {
+        this.loadingProfiles.set(false);
+        if (!Array.isArray(profiles) || profiles.some((profile) =>
+          profile == null || !Number.isSafeInteger(profile.id) || typeof profile.nombre !== 'string' || !profile.nombre.trim(),
+        ) || new Set(profiles.map((profile) => profile.id)).size !== profiles.length) {
+          this.profilesError.set('El catálogo de perfiles contiene datos inválidos.');
+          return;
+        }
+        this.profileOptions.set(profiles.map((profile) => ({ label: profile.nombre, value: profile.id })));
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loadingProfiles.set(false);
+        this.profilesError.set(`No fue posible cargar los perfiles. ${this.httpError(error)}`);
+      },
+    });
   }
 
   loadPeople(): void {
@@ -432,9 +464,10 @@ export class UsuariosComponent implements OnInit {
   }
 
   private validateProfile(): string {
+    if (this.loadingProfiles() || this.profilesError()) return 'Es necesario cargar el catálogo de perfiles.';
     const profile = this.createForm.idPerfil;
     const existing = this.selectedUser();
-    return !this.profileOptions.some((option) => option.value === profile)
+    return !this.profileOptions().some((option) => option.value === profile)
       && !(existing && profile !== null && profile === existing.idPerfil)
       ? 'Selecciona un perfil válido.'
       : '';

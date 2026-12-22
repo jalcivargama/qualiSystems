@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Drawer } from 'primeng/drawer';
@@ -9,18 +9,7 @@ import { filter } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../pages/login/auth.service';
 import { NavIconComponent } from './nav-icon.component';
-
-interface NavigationItem {
-  label: string;
-  route: string;
-  icon: string;
-}
-
-interface NavigationGroup {
-  label: string;
-  icon: string;
-  items: NavigationItem[];
-}
+import { NavigationGroup, NavigationService } from './navigation.service';
 
 const COLLAPSED_KEY = 'qualiSystems.nav.collapsed';
 const GROUPS_KEY = 'qualiSystems.nav.closedGroups';
@@ -32,11 +21,12 @@ const GROUPS_KEY = 'qualiSystems.nav.closedGroups';
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css',
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changes = inject(ChangeDetectorRef);
+  private readonly navigationService = inject(NavigationService);
 
   readonly appVersion = environment.version;
   readonly collapsed = signal(readFlag(COLLAPSED_KEY));
@@ -47,64 +37,13 @@ export class ShellComponent {
   readonly currentPath = signal(pathOf(this.router.url));
   readonly flyoutGroup = signal<NavigationGroup | null>(null);
 
-  readonly navigationGroups: NavigationGroup[] = [
-    {
-      label: 'Inicio',
-      icon: 'home',
-      items: [
-        { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
-        { label: 'Explorar dependencias', route: '/explorador-dependencias', icon: 'explore' },
-        { label: 'Arquitectura', route: '/component-diagram', icon: 'architecture' },
-        { label: 'Diagrama de Arquitectura', route: '/diagrama-arquitectura', icon: 'architecture-diagram' },
-        { label: 'Buscar componentes', route: '/busqueda-componentes', icon: 'search' },
-        { label: 'Buscar responsables', route: '/busqueda-responsables', icon: 'search' },
-      ],
-    },
-    {
-      label: 'Catálogos',
-      icon: 'catalogs',
-      items: [
-        { label: 'Tecnología', route: '/catalogos/technology', icon: 'technology' },
-        { label: 'Tipos de dependencia', route: '/catalogos/dependency_type', icon: 'dependency-type' },
-        { label: 'Personas', route: '/catalogos/person', icon: 'people' },
-        { label: 'Usuarios', route: '/catalogos/user', icon: 'users' },
-        { label: 'Roles de responsabilidad', route: '/catalogos/responsibility_role', icon: 'roles' },
-        { label: 'Áreas', route: '/catalogos/area', icon: 'areas' },
-      ],
-    },
-    {
-      label: 'Componentes',
-      icon: 'components',
-      items: [
-        { label: 'Componentes', route: '/catalogos/catalog_component', icon: 'components' },
-        {
-          label: 'Grupos de componentes',
-          route: '/catalogos/component-groups',
-          icon: 'component-groups',
-        },
-        { label: 'Sistemas', route: '/catalogos/system_detail', icon: 'systems' },
-        { label: 'APIs', route: '/catalogos/api_detail', icon: 'apis' },
-        { label: 'Bases de datos', route: '/catalogos/database_detail', icon: 'databases' },
-        { label: 'Infraestructura', route: '/catalogos/infrastructure_detail', icon: 'infrastructure' },
-        { label: 'Stack tecnológico', route: '/catalogos/component_technology', icon: 'stack' },
-      ],
-    },
-    {
-      label: 'Dependencias',
-      icon: 'dependencies',
-      items: [
-        { label: 'Dependencias', route: '/catalogos/dependency', icon: 'dependencies' },
-        { label: 'Editor de dependencias', route: '/editor-dependencias', icon: 'dependency-editor' },
-        { label: 'Flujos de datos', route: '/catalogos/data_flow', icon: 'flows' },
-        { label: 'Despliegues', route: '/catalogos/system_deployment', icon: 'deployments' },
-        { label: 'Responsables de sistemas', route: '/catalogos/system_responsibility', icon: 'owners' },
-      ],
-    },
-  ];
+  readonly navigationGroups = signal<NavigationGroup[]>([]);
+  readonly loadingMenu = signal(false);
+  readonly menuError = signal('');
 
   readonly activeItem = computed(() => {
     const path = this.currentPath();
-    for (const group of this.navigationGroups) {
+    for (const group of this.navigationGroups()) {
       const item = group.items.find((entry) => entry.route === path);
       if (item) return item;
     }
@@ -113,7 +52,7 @@ export class ShellComponent {
 
   readonly activeGroup = computed(() => {
     const path = this.currentPath();
-    return this.navigationGroups.find((group) => group.items.some((item) => item.route === path))?.label ?? null;
+    return this.navigationGroups().find((group) => group.items.some((item) => item.route === path))?.label ?? null;
   });
 
   readonly rail = computed(() => this.collapsed() && !this.narrow());
@@ -140,6 +79,26 @@ export class ShellComponent {
         this.currentPath.set(pathOf(this.router.url));
         this.drawerOpen.set(false);
       });
+  }
+
+  ngOnInit(): void {
+    this.loadMenu();
+  }
+
+  loadMenu(): void {
+    if (this.loadingMenu()) return;
+    this.loadingMenu.set(true);
+    this.menuError.set('');
+    this.navigationService.getMenu().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (groups) => {
+        this.navigationGroups.set(groups);
+        this.loadingMenu.set(false);
+      },
+      error: () => {
+        this.loadingMenu.set(false);
+        this.menuError.set('No fue posible cargar el menú. Intenta nuevamente.');
+      },
+    });
   }
 
   isOpen(label: string): boolean {
