@@ -48,7 +48,9 @@
         <span class="location">{{ activeItem()?.label }}</span>
       }
       <span class="spacer"></span>
-      <span class="environment"><span class="dot" aria-hidden="true"></span><span class="sr-only">Ambiente</span> DEMO</span>
+      <span class="environment" [title]="auth.displayName">
+        <span class="dot" aria-hidden="true"></span><span class="environment-name">{{ auth.displayName }}</span>
+      </span>
       <button
         class="user-trigger"
         type="button"
@@ -58,7 +60,6 @@
         (click)="account.toggle($event)"
       >
         <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-        <span class="user-name">{{ auth.displayName }}</span>
       </button>
     </header>
     <main class="main-content" id="contenido" tabindex="-1">
@@ -91,7 +92,6 @@
 <p-popover #account appendTo="body" ariaLabel="Cuenta" (onShow)="userOpen.set(true)" (onHide)="userOpen.set(false)">
   <div class="account">
     <strong>{{ auth.displayName }}</strong>
-    <span>Administrador</span>
     <button type="button" (click)="auth.signOut()">Cerrar sesión</button>
   </div>
 </p-popover>
@@ -118,7 +118,25 @@
 
 <ng-template #groups let-flyout="flyout">
   <div>
-    @for (group of navigationGroups; track group.label) {
+    @if (loadingMenu()) {
+      <p class="menu-state" role="status">
+        @if (rail()) { <span aria-hidden="true">...</span><span class="sr-only">Cargando menú...</span> }
+        @else { Cargando menú... }
+      </p>
+    } @else if (menuError()) {
+      <div class="menu-state" role="alert">
+        <span [class.sr-only]="rail()">{{ menuError() }}</span>
+        <button type="button" (click)="loadMenu()" aria-label="Reintentar cargar el menú">
+          {{ rail() ? '↻' : 'Reintentar' }}
+        </button>
+      </div>
+    } @else if (!navigationGroups().length) {
+      <p class="menu-state" role="status">
+        @if (rail()) { <span aria-hidden="true">—</span><span class="sr-only">No hay opciones disponibles.</span> }
+        @else { No hay opciones disponibles. }
+      </p>
+    }
+    @for (group of navigationGroups(); track group.label) {
       <section class="group">
         <button
           class="group-toggle"
