@@ -1,9 +1,14 @@
 import type { CatalogComponent } from '../../componentes/models/component.model';
 
-/** Grupo de componentes (GET / POST / PUT). */
+/** Grupo de componentes (GET / PUT). */
 export interface ComponentGroup {
   id: number;
   name: string;
+}
+
+/** Respuesta mínima del POST de creación de grupos. */
+export interface ComponentGroupCreatedResponse {
+  id: number;
 }
 
 /** Body para crear un grupo vacío. */

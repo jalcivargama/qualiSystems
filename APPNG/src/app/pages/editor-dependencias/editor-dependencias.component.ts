@@ -339,6 +339,7 @@ export class EditorDependenciasComponent implements OnInit {
   readonly createGroupSaving = signal(false);
   readonly createGroupError = signal('');
   private pendingCreateGroupPosition: Point | null = null;
+  private pendingCreatedGroupId: number | null = null;
 
   readonly createComponentVisible = signal(false);
 
@@ -895,22 +896,35 @@ export class EditorDependenciasComponent implements OnInit {
     this.createGroupError.set('');
 
     try {
-      const created = await firstValueFrom(
-        this.componentGroupsService.createGroup({ name: trimmed }),
-      );
-      const groupId = created.id;
-      const groupName = created.name;
-      if (groupId == null || !Number.isFinite(groupId)) {
-        throw new Error('La respuesta no incluye id de grupo.');
-      }
+      const groupId = await this.persistCreatedGroup(trimmed);
+      let recovered = false;
+      try {
+        const group = await this.loadCreatedGroup(groupId);
+        recovered = true;
+        const groupName = String(group.name ?? '').trim();
+        if (!groupName) {
+          throw new Error('La respuesta del grupo no incluye nombre válido.');
+        }
 
-      const nodeId = await this.groupCanvas.addEmptyGroup(groupId, groupName, position);
-      this.upsertGroupListItem({ id: groupId, name: groupName });
-      this.createGroupVisible.set(false);
-      this.pendingCreateGroupPosition = null;
-      this.createGroupError.set('');
-      await this.focusNode(nodeId);
-      this.toast.success('Grupo creado correctamente');
+        const nodeId = await this.groupCanvas.addEmptyGroup(group.id, groupName, position);
+        this.upsertGroupListItem({ id: group.id, name: groupName });
+        this.createGroupVisible.set(false);
+        this.pendingCreateGroupPosition = null;
+        this.pendingCreatedGroupId = null;
+        this.createGroupError.set('');
+        await this.focusNode(nodeId);
+        this.toast.success('Grupo creado correctamente');
+      } catch (error: unknown) {
+        if (!recovered) {
+          this.createGroupError.set(
+            'El grupo se creó, pero no fue posible recuperar su información.',
+          );
+          this.loadGroups();
+        } else {
+          this.createGroupError.set(this.resolveGroupError(error, 'create'));
+          this.loadGroups();
+        }
+      }
     } catch (error: unknown) {
       this.createGroupError.set(this.resolveGroupError(error, 'create'));
     } finally {
@@ -923,6 +937,10 @@ export class EditorDependenciasComponent implements OnInit {
     this.createGroupVisible.set(false);
     this.createGroupError.set('');
     this.pendingCreateGroupPosition = null;
+    if (this.pendingCreatedGroupId != null) {
+      this.pendingCreatedGroupId = null;
+      this.loadGroups();
+    }
   }
 
   openCreateComponent(): void {
@@ -1464,6 +1482,51 @@ export class EditorDependenciasComponent implements OnInit {
     });
   }
 
+  private async persistCreatedGroup(name: string): Promise<number> {
+    if (this.pendingCreatedGroupId != null) {
+      return this.pendingCreatedGroupId;
+    }
+
+    const created = await firstValueFrom(
+      this.componentGroupsService.createGroup({ name }),
+    );
+    const groupId = created?.id;
+    if (groupId == null || !Number.isFinite(groupId)) {
+      throw new Error('La respuesta no incluye id de grupo.');
+    }
+    this.pendingCreatedGroupId = groupId;
+    return groupId;
+  }
+
+  private async loadCreatedGroup(id: number): Promise<ComponentGroup> {
+    const asCreatedGroup = (group: ComponentGroup | undefined): ComponentGroup | null => {
+      const name = String(group?.name ?? '').trim();
+      if (group?.id !== id || !name) return null;
+      return { id, name };
+    };
+
+    try {
+      const loaded = asCreatedGroup(await firstValueFrom(this.componentGroupsService.getGroup(id)));
+      if (loaded) return loaded;
+    } catch {
+      // Reintenta la consulta del grupo persistido.
+    }
+
+    try {
+      const retried = asCreatedGroup(await firstValueFrom(this.componentGroupsService.getGroup(id)));
+      if (retried) return retried;
+    } catch {
+      // Recupera el grupo desde el listado para no repetir el POST.
+    }
+
+    const groups = await firstValueFrom(this.componentGroupsService.getGroups());
+    const found = asCreatedGroup(
+      (Array.isArray(groups) ? groups : []).find((group) => group?.id === id),
+    );
+    if (found) return found;
+    throw new Error('No fue posible recuperar el grupo creado.');
+  }
+
   private loadGroups(): void {
     this.groupsState.set('loading');
     this.groupsError.set('');
@@ -1508,6 +1571,7 @@ export class EditorDependenciasComponent implements OnInit {
 
     if (data.groupId === EDITOR_NEW_GROUP_MARKER) {
       this.pendingCreateGroupPosition = dropPosition;
+      this.pendingCreatedGroupId = null;
       this.createGroupError.set('');
       this.createGroupVisible.set(true);
       return;
