@@ -79,8 +79,6 @@ export interface ArchitectureNodeHasMoreUpdate {
 }
 
 export interface ArchitectureGraphExpandResponse {
-  rootType: ArchitectureRootType;
-  rootId: number;
   primaryGroupId: number | null;
   addedGroups: ArchitectureGraphGroupDto[];
   addedNodes: ArchitectureGraphNodeDto[];

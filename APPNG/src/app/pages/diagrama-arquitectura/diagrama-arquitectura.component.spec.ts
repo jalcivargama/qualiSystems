@@ -40,8 +40,6 @@ describe('DiagramaArquitecturaComponent', () => {
   const getComponentGraph = vi.fn(() => of(graphResponse));
   const expandGraph = vi.fn(() =>
     of({
-      rootType: 'COMPONENT' as const,
-      rootId: 1,
       primaryGroupId: null,
       addedGroups: [],
       addedNodes: [],
