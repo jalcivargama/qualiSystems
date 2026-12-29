@@ -41,6 +41,7 @@ import { firstValueFrom } from 'rxjs';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { ToastService } from '../../core/toast.service';
+import { toCatalogUpperCase } from '../../shared/functions/input.functions';
 import { NavIconComponent } from '../../layout/nav-icon.component';
 import { ComponentGroupsService } from '../../modules/catalogo-principal/components/component-groups/component-groups.service';
 import type { ComponentGroup } from '../../modules/catalogo-principal/components/component-groups/models/component-group.model';
@@ -888,7 +889,7 @@ export class EditorDependenciasComponent implements OnInit {
 
   async onCreateGroupConfirm(name: string): Promise<void> {
     if (this.createGroupSaving()) return;
-    const trimmed = name.trim();
+    const trimmed = toCatalogUpperCase(name).trim();
     if (!trimmed || trimmed.length > 200) {
       this.createGroupError.set('El nombre es obligatorio y no puede exceder 200 caracteres.');
       return;
@@ -1544,7 +1545,7 @@ export class EditorDependenciasComponent implements OnInit {
     }
 
     const created = await firstValueFrom(
-      this.componentGroupsService.createGroup({ name }),
+      this.componentGroupsService.createGroup({ name: toCatalogUpperCase(name).trim() }),
     );
     const groupId = created?.id;
     if (groupId == null || !Number.isFinite(groupId)) {

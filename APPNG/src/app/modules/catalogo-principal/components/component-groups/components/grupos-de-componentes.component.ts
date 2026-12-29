@@ -12,6 +12,8 @@ import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-sta
 import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
 import { CatalogToolbarComponent } from '../../../../../shared/catalog/catalog-toolbar.component';
 import { DeleteGroupDialogComponent } from '../../../../../shared/catalog/delete-group-dialog/delete-group-dialog.component';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../../shared/functions/input.functions';
 import { ComponentGroupsService } from '../component-groups.service';
 import type { ComponentGroup } from '../models/component-group.model';
 
@@ -32,6 +34,7 @@ const MAX_NAME_LENGTH = 200;
     CatalogSurfaceComponent,
     CatalogStateComponent,
     DeleteGroupDialogComponent,
+    UppercaseInputDirective,
   ],
   templateUrl: './grupos-de-componentes.component.html',
   styleUrl: './grupos-de-componentes.component.css',
@@ -85,7 +88,7 @@ export class GruposDeComponentesComponent implements OnInit {
   }
 
   get canSubmit(): boolean {
-    const name = this.formName.trim();
+    const name = toCatalogUpperCase(this.formName).trim();
     return name.length > 0 && name.length <= MAX_NAME_LENGTH;
   }
 
@@ -100,7 +103,7 @@ export class GruposDeComponentesComponent implements OnInit {
   openEdit(row: GroupRow): void {
     this.isEditing.set(true);
     this.editingGroupId.set(row.id);
-    this.formName = row.name ?? '';
+    this.formName = toCatalogUpperCase(row.name ?? '');
     this.formError.set('');
     this.modalOpen.set(true);
   }
@@ -119,7 +122,8 @@ export class GruposDeComponentesComponent implements OnInit {
       return;
     }
 
-    const name = this.formName.trim();
+    const name = toCatalogUpperCase(this.formName).trim();
+    this.formName = name;
     if (!name) {
       this.formError.set('Completa los campos obligatorios.');
       return;

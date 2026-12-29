@@ -23,9 +23,10 @@
         autocomplete="off"
         [maxlength]="maxLength"
         [ngModel]="name()"
-        (ngModelChange)="name.set($event)"
+        (ngModelChange)="onNameChange($event)"
         [disabled]="saving()"
         placeholder="Ej. QColisión"
+        appUppercase
       />
       <span class="create-group-hint">Máximo {{ maxLength }} caracteres.</span>
     </div>
