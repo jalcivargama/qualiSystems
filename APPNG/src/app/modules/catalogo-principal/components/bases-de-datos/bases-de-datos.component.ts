@@ -10,9 +10,11 @@ import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
 import {
+  toCatalogUpperCase,
   transformInputToLowerCase,
   transformPasteToLowerCase,
 } from '../../../../shared/functions/input.functions';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
@@ -48,6 +50,7 @@ type DatabaseForm = {
     Button,
     InputText,
     Select,
+    UppercaseInputDirective,
     ConfirmDialog,
     CatalogHeaderComponent,
     CatalogToolbarComponent,
@@ -179,9 +182,9 @@ export class BasesDeDatosComponent implements OnInit {
     this.form = {
       componentId,
       engine: row.engine ?? '',
-      engineVersion: row.engineVersion ?? '',
+      engineVersion: toCatalogUpperCase(row.engineVersion ?? ''),
       instanceName: (row.instanceName ?? '').toLowerCase(),
-      schemaName: row.schemaName ?? '',
+      schemaName: toCatalogUpperCase(row.schemaName ?? ''),
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -250,10 +253,12 @@ export class BasesDeDatosComponent implements OnInit {
     }
 
     const engine = this.form.engine.trim();
-    const engineVersion = this.form.engineVersion.trim();
+    const engineVersion = toCatalogUpperCase(this.form.engineVersion).trim();
     const instanceName = this.form.instanceName.trim().toLowerCase();
-    const schemaName = this.form.schemaName.trim();
+    const schemaName = toCatalogUpperCase(this.form.schemaName).trim();
+    this.form.engineVersion = engineVersion;
     this.form.instanceName = instanceName;
+    this.form.schemaName = schemaName;
 
     if (!engine) {
       this.formError.set('Completa los campos obligatorios.');

@@ -28,6 +28,7 @@
               required
               maxlength="200"
               placeholder="Ingresa nombre"
+              appUppercase
             />
           </div>
           
@@ -50,6 +51,7 @@
               [(ngModel)]="form.acronym"
               maxlength="50"
               placeholder="Ingresa acrónimo"
+              appUppercase
             />
           </div>
 
@@ -125,6 +127,7 @@
                             [name]="'frontVersion-' + component.id + '-' + env.env"
                             (ngModelChange)="updateEnvField(component.id, envIndex, 'version', $event)"
                             placeholder="ej. 2.0.1"
+                            appUppercase
                           />
                         </div>
                         <div class="form-field">
@@ -187,6 +190,7 @@
                             [name]="'apiVersion-' + component.id + '-' + env.env"
                             (ngModelChange)="updateEnvField(component.id, envIndex, 'version', $event)"
                             placeholder="ej. 1.2.0"
+                            appUppercase
                           />
                         </div>
                         <div class="form-field">
@@ -239,6 +243,7 @@
                         [ngModel]="component.engineVersion"
                         (ngModelChange)="patchDatabaseField(component.id, 'engineVersion', $event)"
                         placeholder="ej. 19c"
+                        appUppercase
                       />
                     </div>
                     <div class="form-field">
@@ -261,6 +266,7 @@
                         [ngModel]="component.schemaName"
                         (ngModelChange)="patchDatabaseField(component.id, 'schemaName', $event)"
                         placeholder="SCHEMA_APP"
+                        appUppercase
                       />
                     </div>
                     <div class="form-field full-width">

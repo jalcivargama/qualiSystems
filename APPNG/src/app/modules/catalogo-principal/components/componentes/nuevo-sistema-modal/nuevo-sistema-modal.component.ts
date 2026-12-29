@@ -5,6 +5,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Select } from 'primeng/select';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../../shared/functions/input.functions';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
 import { PeopleService } from '../../../../personas-y-roles/components/personas/people.service';
 import { Person } from '../../../../personas-y-roles/components/personas/models/person.model';
@@ -29,7 +31,7 @@ type SystemBaseForm = {
 
 @Component({
   selector: 'app-nuevo-sistema-modal',
-  imports: [CommonModule, FormsModule, Select],
+  imports: [CommonModule, FormsModule, Select, UppercaseInputDirective],
   templateUrl: './nuevo-sistema-modal.component.html',
   styleUrl: './nuevo-sistema-modal.component.css',
 })
@@ -213,7 +215,9 @@ export class NuevoSistemaModalComponent implements OnInit {
     field: 'engine' | 'engineVersion' | 'instanceName' | 'schemaName' | 'jndiName',
     value: string | number | null,
   ): void {
-    const normalized = value == null ? '' : String(value);
+    const raw = value == null ? '' : String(value);
+    const normalized =
+      field === 'engineVersion' || field === 'schemaName' ? toCatalogUpperCase(raw) : raw;
     this.components.update((list) =>
       list.map((component) =>
         component.id === componentId && component.kind === 'DATABASE'
@@ -233,7 +237,12 @@ export class NuevoSistemaModalComponent implements OnInit {
       list.map((component) => {
         if (component.id !== componentId || !('environments' in component)) return component;
         const environments = component.environments.map((env, index) =>
-          index === envIndex ? { ...env, [field]: value } : env,
+          index === envIndex
+            ? {
+                ...env,
+                [field]: field === 'version' ? toCatalogUpperCase(value) : value,
+              }
+            : env,
         );
         return { ...component, environments };
       }),
@@ -241,7 +250,8 @@ export class NuevoSistemaModalComponent implements OnInit {
   }
 
   submit(): void {
-    const name = this.form.name.trim();
+    const name = toCatalogUpperCase(this.form.name).trim();
+    this.form.name = name;
     if (!name) {
       this.formError.set('El nombre es obligatorio.');
       return;
@@ -256,15 +266,33 @@ export class NuevoSistemaModalComponent implements OnInit {
     const payload: NuevoSistemaForm = {
       isActive: this.form.isActive,
       name,
-      acronym: this.form.acronym.trim(),
+      acronym: toCatalogUpperCase(this.form.acronym).trim(),
       description: this.form.description.trim(),
       responsiblePersonId: this.responsiblePersonId(),
-      components: this.components().map((component) => structuredClone(component)),
+      components: this.components().map((component) => this.homologateChild(component)),
     };
 
     this.saved.emit(payload);
     this.toastService.success('Formulario de nuevo sistema listo');
     this.close();
+  }
+
+  private homologateChild(component: SystemChildComponent): SystemChildComponent {
+    const clone = structuredClone(component);
+    if (clone.kind === 'FRONTEND' || clone.kind === 'API') {
+      return {
+        ...clone,
+        environments: clone.environments.map((env) => ({
+          ...env,
+          version: toCatalogUpperCase(env.version).trim(),
+        })),
+      };
+    }
+    return {
+      ...clone,
+      engineVersion: toCatalogUpperCase(clone.engineVersion).trim(),
+      schemaName: toCatalogUpperCase(clone.schemaName).trim(),
+    };
   }
 
   private createComponent(kind: SystemComponentKind): SystemChildComponent {

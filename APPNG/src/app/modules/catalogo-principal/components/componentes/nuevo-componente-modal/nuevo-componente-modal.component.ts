@@ -29,9 +29,11 @@ import { SystemDetailRequest } from '../../sistemas/models/system-detail.model';
 import { ComponentsService } from '../components.service';
 import { CatalogComponent, ComponentRequest, ComponentType } from '../models/component.model';
 import {
+  toCatalogUpperCase,
   transformInputToLowerCase,
   transformPasteToLowerCase,
 } from '../../../../../shared/functions/input.functions';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
@@ -60,7 +62,16 @@ import {
 
 @Component({
   selector: 'app-nuevo-componente-modal',
-  imports: [FormsModule, Dialog, Button, InputText, Textarea, Select, CatalogDateComponent],
+  imports: [
+    FormsModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    CatalogDateComponent,
+    UppercaseInputDirective,
+  ],
   templateUrl: './nuevo-componente-modal.component.html',
   styleUrl: './nuevo-componente-modal.component.css',
 })
@@ -271,7 +282,10 @@ export class NuevoComponenteModalComponent implements OnInit {
       list.map((draft) => {
         if (draft.id !== draftId) return draft;
         if (field === 'name' && draft.kind === 'DATABASE') {
-          return { ...draft, name: stripDatabaseNameAffixes(value) };
+          return { ...draft, name: toCatalogUpperCase(stripDatabaseNameAffixes(value)) };
+        }
+        if (field === 'name' || field === 'acronym') {
+          return { ...draft, [field]: toCatalogUpperCase(value) };
         }
         return { ...draft, [field]: value };
       }),
@@ -325,7 +339,15 @@ export class NuevoComponenteModalComponent implements OnInit {
   ): void {
     this.drafts.update((list) =>
       list.map((draft) =>
-        draft.id === draftId ? { ...draft, api: { ...draft.api, [field]: value } } : draft,
+        draft.id === draftId
+          ? {
+              ...draft,
+              api: {
+                ...draft.api,
+                [field]: field === 'apiVersion' ? toCatalogUpperCase(value) : value,
+              },
+            }
+          : draft,
       ),
     );
   }
@@ -335,7 +357,9 @@ export class NuevoComponenteModalComponent implements OnInit {
     field: 'engine' | 'engineVersion' | 'instanceName' | 'schemaName',
     value: string | number | null,
   ): void {
-    const normalized = value == null ? '' : String(value);
+    const raw = value == null ? '' : String(value);
+    const normalized =
+      field === 'engineVersion' || field === 'schemaName' ? toCatalogUpperCase(raw) : raw;
     this.drafts.update((list) =>
       list.map((draft) =>
         draft.id === draftId
@@ -548,9 +572,18 @@ export class NuevoComponenteModalComponent implements OnInit {
     return {
       ...structuredClone(rest),
       name: this.resolveDraftName(draft),
-      acronym: draft.acronym.trim(),
+      acronym: toCatalogUpperCase(draft.acronym).trim(),
       resourceType: draft.resourceType.trim(),
       description: draft.description.trim(),
+      api: {
+        ...rest.api,
+        apiVersion: toCatalogUpperCase(rest.api.apiVersion).trim(),
+      },
+      database: {
+        ...rest.database,
+        engineVersion: toCatalogUpperCase(rest.database.engineVersion).trim(),
+        schemaName: toCatalogUpperCase(rest.database.schemaName).trim(),
+      },
       responsiblePersonId: draft.kind === 'SYSTEM' ? draft.responsiblePersonId : null,
       responsibleRoleId: draft.kind === 'SYSTEM' ? draft.responsibleRoleId : null,
       technologyIds: [...draft.technologyIds],
@@ -558,7 +591,7 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   private resolveDraftName(draft: NuevoComponenteDraft): string {
-    const raw = draft.name.trim();
+    const raw = toCatalogUpperCase(draft.name).trim();
     if (!raw) return '';
     if (draft.kind === 'DATABASE') {
       return buildDatabaseComponentName(raw);

@@ -9,6 +9,8 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../shared/functions/input.functions';
 import { SearchableSelectOption } from '../../../../shared/ui/searchable-select/searchable-select.models';
 import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
@@ -43,6 +45,7 @@ type InfrastructureForm = {
     Button,
     InputText,
     Select,
+    UppercaseInputDirective,
     ConfirmDialog,
     CatalogHeaderComponent,
     CatalogToolbarComponent,
@@ -167,7 +170,7 @@ export class InfraestructuraComponent implements OnInit {
       componentId,
       hostname: row.hostname ?? '',
       ipAddress: row.ipAddress ?? '',
-      operatingSystem: row.operatingSystem ?? '',
+      operatingSystem: toCatalogUpperCase(row.operatingSystem ?? ''),
       hostingModel: (row.hostingModel as HostingModel | null) ?? '',
     };
     this.formError.set('');
@@ -237,7 +240,8 @@ export class InfraestructuraComponent implements OnInit {
 
     const hostname = this.form.hostname.trim();
     const ipAddress = this.form.ipAddress.trim();
-    const operatingSystem = this.form.operatingSystem.trim();
+    const operatingSystem = toCatalogUpperCase(this.form.operatingSystem).trim();
+    this.form.operatingSystem = operatingSystem;
     const hostingModel = this.form.hostingModel;
 
     if (hostname.length > 255) {

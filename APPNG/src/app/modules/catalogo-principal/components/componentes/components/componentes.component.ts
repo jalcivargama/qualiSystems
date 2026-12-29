@@ -11,6 +11,8 @@ import { TableModule } from 'primeng/table';
 import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../../shared/functions/input.functions';
 import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
@@ -62,6 +64,7 @@ type CreateForm = {
     CatalogStateComponent,
     NuevoSistemaModalComponent,
     NuevoComponenteModalComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './componentes.component.html',
@@ -192,11 +195,12 @@ export class ComponentesComponent implements OnInit {
     const rawName = row.name ?? '';
     this.form = {
       componentType,
-      name:
+      name: toCatalogUpperCase(
         componentType === 'DATABASE'
           ? stripDatabaseNameAffixes(rawName)
           : rawName,
-      acronym: row.acronym ?? '',
+      ),
+      acronym: toCatalogUpperCase(row.acronym ?? ''),
       resourceType: row.resourceType ?? '',
       description: row.description ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
@@ -208,13 +212,13 @@ export class ComponentesComponent implements OnInit {
   onComponentTypeChange(type: ComponentType): void {
     const previousType = this.form.componentType;
     if (previousType !== 'DATABASE' && type === 'DATABASE') {
-      this.form.name = stripDatabaseNameAffixes(this.form.name);
+      this.form.name = toCatalogUpperCase(stripDatabaseNameAffixes(this.form.name));
     }
     this.form.componentType = type;
   }
 
   onDatabaseNameChange(value: string): void {
-    this.form.name = stripDatabaseNameAffixes(value);
+    this.form.name = toCatalogUpperCase(stripDatabaseNameAffixes(value));
   }
 
   onDialogVisible(open: boolean): void {
@@ -277,6 +281,7 @@ export class ComponentesComponent implements OnInit {
     if (this.saving() || this.deleting()) return;
 
     const name = this.resolvePayloadName();
+    this.form.name = toCatalogUpperCase(this.form.name);
     if (!this.form.componentType || !name || !this.form.isActive) {
       this.formError.set('Completa los campos obligatorios.');
       return;
@@ -287,7 +292,8 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    const acronym = this.form.acronym.trim();
+    const acronym = toCatalogUpperCase(this.form.acronym).trim();
+    this.form.acronym = acronym;
     if (acronym.length > 50) {
       this.formError.set('El acrónimo no puede superar 50 caracteres.');
       return;
@@ -354,7 +360,7 @@ export class ComponentesComponent implements OnInit {
   }
 
   private resolvePayloadName(): string {
-    const raw = this.form.name.trim();
+    const raw = toCatalogUpperCase(this.form.name).trim();
     if (!raw) return '';
     if (this.form.componentType === 'DATABASE') {
       return buildDatabaseComponentName(raw);
