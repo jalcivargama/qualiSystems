@@ -164,6 +164,20 @@
               />
             </div>
 
+            <div class="catalog-field catalog-field-check">
+              <label [attr.for]="'nc-drp-' + draft.id">DRP</label>
+              <label class="catalog-check" [attr.for]="'nc-drp-' + draft.id">
+                <input
+                  [id]="'nc-drp-' + draft.id"
+                  [name]="'drp-' + draft.id"
+                  type="checkbox"
+                  [ngModel]="draft.drp"
+                  (ngModelChange)="patchDrp(draft.id, $event)"
+                  [disabled]="saving()"
+                />
+              </label>
+            </div>
+
             <div class="catalog-field is-wide">
               <label [attr.for]="'nc-description-' + draft.id">Descripción</label>
               <textarea

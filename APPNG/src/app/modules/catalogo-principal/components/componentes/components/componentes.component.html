@@ -230,6 +230,18 @@
           appendTo="body"
         />
       </div>
+      <div class="catalog-field catalog-field-check">
+        <label for="field-drp">DRP</label>
+        <label class="catalog-check" for="field-drp">
+          <input
+            id="field-drp"
+            name="drp"
+            type="checkbox"
+            [ngModel]="form.drpChecked"
+            (ngModelChange)="onDrpChange($event)"
+          />
+        </label>
+      </div>
       <div class="catalog-field is-wide">
         <label for="field-description">Descripción</label>
         <textarea

@@ -27,7 +27,7 @@ import { DatabaseDetailRequest } from '../../bases-de-datos/models/database-deta
 import { SystemDetailsService } from '../../sistemas/system-details.service';
 import { SystemDetailRequest } from '../../sistemas/models/system-detail.model';
 import { ComponentsService } from '../components.service';
-import { CatalogComponent, ComponentRequest, ComponentType } from '../models/component.model';
+import { CatalogComponent, ComponentRequest, ComponentType, drpFromCheckbox } from '../models/component.model';
 import {
   toCatalogUpperCase,
   transformInputToLowerCase,
@@ -289,6 +289,12 @@ export class NuevoComponenteModalComponent implements OnInit {
         }
         return { ...draft, [field]: value };
       }),
+    );
+  }
+
+  patchDrp(draftId: string, checked: boolean): void {
+    this.drafts.update((list) =>
+      list.map((draft) => (draft.id === draftId ? { ...draft, drp: checked } : draft)),
     );
   }
 
@@ -626,6 +632,7 @@ export class NuevoComponenteModalComponent implements OnInit {
       componentType,
       name: payload.name,
       isActive: payload.isActive,
+      drp: drpFromCheckbox(payload.drp),
     };
     if (payload.acronym) componentBody.acronym = payload.acronym;
     if (payload.resourceType) componentBody.resourceType = payload.resourceType;
@@ -831,6 +838,7 @@ export class NuevoComponenteModalComponent implements OnInit {
       acronym: '',
       resourceType: '',
       description: '',
+      drp: false,
       responsiblePersonId: null,
       responsibleRoleId: null,
       technologyIds: [],

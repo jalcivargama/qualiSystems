@@ -3,3 +3,21 @@
   color: var(--text);
   font-size: 14px;
 }
+
+.catalog-field-check {
+  justify-content: flex-start;
+}
+
+.catalog-check {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  width: auto;
+}
+
+.catalog-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand-magenta, #c2185b);
+}

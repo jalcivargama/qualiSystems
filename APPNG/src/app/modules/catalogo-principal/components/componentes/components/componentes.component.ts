@@ -23,6 +23,10 @@ import {
   CatalogComponent,
   ComponentRequest,
   ComponentType,
+  DrpFlag,
+  drpFromCheckbox,
+  isDrpChecked,
+  normalizeDrp,
 } from '../models/component.model';
 import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
@@ -45,6 +49,9 @@ type CreateForm = {
   resourceType: string;
   description: string;
   isActive: ActiveFlag;
+  drpChecked: boolean;
+  originalDrp: DrpFlag;
+  drpTouched: boolean;
 };
 
 @Component({
@@ -204,6 +211,9 @@ export class ComponentesComponent implements OnInit {
       resourceType: row.resourceType ?? '',
       description: row.description ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
+      drpChecked: isDrpChecked(row.drp),
+      originalDrp: normalizeDrp(row.drp),
+      drpTouched: false,
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -221,6 +231,11 @@ export class ComponentesComponent implements OnInit {
     this.form.name = toCatalogUpperCase(stripDatabaseNameAffixes(value));
   }
 
+  onDrpChange(checked: boolean): void {
+    this.form.drpChecked = checked;
+    this.form.drpTouched = true;
+  }
+
   onDialogVisible(open: boolean): void {
     if (!open) this.closeModal();
   }
@@ -230,6 +245,7 @@ export class ComponentesComponent implements OnInit {
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
+    this.form = this.emptyForm();
     this.formError.set('');
     this.saving.set(false);
     this.deleting.set(false);
@@ -319,6 +335,7 @@ export class ComponentesComponent implements OnInit {
         resourceType: resourceType || null,
         description: description || null,
         isActive: this.form.isActive,
+        drp: this.form.drpTouched ? drpFromCheckbox(this.form.drpChecked) : this.form.originalDrp,
       };
 
       this.componentsService.updateComponent(id, body).subscribe({
@@ -340,6 +357,7 @@ export class ComponentesComponent implements OnInit {
       componentType: this.form.componentType,
       name,
       isActive: this.form.isActive,
+      drp: drpFromCheckbox(this.form.drpChecked),
     };
     if (acronym) body.acronym = acronym;
     if (resourceType) body.resourceType = resourceType;
@@ -398,6 +416,9 @@ export class ComponentesComponent implements OnInit {
       resourceType: '',
       description: '',
       isActive: 'Y',
+      drpChecked: false,
+      originalDrp: null,
+      drpTouched: false,
     };
   }
 

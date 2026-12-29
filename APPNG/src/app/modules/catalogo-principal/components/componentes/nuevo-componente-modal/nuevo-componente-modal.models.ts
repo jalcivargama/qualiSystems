@@ -58,6 +58,7 @@ export type NuevoComponenteForm = {
   acronym: string;
   resourceType: string;
   description: string;
+  drp: boolean;
   responsiblePersonId: number | null;
   responsibleRoleId: number | null;
   technologyIds: number[];
