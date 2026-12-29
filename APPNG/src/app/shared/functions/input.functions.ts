@@ -1,3 +1,44 @@
+const CATALOG_UPPERCASE_LOCALE = 'es-MX';
+
+/**
+ * Homologa texto de catálogo a mayúsculas conservando acentos, ñ y espacios.
+ * No recorta el valor: el trim se aplica al persistir.
+ */
+export function toCatalogUpperCase(value: string | null | undefined): string {
+    return (value ?? '').toLocaleUpperCase(CATALOG_UPPERCASE_LOCALE);
+}
+
+/**
+ * Homologa un campo opcional: vacío o nulo se conserva como null.
+ */
+export function toCatalogUpperCaseOrNull(value: string | null | undefined): string | null {
+    if (value == null) return null;
+    const trimmed = value.trim();
+    return trimmed ? trimmed.toLocaleUpperCase(CATALOG_UPPERCASE_LOCALE) : null;
+}
+
+/**
+ * Reescribe el valor del control en mayúsculas y conserva la posición del cursor.
+ * Devuelve true cuando el valor cambió.
+ */
+export function applyCatalogUpperCaseToInput(
+    input: HTMLInputElement | HTMLTextAreaElement,
+): boolean {
+    if (input.disabled || input.readOnly) return false;
+
+    const current = input.value;
+    const upper = toCatalogUpperCase(current);
+    if (current === upper) return false;
+
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    input.value = upper;
+    if (start != null && end != null) {
+        input.setSelectionRange(start, end);
+    }
+    return true;
+}
+
 /**
  * Función que transforma el texto de un input a mayúsculas inmediatamente
  * @param event Evento de teclado
