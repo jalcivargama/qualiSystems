@@ -38,6 +38,24 @@ describe('EditorCanvasSession', () => {
     expect(session.hasNodes()).toBe(false);
   });
 
+  it('marca presencia independiente y la limpia al retirar el nodo', () => {
+    const session = new EditorCanvasSession();
+    session.registerGroup(5, 'group-5');
+    session.registerNode(1, 'comp-1');
+    session.markCanvasIndependent(1);
+
+    expect(session.isCanvasIndependent(1)).toBe(true);
+    expect(session.groupIds()).toEqual([5]);
+
+    session.unregisterNode(1);
+    expect(session.isCanvasIndependent(1)).toBe(false);
+
+    session.registerNode(2, 'comp-2');
+    session.markCanvasIndependent(2);
+    session.clear();
+    expect(session.isCanvasIndependent(2)).toBe(false);
+  });
+
   it('detecta tripletas conocidas en lienzo y en caché', () => {
     const session = new EditorCanvasSession();
     session.registerEdge({

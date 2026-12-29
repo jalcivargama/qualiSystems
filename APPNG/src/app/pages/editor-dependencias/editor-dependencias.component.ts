@@ -334,6 +334,7 @@ export class EditorDependenciasComponent implements OnInit {
   readonly groupPanelContext = signal<EditorGroupPanelContext | null>(null);
   readonly groupPanelLoading = signal(false);
   readonly groupDeleting = signal(false);
+  readonly groupRemoving = signal(false);
 
   readonly createGroupVisible = signal(false);
   readonly createGroupSaving = signal(false);
@@ -817,6 +818,7 @@ export class EditorDependenciasComponent implements OnInit {
     const existingId = this.session.getNodeId(componentId);
     if (existingId) {
       await this.modelService.deleteNodes([event.node.id]);
+      this.session.markCanvasIndependent(componentId);
       await this.focusNode(existingId);
       await this.ensureComponentInPersistedGroup(componentId, existingId);
       const status = this.session.getNeighborhoodStatus(componentId);
@@ -829,6 +831,7 @@ export class EditorDependenciasComponent implements OnInit {
     }
 
     this.session.registerNode(componentId, event.node.id);
+    this.session.markCanvasIndependent(componentId);
     const persistedGroupId = this.resolveCatalogGroupId(componentId);
     this.session.setPersistedGroupId(componentId, persistedGroupId);
 
@@ -958,9 +961,23 @@ export class EditorDependenciasComponent implements OnInit {
     }
   }
 
+  async onRemoveGroupFromCanvas(): Promise<void> {
+    const ctx = this.groupPanelContext();
+    if (!ctx || this.groupDeleting() || this.groupRemoving() || this.deleteGroupLoading()) {
+      return;
+    }
+
+    this.groupRemoving.set(true);
+    try {
+      await this.removeGroupFromCanvasSession(ctx.groupId);
+    } finally {
+      this.groupRemoving.set(false);
+    }
+  }
+
   async onDeleteGroupRequest(): Promise<void> {
     const ctx = this.groupPanelContext();
-    if (!ctx || this.groupDeleting() || this.deleteGroupLoading()) return;
+    if (!ctx || this.groupDeleting() || this.groupRemoving() || this.deleteGroupLoading()) return;
 
     this.deleteGroupError.set('');
     this.deleteGroupReady.set(false);
@@ -1010,7 +1027,13 @@ export class EditorDependenciasComponent implements OnInit {
 
   async onDeleteGroupConfirm(): Promise<void> {
     const target = this.deleteGroupTarget();
-    if (!target || !this.deleteGroupReady() || this.groupDeleting() || this.deleteGroupLoading()) {
+    if (
+      !target
+      || !this.deleteGroupReady()
+      || this.groupDeleting()
+      || this.groupRemoving()
+      || this.deleteGroupLoading()
+    ) {
       return;
     }
 
@@ -1332,6 +1355,39 @@ export class EditorDependenciasComponent implements OnInit {
       forceNetwork: status !== 'loaded',
       notifyOutcome: true,
     });
+  }
+
+  private async removeGroupFromCanvasSession(groupId: number): Promise<void> {
+    if (this.active?.mode === 'create') {
+      await this.discardActive(false);
+    } else if (this.panelOpen()) {
+      this.closePanelState();
+    }
+    this.closeGroupPanel();
+
+    const result = await this.groupCanvas.removeGroupFromCanvas(groupId);
+    const removedNodeIds = new Set(result.removedNodeIds);
+
+    const draftId = this.session.draftEdgeId();
+    if (draftId) {
+      const draftEdge = this.modelService.getEdgeById(draftId) as Edge | undefined;
+      if (
+        draftEdge
+        && (removedNodeIds.has(draftEdge.source) || removedNodeIds.has(draftEdge.target))
+      ) {
+        this.session.clearDraft();
+        if (this.diagramReady()) {
+          await this.modelService.deleteEdges([draftId]).catch(() => undefined);
+        }
+      }
+    }
+
+    if (this.diagramReady()) {
+      if (result.removedEdgeIds.length > 0) {
+        await refreshParallelEdgeStyles(this.modelService);
+      }
+      await this.guardedSelect([]);
+    }
   }
 
   private async removeComponentFromCanvas(componentId: number): Promise<void> {

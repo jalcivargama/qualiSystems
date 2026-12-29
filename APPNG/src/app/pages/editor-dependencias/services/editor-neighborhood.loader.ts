@@ -446,6 +446,7 @@ export class EditorNeighborhoodLoader {
     for (const node of nodesToAdd) {
       if (!this.session.hasComponent(node.data.componentId)) {
         this.session.registerNode(node.data.componentId, node.id);
+        this.session.markCanvasIndependent(node.data.componentId);
         const catalogRow = catalog.getById(node.data.componentId);
         const groupId = catalogRow?.groupId;
         this.session.setPersistedGroupId(

@@ -28,6 +28,13 @@
   gap: 8px;
 }
 
+.editor-group-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
 .editor-props-head h2 {
   margin: 0;
   font-size: 14px;
