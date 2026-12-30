@@ -1,0 +1,338 @@
+<div class="infraestructura-form">
+  <section class="catalog-form-section">
+    <div>
+      <p class="catalog-form-section-title">Información general</p>
+      <p class="catalog-form-section-copy">Datos del componente de infraestructura.</p>
+    </div>
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="infra-form-name">Nombre <abbr title="obligatorio">*</abbr></label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="infra-form-name"
+          name="infraFormName"
+          type="text"
+          [ngModel]="draft().name"
+          (ngModelChange)="patchField('name', $event)"
+          maxlength="200"
+          placeholder="Ingresa nombre"
+          autocomplete="off"
+          appUppercase
+          [disabled]="disabled()"
+        />
+        @if (fieldError('name')) {
+          <small class="catalog-field-error">{{ fieldError('name') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-isActive">Activo <abbr title="obligatorio">*</abbr></label>
+        <p-select
+          size="small"
+          [fluid]="true"
+          inputId="infra-form-isActive"
+          [options]="activeFlagOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="draft().isActive"
+          (ngModelChange)="patchField('isActive', $event)"
+          name="infraFormIsActive"
+          appendTo="body"
+          [disabled]="disabled()"
+        />
+        @if (fieldError('isActive')) {
+          <small class="catalog-field-error">{{ fieldError('isActive') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-acronym">Acrónimo</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="infra-form-acronym"
+          name="infraFormAcronym"
+          type="text"
+          [ngModel]="draft().acronym"
+          (ngModelChange)="patchField('acronym', $event)"
+          maxlength="50"
+          placeholder="Ingresa acrónimo"
+          autocomplete="off"
+          appUppercase
+          [disabled]="disabled()"
+        />
+        @if (fieldError('acronym')) {
+          <small class="catalog-field-error">{{ fieldError('acronym') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-resourceType">Tipo de recurso</label>
+        <p-select
+          size="small"
+          [fluid]="true"
+          inputId="infra-form-resourceType"
+          [options]="resourceTypeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="draft().resourceType || null"
+          (ngModelChange)="patchField('resourceType', $event ?? '')"
+          name="infraFormResourceType"
+          placeholder="Selecciona tipo…"
+          [showClear]="true"
+          appendTo="body"
+          [disabled]="disabled()"
+        />
+      </div>
+
+      <div class="catalog-field catalog-field-check">
+        <label for="infra-form-drp">DRP</label>
+        <label class="catalog-check" for="infra-form-drp">
+          <input
+            id="infra-form-drp"
+            name="infraFormDrp"
+            type="checkbox"
+            [ngModel]="draft().drpChecked"
+            (ngModelChange)="onDrpChange($event)"
+            [disabled]="disabled()"
+          />
+        </label>
+      </div>
+
+      <div class="catalog-field is-wide">
+        <label for="infra-form-description">Descripción</label>
+        <textarea
+          pTextarea
+          pSize="small"
+          fluid
+          id="infra-form-description"
+          name="infraFormDescription"
+          [ngModel]="draft().description"
+          (ngModelChange)="patchField('description', $event)"
+          rows="3"
+          placeholder="Describe el componente"
+          autocomplete="off"
+          [disabled]="disabled()"
+        ></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog-form-section">
+    <div>
+      <p class="catalog-form-section-title">Detalle de infraestructura</p>
+      <p class="catalog-form-section-copy">Hostname, red, sistema operativo y alojamiento.</p>
+    </div>
+    <div class="catalog-form">
+      <div class="catalog-field">
+        <label for="infra-form-hostname">Hostname</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="infra-form-hostname"
+          name="infraFormHostname"
+          type="text"
+          [ngModel]="draft().hostname"
+          (ngModelChange)="patchField('hostname', $event)"
+          maxlength="255"
+          placeholder="Ej. srv-app-01"
+          autocomplete="off"
+          spellcheck="false"
+          [disabled]="disabled()"
+        />
+        @if (fieldError('hostname')) {
+          <small class="catalog-field-error">{{ fieldError('hostname') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-ipAddress">Dirección IP</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="infra-form-ipAddress"
+          name="infraFormIpAddress"
+          type="text"
+          [ngModel]="draft().ipAddress"
+          (ngModelChange)="patchField('ipAddress', $event)"
+          maxlength="45"
+          placeholder="Ej. 10.10.1.25"
+          autocomplete="off"
+          spellcheck="false"
+          [disabled]="disabled()"
+        />
+        @if (fieldError('ipAddress')) {
+          <small class="catalog-field-error">{{ fieldError('ipAddress') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-operatingSystem">Sistema operativo</label>
+        <input
+          pInputText
+          pSize="small"
+          fluid
+          id="infra-form-operatingSystem"
+          name="infraFormOperatingSystem"
+          type="text"
+          [ngModel]="draft().operatingSystem"
+          (ngModelChange)="patchField('operatingSystem', $event)"
+          maxlength="200"
+          placeholder="Ej. RHEL 8"
+          autocomplete="off"
+          appUppercase
+          [disabled]="disabled()"
+        />
+        @if (fieldError('operatingSystem')) {
+          <small class="catalog-field-error">{{ fieldError('operatingSystem') }}</small>
+        }
+      </div>
+
+      <div class="catalog-field">
+        <label for="infra-form-hostingModel">Modelo de alojamiento</label>
+        <p-select
+          size="small"
+          [fluid]="true"
+          inputId="infra-form-hostingModel"
+          [options]="hostingModelOptions"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          placeholder="Sin definir"
+          appendTo="body"
+          [ngModel]="draft().hostingModel || null"
+          (ngModelChange)="onHostingModelChange($event)"
+          name="infraFormHostingModel"
+          [disabled]="disabled()"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog-form-section">
+    <div class="infraestructura-form-services-header">
+      <div>
+        <p class="catalog-form-section-title">Servicios</p>
+        <p class="catalog-form-section-copy">Colección opcional de servicios de esta infraestructura.</p>
+      </div>
+      <button
+        type="button"
+        class="catalog-add-button"
+        data-infra-add-service
+        [disabled]="disabled()"
+        (click)="addService()"
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M8 3.2v9.6M3.2 8h9.6" />
+        </svg>
+        Agregar servicio
+      </button>
+    </div>
+
+    @if (isEmptyServices()) {
+      <p class="catalog-empty-hint">No hay servicios registrados. Puedes agregar uno si lo necesitas.</p>
+    } @else {
+      <div class="infraestructura-form-services" role="list">
+        @for (service of services(); track service.localId) {
+          <div class="infraestructura-form-service" role="listitem">
+            <div class="catalog-field">
+              <label [attr.for]="'infra-svc-name-' + service.localId">
+                Nombre <abbr title="obligatorio">*</abbr>
+              </label>
+              <input
+                pInputText
+                pSize="small"
+                fluid
+                [id]="'infra-svc-name-' + service.localId"
+                [name]="'infraSvcName-' + service.localId"
+                type="text"
+                [attr.data-infra-service]="service.localId"
+                data-infra-field="name"
+                [ngModel]="service.name"
+                (ngModelChange)="patchService(service.localId, 'name', $event)"
+                maxlength="200"
+                placeholder="Ej. HTTPS APP"
+                autocomplete="off"
+                appUppercase
+                [disabled]="disabled()"
+              />
+              @if (serviceError(service.localId, 'name')) {
+                <small class="catalog-field-error">{{ serviceError(service.localId, 'name') }}</small>
+              }
+            </div>
+
+            <div class="catalog-field">
+              <label [attr.for]="'infra-svc-protocol-' + service.localId">
+                Protocolo <abbr title="obligatorio">*</abbr>
+              </label>
+              <p-select
+                size="small"
+                [fluid]="true"
+                [inputId]="'infra-svc-protocol-' + service.localId"
+                [options]="protocolOptions(service)"
+                optionLabel="label"
+                optionValue="value"
+                [ngModel]="service.protocol || null"
+                (ngModelChange)="patchService(service.localId, 'protocol', $event ?? '')"
+                [name]="'infraSvcProtocol-' + service.localId"
+                placeholder="Selecciona protocolo…"
+                appendTo="body"
+                [disabled]="disabled()"
+              />
+              @if (serviceError(service.localId, 'protocol')) {
+                <small class="catalog-field-error">{{ serviceError(service.localId, 'protocol') }}</small>
+              }
+            </div>
+
+            <div class="catalog-field">
+              <label [attr.for]="'infra-svc-port-' + service.localId">
+                Puerto <abbr title="obligatorio">*</abbr>
+              </label>
+              <input
+                pInputText
+                pSize="small"
+                fluid
+                [id]="'infra-svc-port-' + service.localId"
+                [name]="'infraSvcPort-' + service.localId"
+                type="text"
+                inputmode="numeric"
+                [attr.data-infra-service]="service.localId"
+                data-infra-field="port"
+                [ngModel]="service.port"
+                (ngModelChange)="patchService(service.localId, 'port', $event)"
+                maxlength="5"
+                placeholder="1-65535"
+                autocomplete="off"
+                [disabled]="disabled()"
+              />
+              @if (serviceError(service.localId, 'port')) {
+                <small class="catalog-field-error">{{ serviceError(service.localId, 'port') }}</small>
+              }
+            </div>
+
+            <div class="infraestructura-form-service-action">
+              <button
+                type="button"
+                class="catalog-row-action"
+                [attr.aria-label]="'Quitar servicio ' + (service.name || 'sin nombre')"
+                [disabled]="disabled()"
+                (click)="removeService(service.localId)"
+              >
+                Quitar
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (submitted() && validation().formError) {
+    <p class="catalog-form-error" role="alert">{{ validation().formError }}</p>
+  }
+</div>

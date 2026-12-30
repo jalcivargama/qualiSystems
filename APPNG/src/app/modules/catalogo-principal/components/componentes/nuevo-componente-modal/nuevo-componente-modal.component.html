@@ -15,7 +15,13 @@
   </ng-template>
   <p class="catalog-dialog-copy">
     @if (isSingleMode()) {
-      Registra un componente: Sistema, API o Base de Datos.
+      @if (allowInfrastructure()) {
+        Registra un componente: Sistema, API, Base de Datos o Infraestructura.
+      } @else {
+        Registra un componente: Sistema, API o Base de Datos.
+      }
+    } @else if (allowInfrastructure()) {
+      Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo. Infraestructura debe registrarse de manera independiente.
     } @else {
       Puedes agregar hasta {{ maxComponents }} componentes, uno de cada tipo.
     }
@@ -33,6 +39,8 @@
         <p class="catalog-form-section-copy">
           @if (isSingleMode()) {
             Completa la información del componente seleccionado.
+          } @else if (allowInfrastructure()) {
+            {{ drafts().length }} de {{ hasInfrastructureDraft() ? 1 : maxComponents }} · Solo un Sistema, una API y una Base de Datos. Infraestructura debe registrarse de manera independiente.
           } @else {
             {{ drafts().length }} de {{ maxComponents }} · Solo un Sistema, una API y una Base de Datos.
           }
@@ -46,7 +54,7 @@
             size="small"
             [fluid]="true"
             inputId="nc-single-kind"
-            [options]="kindOptions"
+            [options]="kindOptions()"
             optionLabel="label"
             optionValue="value"
             [ngModel]="singleKind()"
@@ -76,6 +84,15 @@
             }
           </div>
 
+          @if (draft.kind === 'INFRASTRUCTURE') {
+            <p class="catalog-empty-hint">{{ infrastructureExclusivityMessage }}</p>
+            @for (epoch of [infraFormEpoch()]; track epoch) {
+              <app-infraestructura-form
+                mode="create"
+                [disabled]="saving()"
+              />
+            }
+          } @else {
           <div class="catalog-form">
             <div class="catalog-field">
               <label [attr.for]="'nc-name-' + draft.id">Nombre <abbr title="obligatorio">*</abbr></label>
@@ -566,6 +583,7 @@
               </div>
             </div>
           </div>
+          }
         </article>
       } @empty {
         @if (isSingleMode()) {
@@ -592,6 +610,8 @@
               }
               {{ showTypePicker() ? 'Cancelar' : 'Añadir componente' }}
             </button>
+          } @else if (hasInfrastructureDraft()) {
+            <span class="catalog-empty-hint">{{ infrastructureExclusivityMessage }}</span>
           } @else if (drafts().length > 0) {
             <span class="catalog-empty-hint">Ya agregaste un componente de cada tipo.</span>
           }
@@ -604,6 +624,7 @@
                 [options]="availableKindOptions()"
                 optionLabel="label"
                 optionValue="value"
+                optionDisabled="disabled"
                 [ngModel]="pendingKind()"
                 (ngModelChange)="onKindSelected($event)"
                 name="pendingKind"
@@ -648,3 +669,5 @@
     </div>
   </form>
 </p-dialog>
+
+<p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

@@ -109,6 +109,7 @@
 
 <app-nuevo-componente-modal
   [open]="nuevoComponenteModalOpen()"
+  [allowInfrastructure]="true"
   (closed)="closeNuevoComponente()"
   (saved)="onNuevoComponenteSaved($event)"
 />
@@ -122,7 +123,8 @@
   [closable]="!saving() && !deleting()"
   [closeOnEscape]="!saving() && !deleting()"
   appendTo="body"
-  [style]="{ width: 'min(44rem, calc(100vw - 2rem))' }"
+  [style]="{ width: isInfrastructureEdit() ? 'min(64rem, calc(100vw - 2rem))' : 'min(44rem, calc(100vw - 2rem))' }"
+  [contentStyle]="isInfrastructureEdit() ? { 'max-height': 'min(70vh, 42rem)', overflow: 'auto' } : null"
 >
   <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
     <span class="catalog-dialog-title" [id]="ariaLabelledBy">
@@ -131,11 +133,32 @@
   </ng-template>
   <p class="catalog-dialog-copy">
     {{
-      isEditing()
-        ? 'Actualiza los datos del componente seleccionado.'
-        : 'Completa los campos para registrarlo en el catálogo.'
+      isInfrastructureEdit()
+        ? 'Actualiza la información general, el detalle y los servicios de la infraestructura seleccionada.'
+        : isEditing()
+          ? 'Actualiza los datos del componente seleccionado.'
+          : 'Completa los campos para registrarlo en el catálogo.'
     }}
   </p>
+  @if (isInfrastructureEdit()) {
+    @if (modalOpen() && loadingInfraDetail()) {
+      <app-catalog-state heading="Cargando infraestructura…" />
+    } @else if (modalOpen()) {
+      <form
+        id="componente-infraestructura-form"
+        (ngSubmit)="save()"
+        (keydown.enter)="$any($event.target).tagName === 'TEXTAREA' ? null : $event.preventDefault()"
+      >
+        @for (epoch of [infraFormEpoch()]; track epoch) {
+          <app-infraestructura-form
+            mode="edit"
+            [initial]="infraDetail()"
+            [disabled]="saving() || deleting()"
+          />
+        }
+      </form>
+    }
+  } @else {
   <form
     (ngSubmit)="save()"
     (keydown.enter)="$any($event.target).tagName === 'TEXTAREA' ? null : $event.preventDefault()"
@@ -291,6 +314,46 @@
       </div>
     </div>
   </form>
+  }
+  @if (isInfrastructureEdit()) {
+    <ng-template #footer>
+      <div class="catalog-form-actions">
+        @if (!loadingInfraDetail()) {
+          <p-button
+            type="button"
+            label="Eliminar"
+            severity="danger"
+            [outlined]="true"
+            size="small"
+            [disabled]="saving() || deleting()"
+            [loading]="deleting()"
+            (onClick)="deleteCurrent()"
+          />
+        }
+        <div class="catalog-form-actions-end">
+          <p-button
+            type="button"
+            label="Cancelar"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            [disabled]="saving() || deleting()"
+            (onClick)="closeModal()"
+          />
+          @if (!loadingInfraDetail()) {
+            <p-button
+              type="button"
+              [label]="saving() ? 'Guardando…' : 'Guardar cambios'"
+              size="small"
+              [disabled]="saving() || deleting()"
+              [loading]="saving()"
+              (onClick)="save()"
+            />
+          }
+        </div>
+      </div>
+    </ng-template>
+  }
 </p-dialog>
 
 <p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

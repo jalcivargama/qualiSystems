@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.infraestructura-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.infraestructura-form-services-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.infraestructura-form-services {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(22rem, 40vh);
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.infraestructura-form-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(8rem, 0.9fr) minmax(6rem, 0.6fr) auto;
+  gap: 12px 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.infraestructura-form-service-action {
+  display: flex;
+  align-items: flex-end;
+  min-height: 52px;
+}
+
+@media (max-width: 720px) {
+  .infraestructura-form-services-header {
+    flex-direction: column;
+  }
+
+  .infraestructura-form-service {
+    grid-template-columns: 1fr;
+  }
+
+  .infraestructura-form-service-action {
+    min-height: 0;
+  }
+}

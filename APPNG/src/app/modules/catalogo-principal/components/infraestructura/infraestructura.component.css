@@ -3,3 +3,8 @@
   color: var(--text);
   font-size: 14px;
 }
+
+.infra-service-count {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

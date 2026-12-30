@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ConfirmationService } from 'primeng/api';
@@ -31,6 +31,13 @@ import {
 import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
 import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
+import { InfraestructuraFormComponent } from '../../infraestructura/infraestructura-form/infraestructura-form.component';
+import { InfrastructureCatalogService } from '../../infraestructura/infrastructure-catalog.service';
+import { resolveInfrastructureCatalogError } from '../../infraestructura/infrastructure-catalog-errors';
+import {
+  InfrastructureCatalogResponse,
+  InfrastructureUpdateRequest,
+} from '../../infraestructura/models/infrastructure-catalog.model';
 import {
   DATABASE_COMPONENT_NAME_MAX_LENGTH,
   DATABASE_NAME_CORE_MAX_LENGTH,
@@ -72,6 +79,7 @@ type CreateForm = {
     NuevoSistemaModalComponent,
     NuevoComponenteModalComponent,
     UppercaseInputDirective,
+    InfraestructuraFormComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './componentes.component.html',
@@ -79,8 +87,10 @@ type CreateForm = {
 })
 export class ComponentesComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
+  private readonly infrastructureCatalogService = inject(InfrastructureCatalogService);
   private readonly toastService = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
+  private readonly infraForm = viewChild(InfraestructuraFormComponent);
 
   readonly componentTypeOptions: { value: ComponentType; label: string }[] = [
     { value: 'SYSTEM', label: 'SISTEMA' },
@@ -122,6 +132,10 @@ export class ComponentesComponent implements OnInit {
   readonly saving = signal(false);
   readonly deleting = signal(false);
   readonly formError = signal('');
+  readonly isInfrastructureEdit = signal(false);
+  readonly infraDetail = signal<InfrastructureCatalogResponse | null>(null);
+  readonly loadingInfraDetail = signal(false);
+  readonly infraFormEpoch = signal(0);
   form: CreateForm = this.emptyForm();
 
   readonly filteredRows = computed(() => {
@@ -196,6 +210,13 @@ export class ComponentesComponent implements OnInit {
   }
 
   openEdit(row: ComponentRow): void {
+    if (row.componentType === 'INFRASTRUCTURE') {
+      this.openInfrastructureEdit(row);
+      return;
+    }
+    this.isInfrastructureEdit.set(false);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(false);
     this.isEditing.set(true);
     this.editingComponentId.set(row.componentId ?? null);
     const componentType = row.componentType;
@@ -249,6 +270,10 @@ export class ComponentesComponent implements OnInit {
     this.formError.set('');
     this.saving.set(false);
     this.deleting.set(false);
+    this.isInfrastructureEdit.set(false);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(false);
+    this.infraFormEpoch.update((value) => value + 1);
   }
 
   clearSearch(): void {
@@ -265,10 +290,14 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    const label = this.resolvePayloadName() || String(id);
+    const label = this.isInfrastructureEdit()
+      ? this.infraDetail()?.name?.trim() || String(id)
+      : this.resolvePayloadName() || String(id);
     this.confirmation.confirm({
       header: 'Eliminar componente',
-      message: `¿Eliminar el componente "${label}"?`,
+      message: this.isInfrastructureEdit()
+        ? `¿Eliminar el componente "${label}"? También se eliminarán el detalle de infraestructura y sus servicios asociados.`
+        : `¿Eliminar el componente "${label}"?`,
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       rejectButtonStyleClass: 'p-button-outlined',
@@ -294,7 +323,11 @@ export class ComponentesComponent implements OnInit {
   }
 
   save(): void {
-    if (this.saving() || this.deleting()) return;
+    if (this.saving() || this.deleting() || this.loadingInfraDetail()) return;
+    if (this.isInfrastructureEdit()) {
+      this.saveInfrastructure();
+      return;
+    }
 
     const name = this.resolvePayloadName();
     this.form.name = toCatalogUpperCase(this.form.name);
@@ -373,6 +406,55 @@ export class ComponentesComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         this.toastService.error(this.resolveErrorMessage(error, 'create'));
+      },
+    });
+  }
+
+  private openInfrastructureEdit(row: ComponentRow): void {
+    const componentId = Number(row.componentId);
+    if (!Number.isFinite(componentId)) {
+      this.toastService.error('No se pudo identificar el componente a actualizar.');
+      return;
+    }
+    this.isInfrastructureEdit.set(true);
+    this.isEditing.set(true);
+    this.editingComponentId.set(componentId);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(true);
+    this.infraFormEpoch.update((value) => value + 1);
+    this.formError.set('');
+    this.modalOpen.set(true);
+    this.infrastructureCatalogService.get(componentId).subscribe({
+      next: (detail) => {
+        this.infraDetail.set(detail);
+        this.infraFormEpoch.update((value) => value + 1);
+        this.loadingInfraDetail.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loadingInfraDetail.set(false);
+        this.toastService.error(resolveInfrastructureCatalogError(error, 'get'));
+        this.closeModal();
+      },
+    });
+  }
+
+  private saveInfrastructure(): void {
+    const id = this.editingComponentId();
+    const payload = this.infraForm()?.buildPayload() ?? null;
+    if (id == null || !payload) return;
+
+    this.saving.set(true);
+    this.formError.set('');
+    this.infrastructureCatalogService.update(id, payload as InfrastructureUpdateRequest).subscribe({
+      next: () => {
+        this.toastService.success('Infraestructura actualizada correctamente');
+        this.saving.set(false);
+        this.closeModal();
+        this.loadComponents();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.toastService.error(resolveInfrastructureCatalogError(error, 'update'));
       },
     });
   }
