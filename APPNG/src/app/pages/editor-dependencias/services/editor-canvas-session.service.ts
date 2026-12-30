@@ -30,6 +30,11 @@ export class EditorCanvasSession {
   private readonly groupsById = signal(new Map<number, string>());
   /** Pertenencia persistida conocida en sesión (fuente de verdad local tras sync). */
   private readonly persistedGroupByComponentId = signal(new Map<number, number | null>());
+  /**
+   * Componentes presentes por una representación distinta a la carga de un grupo:
+   * paleta, expansión de vecindad o reutilización explícita.
+   */
+  private readonly independentComponentIds = signal(new Set<number>());
 
   /** Generación global: limpia respuestas tardías tras clear. */
   private generation = 0;
@@ -90,6 +95,10 @@ export class EditorCanvasSession {
     return undefined;
   }
 
+  groupIds(): number[] {
+    return [...this.groupsById().keys()];
+  }
+
   registerGroup(groupId: number, nodeId: string): void {
     this.groupsById.update((current) => {
       const next = new Map(current);
@@ -130,6 +139,20 @@ export class EditorCanvasSession {
       }
       return next;
     });
+  }
+
+  markCanvasIndependent(componentId: number): void {
+    if (!this.nodesByComponentId().has(componentId)) return;
+    this.independentComponentIds.update((current) => {
+      if (current.has(componentId)) return current;
+      const next = new Set(current);
+      next.add(componentId);
+      return next;
+    });
+  }
+
+  isCanvasIndependent(componentId: number): boolean {
+    return this.independentComponentIds().has(componentId);
   }
 
   edgeIds(): string[] {
@@ -197,6 +220,12 @@ export class EditorCanvasSession {
     });
 
     this.inFlight.delete(componentId);
+    this.independentComponentIds.update((current) => {
+      if (!current.has(componentId)) return current;
+      const next = new Set(current);
+      next.delete(componentId);
+      return next;
+    });
     return removedEdgeIds;
   }
 
@@ -407,6 +436,7 @@ export class EditorCanvasSession {
     this.deletedDependencyIds.set(new Set());
     this.groupsById.set(new Map());
     this.persistedGroupByComponentId.set(new Map());
+    this.independentComponentIds.set(new Set());
     this.draftEdgeIdSignal.set(null);
   }
 }

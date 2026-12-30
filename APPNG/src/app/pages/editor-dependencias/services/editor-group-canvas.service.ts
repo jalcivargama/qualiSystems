@@ -32,6 +32,7 @@ import {
   type EditorNodeData,
 } from '../models/editor-node.models';
 import { EditorCanvasSession } from './editor-canvas-session.service';
+import { shouldRetainComponentAfterGroupRemoval } from './editor-group-canvas-removal.logic';
 import { EditorGroupLayoutService } from './editor-group-layout.service';
 import { EditorGroupMembershipService } from './editor-group-membership.service';
 import type { CatalogLookup } from './editor-neighborhood.loader';
@@ -151,6 +152,119 @@ export class EditorGroupCanvasService {
 
       return groupNodeId;
     });
+  }
+
+  /**
+   * Retira un grupo de la sesión visual sin mutar catálogo ni membresía persistida.
+   * Conserva componentes con presencia independiente u otro grupo aún visible.
+   */
+  async removeGroupFromCanvas(groupId: number): Promise<{
+    groupNodeId: string | null;
+    removedComponentIds: number[];
+    retainedComponentIds: number[];
+    removedEdgeIds: string[];
+    removedNodeIds: string[];
+  }> {
+    const groupNodeId = this.session.getGroupNodeId(groupId) ?? editorGroupId(groupId);
+    const groupNode = this.modelService.getNodeById(groupNodeId);
+    if (!this.session.hasGroup(groupId) && !groupNode) {
+      return {
+        groupNodeId: null,
+        removedComponentIds: [],
+        retainedComponentIds: [],
+        removedEdgeIds: [],
+        removedNodeIds: [],
+      };
+    }
+
+    const remainingGroupIds = new Set(
+      this.session.groupIds().filter((id) => id !== groupId),
+    );
+    const children = this.modelService
+      .getChildrenNested(groupNodeId)
+      .filter((node) => node.type === EDITOR_NODE_TYPE);
+
+    const removedComponentIds: number[] = [];
+    const retainedComponentIds: number[] = [];
+    const retainedNodeIds: string[] = [];
+    const removedMemberNodeIds: string[] = [];
+
+    for (const child of children) {
+      const componentId =
+        this.session.getComponentIdByNodeId(child.id)
+        ?? (child.data as EditorNodeData | undefined)?.componentId;
+      if (componentId == null || !Number.isFinite(componentId)) {
+        removedMemberNodeIds.push(child.id);
+        continue;
+      }
+
+      const retain = shouldRetainComponentAfterGroupRemoval({
+        independent: this.session.isCanvasIndependent(componentId),
+        persistedGroupId: this.session.getPersistedGroupId(componentId),
+        remainingGroupIds,
+        removedGroupId: groupId,
+      });
+
+      if (retain) {
+        retainedComponentIds.push(componentId);
+        retainedNodeIds.push(child.id);
+      } else {
+        removedComponentIds.push(componentId);
+        removedMemberNodeIds.push(child.id);
+      }
+    }
+
+    const removedEdgeIds = new Set<string>();
+
+    await this.membership.runSuppressed(async () => {
+      if (retainedNodeIds.length > 0) {
+        await this.groupsService.removeFromGroup(groupNodeId, retainedNodeIds);
+        await this.modelService.updateNodes(
+          retainedNodeIds.map((id) => ({ id, hidden: false })),
+        );
+
+        for (const componentId of retainedComponentIds) {
+          const persistedGroupId = this.session.getPersistedGroupId(componentId);
+          if (
+            persistedGroupId == null
+            || persistedGroupId === groupId
+            || !this.session.hasGroup(persistedGroupId)
+          ) {
+            continue;
+          }
+          const remainingGroupNodeId = this.session.getGroupNodeId(persistedGroupId);
+          const nodeId = this.session.getNodeId(componentId);
+          if (remainingGroupNodeId && nodeId) {
+            await this.groupsService.addToGroup(remainingGroupNodeId, [nodeId]);
+          }
+        }
+      }
+
+      for (const componentId of removedComponentIds) {
+        for (const edgeId of this.session.unregisterNode(componentId)) {
+          removedEdgeIds.add(edgeId);
+        }
+      }
+
+      this.session.unregisterGroup(groupId);
+
+      if (removedEdgeIds.size > 0) {
+        await this.modelService.deleteEdges([...removedEdgeIds]).catch(() => undefined);
+      }
+
+      const nodesToDelete = [...new Set([...removedMemberNodeIds, groupNodeId])];
+      if (nodesToDelete.length > 0) {
+        await this.modelService.deleteNodes(nodesToDelete).catch(() => undefined);
+      }
+    });
+
+    return {
+      groupNodeId,
+      removedComponentIds,
+      retainedComponentIds,
+      removedEdgeIds: [...removedEdgeIds],
+      removedNodeIds: [...removedMemberNodeIds, groupNodeId],
+    };
   }
 
   private buildMemberNode(

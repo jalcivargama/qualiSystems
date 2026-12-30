@@ -35,19 +35,27 @@ export interface EditorGroupPanelContext {
 export class EditorGroupPanelComponent {
   readonly context = input.required<EditorGroupPanelContext>();
   readonly deleting = input(false);
+  readonly removing = input(false);
   readonly loadingMembers = input(false);
 
   readonly remove = output<void>();
+  readonly removeFromCanvas = output<void>();
 
   readonly memberCount = computed(() => this.context().members.length);
+  readonly busy = computed(() => this.deleting() || this.removing());
 
   readonly countLabel = computed(() => {
     const count = this.memberCount();
     return count === 1 ? '1 componente' : `${count} componentes`;
   });
 
+  onRemoveFromCanvas(): void {
+    if (this.busy()) return;
+    this.removeFromCanvas.emit();
+  }
+
   onRemove(): void {
-    if (this.deleting()) return;
+    if (this.busy()) return;
     this.remove.emit();
   }
 }

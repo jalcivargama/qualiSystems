@@ -315,7 +315,9 @@
       <app-editor-group-panel
         [context]="groupCtx"
         [deleting]="groupDeleting()"
+        [removing]="groupRemoving()"
         [loadingMembers]="groupPanelLoading()"
+        (removeFromCanvas)="onRemoveGroupFromCanvas()"
         (remove)="onDeleteGroupRequest()"
       />
     }

@@ -156,11 +156,15 @@ export class GruposDeComponentesComponent implements OnInit {
     }
 
     this.groupsService.createGroup({ name }).subscribe({
-      next: (group) => {
-        this.toastService.success('Grupo creado correctamente');
-        this.saving.set(false);
-        this.closeModal();
-        this.upsertRow(group);
+      next: (created) => {
+        const id = created?.id;
+        if (id == null || !Number.isFinite(id)) {
+          this.saving.set(false);
+          this.formError.set('La respuesta no incluye id de grupo.');
+          this.loadGroups();
+          return;
+        }
+        this.loadCreatedGroup(id);
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
@@ -256,6 +260,63 @@ export class GruposDeComponentesComponent implements OnInit {
     this.formName = '';
     this.formError.set('');
     this.saving.set(false);
+  }
+
+  private loadCreatedGroup(id: number, retried = false): void {
+    this.groupsService.getGroup(id).subscribe({
+      next: (group) => {
+        const name = String(group?.name ?? '').trim();
+        if (group?.id !== id || !name) {
+          if (!retried) {
+            this.loadCreatedGroup(id, true);
+            return;
+          }
+          this.recoverCreatedGroupFromList(id);
+          return;
+        }
+        this.toastService.success('Grupo creado correctamente');
+        this.saving.set(false);
+        this.closeModal();
+        this.upsertRow({ id, name });
+      },
+      error: () => {
+        if (!retried) {
+          this.loadCreatedGroup(id, true);
+          return;
+        }
+        this.recoverCreatedGroupFromList(id);
+      },
+    });
+  }
+
+  private recoverCreatedGroupFromList(id: number): void {
+    this.groupsService.getGroups().subscribe({
+      next: (groups) => {
+        const found = (Array.isArray(groups) ? groups : []).find(
+          (group) => group?.id === id,
+        );
+        const name = String(found?.name ?? '').trim();
+        this.saving.set(false);
+        this.closeModal();
+        if (found && name) {
+          this.toastService.success('Grupo creado correctamente');
+          this.upsertRow({ id, name });
+          return;
+        }
+        this.toastService.error(
+          'El grupo se creó, pero no fue posible recuperar su información.',
+        );
+        this.loadGroups();
+      },
+      error: () => {
+        this.saving.set(false);
+        this.closeModal();
+        this.toastService.error(
+          'El grupo se creó, pero no fue posible recuperar su información.',
+        );
+        this.loadGroups();
+      },
+    });
   }
 
   private loadGroups(): void {

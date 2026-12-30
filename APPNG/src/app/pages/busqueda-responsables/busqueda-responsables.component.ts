@@ -71,7 +71,7 @@ export class BusquedaResponsablesComponent {
         const missing = new Set<string>();
         for (const responsibility of responsibilities) {
           const email = people.find((person) => person.personId === responsibility.personId)?.email?.trim();
-          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (!email || !this.isValidEmail(email)) {
             missing.add(responsibility.fullName);
           } else {
             emails.add(email.toLowerCase());
@@ -166,6 +166,31 @@ export class BusquedaResponsablesComponent {
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  private isValidEmail(email: string): boolean {
+    if (!email || email.length > 320) {
+      return false;
+    }
+
+    const atIndex = email.indexOf('@');
+    if (atIndex < 1 || atIndex !== email.lastIndexOf('@')) {
+      return false;
+    }
+
+    const domain = email.slice(atIndex + 1);
+    const dotIndex = domain.indexOf('.', 1);
+    if (dotIndex === -1 || dotIndex === domain.length - 1) {
+      return false;
+    }
+
+    for (const character of email) {
+      if (!character.trim()) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   private errorMessage(error: HttpErrorResponse): string {

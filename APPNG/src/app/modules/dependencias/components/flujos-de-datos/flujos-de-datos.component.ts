@@ -285,6 +285,7 @@ export class FlujosDeDatosComponent implements OnInit {
       this.dataFlowsService.updateDataFlow(id, updateBody).subscribe({
         next: () => {
           this.toastService.success('Flujo de datos actualizado correctamente');
+          this.saving.set(false);
           this.closeModal();
           this.loadDataFlows();
         },
@@ -305,6 +306,7 @@ export class FlujosDeDatosComponent implements OnInit {
     this.dataFlowsService.createDataFlow(createBody).subscribe({
       next: () => {
         this.toastService.success('Flujo de datos creado correctamente');
+        this.saving.set(false);
         this.closeModal();
         this.loadDataFlows();
       },

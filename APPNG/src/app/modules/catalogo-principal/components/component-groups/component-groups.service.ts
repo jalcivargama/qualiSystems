@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import type {
   ComponentGroup,
+  ComponentGroupCreatedResponse,
   ComponentGroupCreateRequest,
   ComponentGroupMember,
   ComponentGroupMembersRequest,
@@ -26,8 +27,8 @@ export class ComponentGroupsService {
     return this.http.get<ComponentGroup>(`${this.baseUrl}/${id}`);
   }
 
-  createGroup(body: ComponentGroupCreateRequest): Observable<ComponentGroup> {
-    return this.http.post<ComponentGroup>(this.baseUrl, body);
+  createGroup(body: ComponentGroupCreateRequest): Observable<ComponentGroupCreatedResponse> {
+    return this.http.post<ComponentGroupCreatedResponse>(this.baseUrl, body);
   }
 
   updateGroup(id: number, body: ComponentGroupUpdateRequest): Observable<ComponentGroup> {
@@ -40,8 +41,8 @@ export class ComponentGroupsService {
 
   createGroupWithComponents(
     body: ComponentGroupWithComponentsRequest,
-  ): Observable<ComponentGroup> {
-    return this.http.post<ComponentGroup>(`${this.baseUrl}/with-components`, body);
+  ): Observable<ComponentGroupCreatedResponse> {
+    return this.http.post<ComponentGroupCreatedResponse>(`${this.baseUrl}/with-components`, body);
   }
 
   getGroupComponents(id: number): Observable<ComponentGroupMember[]> {

@@ -73,8 +73,6 @@ describe('ArchitectureGraphStore', () => {
     store.replaceFromInitial(initialResponse());
 
     const expand: ArchitectureGraphExpandResponse = {
-      rootType: 'GROUP',
-      rootId: 1,
       primaryGroupId: 1,
       addedGroups: [],
       addedNodes: [],
@@ -115,6 +113,9 @@ describe('ArchitectureGraphStore', () => {
     expect(next.nodes.get(20)?.hasMore).toBe(false);
     expect(next.hasMore).toBe(false);
     expect(next.frontierComponentIds).toEqual([]);
+    expect(next.rootType).toBe('GROUP');
+    expect(next.rootId).toBe(1);
+    expect(next.primaryGroupId).toBe(1);
   });
 
   it('construye payload de expansión con IDs de negocio ordenados', () => {
