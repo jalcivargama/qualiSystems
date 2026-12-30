@@ -182,7 +182,6 @@
             </div>
 
             <div class="catalog-field catalog-field-check">
-              <label [attr.for]="'nc-drp-' + draft.id">DRP</label>
               <label class="catalog-check" [attr.for]="'nc-drp-' + draft.id">
                 <input
                   [id]="'nc-drp-' + draft.id"
@@ -192,6 +191,7 @@
                   (ngModelChange)="patchDrp(draft.id, $event)"
                   [disabled]="saving()"
                 />
+                <span>DRP</span>
               </label>
             </div>
 

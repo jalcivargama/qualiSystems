@@ -254,7 +254,6 @@
         />
       </div>
       <div class="catalog-field catalog-field-check">
-        <label for="field-drp">DRP</label>
         <label class="catalog-check" for="field-drp">
           <input
             id="field-drp"
@@ -263,6 +262,7 @@
             [ngModel]="form.drpChecked"
             (ngModelChange)="onDrpChange($event)"
           />
+          <span>DRP</span>
         </label>
       </div>
       <div class="catalog-field is-wide">
@@ -317,9 +317,10 @@
   }
   @if (isInfrastructureEdit()) {
     <ng-template #footer>
-      <div class="catalog-form-actions">
+      <div class="catalog-form-actions infra-dialog-footer">
         @if (!loadingInfraDetail()) {
           <p-button
+            class="infra-dialog-footer-danger"
             type="button"
             label="Eliminar"
             severity="danger"

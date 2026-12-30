@@ -33,7 +33,7 @@
         <th>Dirección IP</th>
         <th>Sistema operativo</th>
         <th>Modelo de alojamiento</th>
-        <th>Servicios</th>
+        <th class="infra-service-count">Servicios</th>
         <th class="catalog-col-actions">Acciones</th>
       </tr>
     </ng-template>
@@ -124,9 +124,10 @@
     </form>
   }
   <ng-template #footer>
-    <div class="catalog-form-actions">
+    <div class="catalog-form-actions infra-dialog-footer">
       @if (isEditing() && !loadingDetail()) {
         <p-button
+          class="infra-dialog-footer-danger"
           type="button"
           label="Eliminar"
           severity="danger"

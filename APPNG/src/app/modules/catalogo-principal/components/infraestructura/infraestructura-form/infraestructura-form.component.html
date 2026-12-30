@@ -89,7 +89,6 @@
       </div>
 
       <div class="catalog-field catalog-field-check">
-        <label for="infra-form-drp">DRP</label>
         <label class="catalog-check" for="infra-form-drp">
           <input
             id="infra-form-drp"
@@ -99,6 +98,7 @@
             (ngModelChange)="onDrpChange($event)"
             [disabled]="disabled()"
           />
+          <span>DRP</span>
         </label>
       </div>
 
@@ -316,15 +316,36 @@
             </div>
 
             <div class="infraestructura-form-service-action">
-              <button
+              <p-button
                 type="button"
-                class="catalog-row-action"
-                [attr.aria-label]="'Quitar servicio ' + (service.name || 'sin nombre')"
+                label="Quitar"
+                severity="danger"
+                [text]="true"
+                size="small"
+                styleClass="infraestructura-form-service-remove"
+                [ariaLabel]="'Quitar servicio ' + (service.name || 'sin nombre')"
                 [disabled]="disabled()"
-                (click)="removeService(service.localId)"
+                (onClick)="removeService(service.localId)"
               >
-                Quitar
-              </button>
+                <ng-template #icon>
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5.5 6.2v6.2a.8.8 0 0 0 .8.8h3.4a.8.8 0 0 0 .8-.8V6.2" />
+                    <path d="M4 5.5h8" />
+                    <path d="M6.6 5.5V4.4a.8.8 0 0 1 .8-.8h1.2a.8.8 0 0 1 .8.8v1.1" />
+                    <path d="M7.2 7.6v3.2M8.8 7.6v3.2" />
+                  </svg>
+                </ng-template>
+              </p-button>
             </div>
           </div>
         }

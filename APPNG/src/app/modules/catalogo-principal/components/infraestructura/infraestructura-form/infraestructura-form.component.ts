@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
@@ -39,7 +40,7 @@ import {
 
 @Component({
   selector: 'app-infraestructura-form',
-  imports: [FormsModule, InputText, Textarea, Select, UppercaseInputDirective],
+  imports: [FormsModule, Button, InputText, Textarea, Select, UppercaseInputDirective],
   templateUrl: './infraestructura-form.component.html',
   styleUrl: './infraestructura-form.component.css',
 })
