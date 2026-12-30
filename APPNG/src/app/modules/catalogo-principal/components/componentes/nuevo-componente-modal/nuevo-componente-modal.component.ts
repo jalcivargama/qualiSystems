@@ -1,8 +1,10 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { concatMap, forkJoin, from, Observable, of, switchMap, throwError, toArray } from 'rxjs';
+import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
@@ -27,11 +29,25 @@ import { DatabaseDetailRequest } from '../../bases-de-datos/models/database-deta
 import { SystemDetailsService } from '../../sistemas/system-details.service';
 import { SystemDetailRequest } from '../../sistemas/models/system-detail.model';
 import { ComponentsService } from '../components.service';
-import { CatalogComponent, ComponentRequest, ComponentType } from '../models/component.model';
+import { CatalogComponent, ComponentRequest, ComponentType, drpFromCheckbox } from '../models/component.model';
+import { InfraestructuraFormComponent } from '../../infraestructura/infraestructura-form/infraestructura-form.component';
+import { InfrastructureCatalogService } from '../../infraestructura/infrastructure-catalog.service';
+import { resolveInfrastructureCatalogError } from '../../infraestructura/infrastructure-catalog-errors';
+import { InfrastructureCreateRequest } from '../../infraestructura/models/infrastructure-catalog.model';
+import { emptyInfrastructureFormDraft } from '../../infraestructura/infraestructura-form/infraestructura-form.logic';
 import {
+  canSelectKind,
+  exclusivityError,
+  hasInfrastructure,
+  INFRASTRUCTURE_EXCLUSIVITY_MESSAGE,
+  kindDisabledReason,
+} from './nuevo-componente-exclusivity';
+import {
+  toCatalogUpperCase,
   transformInputToLowerCase,
   transformPasteToLowerCase,
 } from '../../../../../shared/functions/input.functions';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
 import { SearchableSelectOption } from '../../../../../shared/ui/searchable-select/searchable-select.models';
@@ -42,6 +58,7 @@ import {
   ENVIRONMENT_CODES,
   EnvConfig,
   MAX_NUEVO_COMPONENTES,
+  NUEVO_COMPONENTE_INFRASTRUCTURE_OPTION,
   NUEVO_COMPONENTE_KIND_OPTIONS,
   NuevoComponenteDraft,
   NuevoComponenteForm,
@@ -60,7 +77,19 @@ import {
 
 @Component({
   selector: 'app-nuevo-componente-modal',
-  imports: [FormsModule, Dialog, Button, InputText, Textarea, Select, CatalogDateComponent],
+  imports: [
+    FormsModule,
+    Dialog,
+    Button,
+    InputText,
+    Textarea,
+    Select,
+    CatalogDateComponent,
+    UppercaseInputDirective,
+    ConfirmDialog,
+    InfraestructuraFormComponent,
+  ],
+  providers: [ConfirmationService],
   templateUrl: './nuevo-componente-modal.component.html',
   styleUrl: './nuevo-componente-modal.component.css',
 })
@@ -77,10 +106,15 @@ export class NuevoComponenteModalComponent implements OnInit {
   private readonly systemDeploymentsService = inject(SystemDeploymentsService);
   private readonly componentTechnologiesService = inject(ComponentTechnologiesService);
   private readonly toastService = inject(ToastService);
+  private readonly infrastructureCatalogService = inject(InfrastructureCatalogService);
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly infraForm = viewChild(InfraestructuraFormComponent);
 
   readonly open = input(false);
   /** `multi` (default) = alta de hasta 3 tipos; `single` = un solo componente. */
   readonly mode = input<'multi' | 'single'>('multi');
+  /** Deshabilitado por defecto: el editor de dependencias no registra infraestructura. */
+  readonly allowInfrastructure = input(false);
   readonly closed = output<void>();
   readonly saved = output<CatalogComponent[]>();
 
@@ -95,13 +129,19 @@ export class NuevoComponenteModalComponent implements OnInit {
   readonly showTypePicker = signal(false);
   readonly pendingKind = signal<NuevoComponenteKind | ''>('');
   readonly singleKind = signal<NuevoComponenteKind | ''>('');
+  readonly infraFormEpoch = signal(0);
+  readonly infrastructureExclusivityMessage = INFRASTRUCTURE_EXCLUSIVITY_MESSAGE;
 
   readonly activeFlagOptions = [
     { value: 'Y' as const, label: 'SÍ' },
     { value: 'N' as const, label: 'NO' },
   ];
 
-  readonly kindOptions = NUEVO_COMPONENTE_KIND_OPTIONS;
+  readonly kindOptions = computed(() =>
+    this.allowInfrastructure()
+      ? [...NUEVO_COMPONENTE_KIND_OPTIONS, NUEVO_COMPONENTE_INFRASTRUCTURE_OPTION]
+      : NUEVO_COMPONENTE_KIND_OPTIONS,
+  );
   readonly protocolOptions = PROTOCOL_OPTIONS;
   readonly protocolSelectOptions = PROTOCOL_OPTIONS.map((protocol) => ({
     value: protocol,
@@ -173,19 +213,27 @@ export class NuevoComponenteModalComponent implements OnInit {
 
   readonly isSingleMode = computed(() => this.mode() === 'single');
 
+  readonly selectedKinds = computed(() => this.drafts().map((draft) => draft.kind));
+
+  readonly hasInfrastructureDraft = computed(() => hasInfrastructure(this.selectedKinds()));
+
   readonly availableKindOptions = computed(() => {
-    if (this.isSingleMode()) {
-      return this.kindOptions;
-    }
-    const used = new Set(this.drafts().map((draft) => draft.kind));
-    return this.kindOptions.filter((option) => !used.has(option.value));
+    const selected = this.selectedKinds();
+    return this.kindOptions().map((option) => ({
+      ...option,
+      disabled: this.isSingleMode() ? false : !canSelectKind(option.value, selected),
+    }));
   });
 
   readonly canAddMore = computed(() => {
     if (this.isSingleMode()) {
       return this.drafts().length === 0;
     }
-    return this.drafts().length < this.maxComponents && this.availableKindOptions().length > 0;
+    if (this.hasInfrastructureDraft()) return false;
+    return (
+      this.drafts().length < this.maxComponents &&
+      this.availableKindOptions().some((option) => !option.disabled)
+    );
   });
 
   ngOnInit(): void {
@@ -209,10 +257,11 @@ export class NuevoComponenteModalComponent implements OnInit {
     this.showTypePicker.set(false);
     this.pendingKind.set('');
     this.singleKind.set('');
+    this.infraFormEpoch.update((value) => value + 1);
   }
 
   kindLabel(kind: NuevoComponenteKind): string {
-    return this.kindOptions.find((option) => option.value === kind)?.label ?? kind;
+    return this.kindOptions().find((option) => option.value === kind)?.label ?? kind;
   }
 
   toggleTypePicker(): void {
@@ -224,22 +273,26 @@ export class NuevoComponenteModalComponent implements OnInit {
 
   onKindSelected(kind: NuevoComponenteKind | ''): void {
     if (!kind || this.saving()) return;
+    if (kind === 'INFRASTRUCTURE' && !this.allowInfrastructure()) {
+      this.formError.set('El tipo seleccionado no está disponible.');
+      return;
+    }
 
     if (this.isSingleMode()) {
-      this.applySingleKind(kind);
+      this.requestSingleKindChange(kind);
       return;
     }
 
-    if (!this.canAddMore()) {
-      this.formError.set('Solo puedes agregar hasta 3 componentes, uno de cada tipo.');
-      return;
-    }
-    if (this.drafts().some((draft) => draft.kind === kind)) {
-      this.formError.set('Ya agregaste un componente de ese tipo.');
+    const blocked = kindDisabledReason(kind, this.selectedKinds());
+    if (blocked) {
+      this.formError.set(blocked);
       return;
     }
 
     this.drafts.update((list) => [...list, this.createDraft(kind)]);
+    if (kind === 'INFRASTRUCTURE') {
+      this.infraFormEpoch.update((value) => value + 1);
+    }
     this.pendingKind.set('');
     this.showTypePicker.set(false);
     this.formError.set('');
@@ -253,12 +306,49 @@ export class NuevoComponenteModalComponent implements OnInit {
       this.formError.set('');
       return;
     }
-    this.applySingleKind(kind);
+    this.requestSingleKindChange(kind);
+  }
+
+  changeDraftKind(draftId: string, kind: NuevoComponenteKind | ''): void {
+    if (this.saving() || !kind) return;
+    const current = this.drafts().find((draft) => draft.id === draftId);
+    if (!current || current.kind === kind) return;
+    if (!this.allowInfrastructure() && kind === 'INFRASTRUCTURE') {
+      this.formError.set('El tipo seleccionado no está disponible.');
+      return;
+    }
+
+    const others = this.selectedKinds().filter((_, index) => this.drafts()[index]?.id !== draftId);
+    const blocked = kindDisabledReason(kind, others);
+    if (blocked) {
+      this.formError.set(blocked);
+      return;
+    }
+
+    const apply = () => this.replaceDraftKind(draftId, kind);
+    if (this.draftHasCapturedData(current)) {
+      this.confirmation.confirm({
+        header: 'Cambiar tipo de componente',
+        message:
+          'El borrador contiene información capturada. Si cambias el tipo, se perderán esos datos.',
+        acceptLabel: 'Cambiar tipo',
+        rejectLabel: 'Cancelar',
+        rejectButtonStyleClass: 'p-button-outlined',
+        defaultFocus: 'reject',
+        accept: apply,
+      });
+      return;
+    }
+    apply();
   }
 
   removeDraft(draftId: string): void {
     if (this.saving() || this.isSingleMode()) return;
+    const current = this.drafts().find((draft) => draft.id === draftId);
     this.drafts.update((list) => list.filter((draft) => draft.id !== draftId));
+    if (current?.kind === 'INFRASTRUCTURE') {
+      this.infraFormEpoch.update((value) => value + 1);
+    }
     this.formError.set('');
   }
 
@@ -271,10 +361,19 @@ export class NuevoComponenteModalComponent implements OnInit {
       list.map((draft) => {
         if (draft.id !== draftId) return draft;
         if (field === 'name' && draft.kind === 'DATABASE') {
-          return { ...draft, name: stripDatabaseNameAffixes(value) };
+          return { ...draft, name: toCatalogUpperCase(stripDatabaseNameAffixes(value)) };
+        }
+        if (field === 'name' || field === 'acronym') {
+          return { ...draft, [field]: toCatalogUpperCase(value) };
         }
         return { ...draft, [field]: value };
       }),
+    );
+  }
+
+  patchDrp(draftId: string, checked: boolean): void {
+    this.drafts.update((list) =>
+      list.map((draft) => (draft.id === draftId ? { ...draft, drp: checked } : draft)),
     );
   }
 
@@ -325,7 +424,15 @@ export class NuevoComponenteModalComponent implements OnInit {
   ): void {
     this.drafts.update((list) =>
       list.map((draft) =>
-        draft.id === draftId ? { ...draft, api: { ...draft.api, [field]: value } } : draft,
+        draft.id === draftId
+          ? {
+              ...draft,
+              api: {
+                ...draft.api,
+                [field]: field === 'apiVersion' ? toCatalogUpperCase(value) : value,
+              },
+            }
+          : draft,
       ),
     );
   }
@@ -335,7 +442,9 @@ export class NuevoComponenteModalComponent implements OnInit {
     field: 'engine' | 'engineVersion' | 'instanceName' | 'schemaName',
     value: string | number | null,
   ): void {
-    const normalized = value == null ? '' : String(value);
+    const raw = value == null ? '' : String(value);
+    const normalized =
+      field === 'engineVersion' || field === 'schemaName' ? toCatalogUpperCase(raw) : raw;
     this.drafts.update((list) =>
       list.map((draft) =>
         draft.id === draftId
@@ -433,8 +542,18 @@ export class NuevoComponenteModalComponent implements OnInit {
     }
 
     const kinds = drafts.map((draft) => draft.kind);
-    if (new Set(kinds).size !== kinds.length) {
-      this.formError.set('Solo se permite un componente de cada tipo.');
+    const combinationError = exclusivityError(kinds);
+    if (combinationError) {
+      this.formError.set(combinationError);
+      return;
+    }
+    if (hasInfrastructure(kinds) && !this.allowInfrastructure()) {
+      this.formError.set('El tipo seleccionado no está disponible.');
+      return;
+    }
+
+    if (drafts.length === 1 && drafts[0].kind === 'INFRASTRUCTURE') {
+      this.saveInfrastructure();
       return;
     }
 
@@ -548,9 +667,18 @@ export class NuevoComponenteModalComponent implements OnInit {
     return {
       ...structuredClone(rest),
       name: this.resolveDraftName(draft),
-      acronym: draft.acronym.trim(),
+      acronym: toCatalogUpperCase(draft.acronym).trim(),
       resourceType: draft.resourceType.trim(),
       description: draft.description.trim(),
+      api: {
+        ...rest.api,
+        apiVersion: toCatalogUpperCase(rest.api.apiVersion).trim(),
+      },
+      database: {
+        ...rest.database,
+        engineVersion: toCatalogUpperCase(rest.database.engineVersion).trim(),
+        schemaName: toCatalogUpperCase(rest.database.schemaName).trim(),
+      },
       responsiblePersonId: draft.kind === 'SYSTEM' ? draft.responsiblePersonId : null,
       responsibleRoleId: draft.kind === 'SYSTEM' ? draft.responsibleRoleId : null,
       technologyIds: [...draft.technologyIds],
@@ -558,7 +686,7 @@ export class NuevoComponenteModalComponent implements OnInit {
   }
 
   private resolveDraftName(draft: NuevoComponenteDraft): string {
-    const raw = draft.name.trim();
+    const raw = toCatalogUpperCase(draft.name).trim();
     if (!raw) return '';
     if (draft.kind === 'DATABASE') {
       return buildDatabaseComponentName(raw);
@@ -566,18 +694,144 @@ export class NuevoComponenteModalComponent implements OnInit {
     return raw;
   }
 
-  private applySingleKind(kind: NuevoComponenteKind): void {
+  private requestSingleKindChange(kind: NuevoComponenteKind): void {
+    if (!this.allowInfrastructure() && kind === 'INFRASTRUCTURE') {
+      this.formError.set('El tipo seleccionado no está disponible.');
+      return;
+    }
     const current = this.drafts()[0];
     if (current?.kind === kind && this.drafts().length === 1) {
       this.singleKind.set(kind);
       return;
     }
+    const apply = () => this.applySingleKind(kind);
+    const involvesInfrastructure =
+      current?.kind === 'INFRASTRUCTURE' || kind === 'INFRASTRUCTURE';
+    if (current && involvesInfrastructure && this.draftHasCapturedData(current) && current.kind !== kind) {
+      this.confirmation.confirm({
+        header: 'Cambiar tipo de componente',
+        message:
+          'El borrador contiene información capturada. Si cambias el tipo, se perderán esos datos.',
+        acceptLabel: 'Cambiar tipo',
+        rejectLabel: 'Cancelar',
+        rejectButtonStyleClass: 'p-button-outlined',
+        defaultFocus: 'reject',
+        accept: apply,
+        reject: () => this.singleKind.set(current.kind),
+      });
+      return;
+    }
+    apply();
+  }
+
+  private applySingleKind(kind: NuevoComponenteKind): void {
     this.singleKind.set(kind);
     this.drafts.set([this.createDraft(kind)]);
+    this.infraFormEpoch.update((value) => value + 1);
     this.formError.set('');
   }
 
+  private replaceDraftKind(draftId: string, kind: NuevoComponenteKind): void {
+    this.drafts.update((list) =>
+      list.map((draft) => (draft.id === draftId ? { ...this.createDraft(kind), id: draftId } : draft)),
+    );
+    this.infraFormEpoch.update((value) => value + 1);
+    this.formError.set('');
+  }
+
+  private saveInfrastructure(): void {
+    const form = this.infraForm();
+    const payload = form?.buildPayload() ?? null;
+    if (!payload) {
+      this.formError.set(form?.validation().formError || 'Revisa el formulario de infraestructura.');
+      return;
+    }
+
+    this.formError.set('');
+    this.saving.set(true);
+    this.infrastructureCatalogService.create(payload as InfrastructureCreateRequest).subscribe({
+      next: (created) => {
+        this.toastService.success('Componente creado correctamente');
+        this.saved.emit([
+          {
+            componentId: created.componentId,
+            componentType: 'INFRASTRUCTURE',
+            name: payload.name,
+            isActive: payload.isActive,
+          },
+        ]);
+        this.reset();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.toastService.error(resolveInfrastructureCatalogError(error, 'create'));
+      },
+    });
+  }
+
+  private draftHasCapturedData(draft: NuevoComponenteDraft): boolean {
+    if (draft.kind === 'INFRASTRUCTURE') {
+      const state = this.infraForm()?.getState() ?? emptyInfrastructureFormDraft();
+      const empty = emptyInfrastructureFormDraft();
+      return JSON.stringify({ ...state, services: state.services.map(stripServiceIds) }) !==
+        JSON.stringify({ ...empty, services: [] });
+    }
+
+    if (
+      draft.name.trim() ||
+      draft.acronym.trim() ||
+      draft.resourceType.trim() ||
+      draft.description.trim() ||
+      draft.drp ||
+      draft.responsiblePersonId != null ||
+      draft.responsibleRoleId != null ||
+      draft.technologyIds.length > 0
+    ) {
+      return true;
+    }
+    if (draft.kind === 'SYSTEM') {
+      return Boolean(
+        draft.system.ownerArea.trim() ||
+          draft.system.criticality ||
+          draft.system.goLiveDate.trim() ||
+          draft.system.endOfLifeDate.trim() ||
+          draft.system.systemStatus !== 'ACTIVE' ||
+          draft.deployments.some((deployment) => deployment.url.trim()),
+      );
+    }
+    if (draft.kind === 'API') {
+      return Boolean(
+        draft.api.apiVersion.trim() ||
+          draft.api.url.trim() ||
+          draft.api.urlDoc.trim() ||
+          draft.api.certificateValidity.trim() ||
+          draft.api.protocol.trim() ||
+          draft.api.authenticationMethod.trim() ||
+          draft.api.slaDescription.trim() ||
+          draft.deployments.some((deployment) => deployment.url.trim()),
+      );
+    }
+    if (draft.kind === 'DATABASE') {
+      return Boolean(
+        draft.database.engine.trim() ||
+          draft.database.engineVersion.trim() ||
+          draft.database.instanceName.trim() ||
+          draft.database.schemaName.trim(),
+      );
+    }
+    return false;
+  }
+
   private saveOne(payload: NuevoComponenteForm): Observable<CatalogComponent> {
+    if (payload.kind === 'INFRASTRUCTURE') {
+      return throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 400,
+            statusText: INFRASTRUCTURE_EXCLUSIVITY_MESSAGE,
+          }),
+      );
+    }
     const componentType = this.mapKindToComponentType(payload.kind);
     if (!componentType) {
       return throwError(
@@ -593,6 +847,7 @@ export class NuevoComponenteModalComponent implements OnInit {
       componentType,
       name: payload.name,
       isActive: payload.isActive,
+      drp: drpFromCheckbox(payload.drp),
     };
     if (payload.acronym) componentBody.acronym = payload.acronym;
     if (payload.resourceType) componentBody.resourceType = payload.resourceType;
@@ -783,6 +1038,8 @@ export class NuevoComponenteModalComponent implements OnInit {
         return 'API';
       case 'DATABASE':
         return 'DATABASE';
+      case 'INFRASTRUCTURE':
+        return 'INFRASTRUCTURE';
       default:
         return null;
     }
@@ -798,6 +1055,7 @@ export class NuevoComponenteModalComponent implements OnInit {
       acronym: '',
       resourceType: '',
       description: '',
+      drp: false,
       responsiblePersonId: null,
       responsibleRoleId: null,
       technologyIds: [],
@@ -904,4 +1162,8 @@ export class NuevoComponenteModalComponent implements OnInit {
     if (error.status === 400) return 'Datos inválidos. Revisa el formulario.';
     return 'No fue posible completar el alta del componente.';
   }
+}
+
+function stripServiceIds(service: { name: string; protocol: string; port: string }) {
+  return { name: service.name, protocol: service.protocol, port: service.port };
 }

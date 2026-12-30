@@ -10,7 +10,9 @@ import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../core/toast.service';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
 import {
+  toCatalogUpperCase,
   transformInputToUpperCase,
   transformPasteToUpperCase,
 } from '../../../../shared/functions/input.functions';
@@ -54,6 +56,7 @@ type FieldErrors = {
     CatalogToolbarComponent,
     CatalogSurfaceComponent,
     CatalogStateComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './areas.component.html',
@@ -190,7 +193,10 @@ export class AreasComponent implements OnInit {
   save(): void {
     if (this.saving() || this.deleting() || !this.canSubmit) return;
 
-    const areaName = this.form.areaName.trim();
+    const areaName = this.isEditing()
+      ? this.form.areaName.trim()
+      : toCatalogUpperCase(this.form.areaName.trim());
+    if (!this.isEditing()) this.form.areaName = areaName;
     const description = this.form.description.trim();
     const acronym = this.form.acronym.trim().toUpperCase();
     this.form.acronym = acronym;

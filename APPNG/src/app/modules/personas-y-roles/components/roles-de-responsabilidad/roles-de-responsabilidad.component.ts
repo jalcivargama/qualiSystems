@@ -12,6 +12,8 @@ import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-heade
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
 import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../shared/functions/input.functions';
 import { ResponsibilityRolesService } from './responsibility-roles.service';
 import {
   ResponsibilityRole,
@@ -38,6 +40,7 @@ type RoleForm = {
     CatalogToolbarComponent,
     CatalogSurfaceComponent,
     CatalogStateComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './roles-de-responsabilidad.component.html',
@@ -91,7 +94,7 @@ export class RolesDeResponsabilidadComponent implements OnInit {
     this.editingRoleId.set(row.roleId ?? null);
     this.form = {
       roleCode: row.roleCode ?? '',
-      roleName: row.roleName ?? '',
+      roleName: toCatalogUpperCase(row.roleName),
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -150,7 +153,8 @@ export class RolesDeResponsabilidadComponent implements OnInit {
     if (this.saving() || this.deleting() || !this.canSubmit) return;
 
     const roleCode = this.form.roleCode.trim();
-    const roleName = this.form.roleName.trim();
+    const roleName = toCatalogUpperCase(this.form.roleName.trim());
+    this.form.roleName = roleName;
 
     if (!roleCode || !roleName) {
       this.formError.set('Completa los campos obligatorios.');

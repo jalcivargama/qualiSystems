@@ -11,6 +11,8 @@ import { TableModule } from 'primeng/table';
 import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_AUTENTIFICACION_OPTIONS } from '../../../../../shared/enum/tipos.autentificacion.enum';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../../shared/functions/input.functions';
 import { CatalogDateComponent } from '../../../../../shared/catalog/catalog-date.component';
 import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
@@ -50,6 +52,7 @@ type ApiForm = {
     Textarea,
     Select,
     CatalogDateComponent,
+    UppercaseInputDirective,
     ConfirmDialog,
     CatalogHeaderComponent,
     CatalogToolbarComponent,
@@ -179,7 +182,7 @@ export class ApisComponent implements OnInit {
     this.editingComponentId.set(componentId);
     this.form = {
       componentId,
-      apiVersion: row.apiVersion ?? '',
+      apiVersion: toCatalogUpperCase(row.apiVersion ?? ''),
       url: row.url ?? '',
       urlDoc: row.urlDoc ?? '',
       certificateValidity: row.certificateValidity ?? '',
@@ -236,7 +239,8 @@ export class ApisComponent implements OnInit {
       return;
     }
 
-    const apiVersion = this.form.apiVersion.trim();
+    const apiVersion = toCatalogUpperCase(this.form.apiVersion).trim();
+    this.form.apiVersion = apiVersion;
     const url = this.form.url.trim();
     const urlDoc = this.form.urlDoc.trim();
     const certificateValidity = this.form.certificateValidity.trim();

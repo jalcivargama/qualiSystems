@@ -11,13 +11,15 @@ import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../shared/functions/input.functions';
 
 const MAX_NAME_LENGTH = 200;
 
 @Component({
   selector: 'app-editor-create-group-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Dialog, InputText, Button],
+  imports: [FormsModule, Dialog, InputText, Button, UppercaseInputDirective],
   templateUrl: './editor-create-group-dialog.component.html',
   styleUrl: './editor-create-group-dialog.component.css',
 })
@@ -33,7 +35,7 @@ export class EditorCreateGroupDialogComponent {
   readonly name = signal('');
 
   readonly canSubmit = computed(() => {
-    const trimmed = this.name().trim();
+    const trimmed = toCatalogUpperCase(this.name()).trim();
     return trimmed.length > 0 && trimmed.length <= MAX_NAME_LENGTH && !this.saving();
   });
 
@@ -63,9 +65,15 @@ export class EditorCreateGroupDialogComponent {
     }
   }
 
+  onNameChange(value: string): void {
+    this.name.set(toCatalogUpperCase(value));
+  }
+
   onSubmit(): void {
     if (!this.canSubmit()) return;
-    this.confirm.emit(this.name().trim());
+    const name = toCatalogUpperCase(this.name()).trim();
+    this.name.set(name);
+    this.confirm.emit(name);
   }
 
   onCancel(): void {

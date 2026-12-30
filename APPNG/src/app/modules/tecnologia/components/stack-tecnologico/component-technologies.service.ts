@@ -5,7 +5,9 @@ import { environment } from '../../../../../environments/environment';
 import {
   ComponentTechnology,
   ComponentTechnologyBatchRequest,
+  ComponentTechnologySyncRequest,
   ComponentTechnologyUpdateRequest,
+  GroupedComponentTechnology,
 } from './models/component-technology.model';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +18,22 @@ export class ComponentTechnologiesService {
 
   getAllComponentTechnologies(): Observable<ComponentTechnology[]> {
     return this.http.get<ComponentTechnology[]>(`${this.baseUrl}/catalogos/component-technologies`);
+  }
+
+  getGroupedComponentTechnologies(): Observable<GroupedComponentTechnology[]> {
+    return this.http.get<GroupedComponentTechnology[]>(
+      `${this.baseUrl}/catalogos/component-technologies/grouped`,
+    );
+  }
+
+  syncGroupedComponentTechnologies(
+    componentId: number,
+    body: ComponentTechnologySyncRequest,
+  ): Observable<void> {
+    return this.http.put<void>(
+      `${this.baseUrl}/catalogos/component-technologies/grouped/${componentId}`,
+      body,
+    );
   }
 
   createComponentTechnology(body: ComponentTechnology): Observable<ComponentTechnology> {

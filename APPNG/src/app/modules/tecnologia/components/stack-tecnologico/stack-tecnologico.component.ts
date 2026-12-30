@@ -5,7 +5,6 @@ import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Dialog } from 'primeng/dialog';
-import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { ToastService } from '../../../../core/toast.service';
@@ -23,19 +22,15 @@ import { TechnologiesService } from '../tecnologias/technologies.service';
 import { Technology, TechnologyCategory } from '../tecnologias/models/technology.model';
 import { ComponentTechnologiesService } from './component-technologies.service';
 import {
-  ActiveFlag,
-  ComponentTechnology,
-  ComponentTechnologyUpdateRequest,
+  GroupedComponentTechnology,
+  GroupedTechnology,
 } from './models/component-technology.model';
 
-type ComponentTechnologyRow = ComponentTechnology & { _rowId: string };
+type ComponentTechnologyRow = GroupedComponentTechnology & { _rowId: string };
 
 type ComponentTechnologyForm = {
   componentId: number | null;
-  technologyId: number | null;
   technologyIds: number[];
-  version: string;
-  isPrimary: ActiveFlag;
 };
 
 @Component({
@@ -45,7 +40,6 @@ type ComponentTechnologyForm = {
     TableModule,
     Dialog,
     Button,
-    InputText,
     Select,
     ConfirmDialog,
     CatalogHeaderComponent,
@@ -63,15 +57,6 @@ export class StackTecnologicoComponent implements OnInit {
   private readonly technologiesService = inject(TechnologiesService);
   private readonly toastService = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
-
-  readonly primaryOptions: { value: ActiveFlag; label: string }[] = [
-    { value: 'Y', label: 'SÍ' },
-    { value: 'N', label: 'NO' },
-  ];
-
-  private readonly primaryLabels = Object.fromEntries(
-    this.primaryOptions.map((option) => [option.value, option.label]),
-  ) as Record<ActiveFlag, string>;
 
   private readonly componentTypeLabels: Record<ComponentType, string> = {
     SYSTEM: 'SISTEMA',
@@ -103,10 +88,11 @@ export class StackTecnologicoComponent implements OnInit {
   readonly modalOpen = signal(false);
   readonly isEditing = signal(false);
   readonly saving = signal(false);
-  readonly deleting = signal(false);
   readonly formError = signal('');
   readonly selectedComponentId = signal<number | null>(null);
   readonly selectedTechnologyIds = signal<number[]>([]);
+  readonly editingComponentName = signal('');
+  readonly associatedTechnologies = signal<GroupedTechnology[]>([]);
   form: ComponentTechnologyForm = this.emptyForm();
 
   readonly filteredRows = computed(() => {
@@ -114,12 +100,9 @@ export class StackTecnologicoComponent implements OnInit {
     const rows = this.rows();
     if (!query) return rows;
     return rows.filter((row) =>
-      [
-        this.componentName(row.componentId),
-        this.technologyName(row.technologyId),
-        row.version,
-        this.labelForPrimary(row.isPrimary),
-      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(query)),
+      String(row.componentName ?? '')
+        .toLocaleLowerCase()
+        .includes(query),
     );
   });
 
@@ -140,34 +123,26 @@ export class StackTecnologicoComponent implements OnInit {
       }),
   );
 
-  readonly technologySelectOptions = computed<SearchableSelectOption[]>(() =>
-    this.technologies()
-      .filter((technology) => technology.technologyId != null)
-      .map((technology) => ({
-        value: Number(technology.technologyId),
-        label: technology.name?.trim() || String(technology.technologyId),
-        group:
-          this.categoryLabels[technology.category as TechnologyCategory] ??
-          technology.category ??
-          '',
-        searchText: technology.name?.trim() || '',
-      })),
-  );
+  readonly editingComponentOptions = computed<SearchableSelectOption[]>(() => {
+    const componentId = this.selectedComponentId();
+    if (componentId == null) return [];
+    return [
+      {
+        value: componentId,
+        label: this.editingComponentName() || String(componentId),
+      },
+    ];
+  });
 
   readonly usedTechnologyIdsForComponent = computed(() => {
     const componentId = this.selectedComponentId();
-    const editingTechnologyId = this.isEditing() ? this.form.technologyId : null;
-    return new Set(
-      this.rows()
-        .filter((row) => Number(row.componentId) === Number(componentId))
-        .map((row) => Number(row.technologyId))
-        .filter((id) => id !== Number(editingTechnologyId)),
-    );
+    const match = this.rows().find((row) => Number(row.componentId) === Number(componentId));
+    return new Set((match?.technologies ?? []).map((technology) => Number(technology.technologyId)));
   });
 
   readonly availableTechnologies = computed(() => {
-    const used = this.usedTechnologyIdsForComponent();
     const selected = new Set(this.selectedTechnologyIds());
+    const used = this.isEditing() ? new Set<number>() : this.usedTechnologyIdsForComponent();
     return this.technologies().filter((technology) => {
       const id = Number(technology.technologyId);
       return Number.isFinite(id) && !used.has(id) && !selected.has(id);
@@ -175,21 +150,31 @@ export class StackTecnologicoComponent implements OnInit {
   });
 
   readonly selectedTechnologies = computed(() => {
-    const selected = new Set(this.selectedTechnologyIds());
-    return this.technologies().filter(
-      (technology) => technology.technologyId != null && selected.has(technology.technologyId),
+    const selected = this.selectedTechnologyIds();
+    const catalog = new Map(
+      this.technologies()
+        .filter((technology) => technology.technologyId != null)
+        .map((technology) => [Number(technology.technologyId), technology.name?.trim() || String(technology.technologyId)]),
     );
+    const associated = new Map(
+      this.associatedTechnologies().map((technology) => [
+        Number(technology.technologyId),
+        technology.technologyName?.trim() || String(technology.technologyId),
+      ]),
+    );
+    return selected.map((technologyId) => ({
+      technologyId,
+      name: catalog.get(technologyId) || associated.get(technologyId) || String(technologyId),
+    }));
   });
 
   ngOnInit(): void {
-    this.loadComponentTechnologies();
-    this.loadComponents();
-    this.loadTechnologies();
+    this.loadGroupedStack();
   }
 
   get canSubmit(): boolean {
-    if (this.form.componentId == null || !this.form.isPrimary) return false;
-    if (this.isEditing()) return this.form.technologyId != null;
+    if (this.form.componentId == null) return false;
+    if (this.isEditing()) return true;
     return this.selectedTechnologyIds().length > 0;
   }
 
@@ -197,13 +182,11 @@ export class StackTecnologicoComponent implements OnInit {
     if (this.isEditing()) return;
     this.form.componentId = this.toId(value);
     this.selectedComponentId.set(this.form.componentId);
-    this.form.technologyId = null;
     this.form.technologyIds = [];
     this.selectedTechnologyIds.set([]);
   }
 
   toggleTechnology(technologyId: number): void {
-    if (this.isEditing()) return;
     this.selectedTechnologyIds.update((ids) => {
       const next = ids.includes(technologyId)
         ? ids.filter((id) => id !== technologyId)
@@ -214,36 +197,11 @@ export class StackTecnologicoComponent implements OnInit {
   }
 
   removeTechnology(technologyId: number): void {
-    if (this.isEditing()) return;
     this.selectedTechnologyIds.update((ids) => {
       const next = ids.filter((id) => id !== technologyId);
       this.form.technologyIds = next;
       return next;
     });
-  }
-
-  componentName(componentId: number | null | undefined): string {
-    if (componentId == null) return '—';
-    const match = this.components().find(
-      (component) => Number(component.componentId) === Number(componentId),
-    );
-    return match?.name?.trim() || String(componentId);
-  }
-
-  technologyName(technologyId: number | null | undefined): string {
-    if (technologyId == null) return '—';
-    const match = this.technologies().find(
-      (technology) => Number(technology.technologyId) === Number(technologyId),
-    );
-    return match?.name?.trim() || String(technologyId);
-  }
-
-  componentOptionLabel(component: CatalogComponent): string {
-    const name = component.name?.trim() || String(component.componentId ?? '—');
-    const typeLabel =
-      this.componentTypeLabels[component.componentType as ComponentType] ??
-      component.componentType;
-    return `${name} - ${typeLabel}`;
   }
 
   technologyOptionLabel(technology: Technology): string {
@@ -253,16 +211,13 @@ export class StackTecnologicoComponent implements OnInit {
     return `${name} - ${categoryLabel}`;
   }
 
-  labelForPrimary(value: string | null | undefined): string {
-    if (!value) return '—';
-    return this.primaryLabels[value as ActiveFlag] ?? value;
-  }
-
   openCreate(): void {
     this.isEditing.set(false);
     this.form = this.emptyForm();
     this.selectedComponentId.set(null);
     this.selectedTechnologyIds.set([]);
+    this.associatedTechnologies.set([]);
+    this.editingComponentName.set('');
     this.formError.set('');
     this.modalOpen.set(true);
     this.loadComponents();
@@ -271,20 +226,21 @@ export class StackTecnologicoComponent implements OnInit {
 
   openEdit(row: ComponentTechnologyRow): void {
     const componentId = this.toId(row.componentId);
-    const technologyId = this.toId(row.technologyId);
+    const technologies = Array.isArray(row.technologies) ? row.technologies : [];
+    const technologyIds = technologies
+      .map((technology) => this.toId(technology.technologyId))
+      .filter((id): id is number => id != null);
     this.isEditing.set(true);
     this.form = {
       componentId,
-      technologyId,
-      technologyIds: technologyId != null ? [technologyId] : [],
-      version: row.version ?? '',
-      isPrimary: row.isPrimary ?? 'N',
+      technologyIds,
     };
     this.selectedComponentId.set(componentId);
-    this.selectedTechnologyIds.set(technologyId != null ? [technologyId] : []);
+    this.selectedTechnologyIds.set(technologyIds);
+    this.associatedTechnologies.set(technologies);
+    this.editingComponentName.set(row.componentName?.trim() || String(componentId ?? ''));
     this.formError.set('');
     this.modalOpen.set(true);
-    this.loadComponents();
     this.loadTechnologies();
   }
 
@@ -293,126 +249,57 @@ export class StackTecnologicoComponent implements OnInit {
   }
 
   closeModal(): void {
-    if (this.saving() || this.deleting()) return;
+    if (this.saving()) return;
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.selectedComponentId.set(null);
     this.selectedTechnologyIds.set([]);
+    this.associatedTechnologies.set([]);
+    this.editingComponentName.set('');
     this.formError.set('');
     this.saving.set(false);
-    this.deleting.set(false);
-  }
-
-  deleteCurrent(): void {
-    if (!this.isEditing() || this.saving() || this.deleting()) return;
-
-    const componentId = this.toId(this.form.componentId);
-    const technologyId = this.toId(this.form.technologyId);
-    if (componentId == null || technologyId == null) {
-      this.toastService.error('No se pudo identificar la relación a eliminar.');
-      return;
-    }
-
-    const label = `${this.componentName(componentId)} / ${this.technologyName(technologyId)}`;
-    this.confirmation.confirm({
-      header: 'Eliminar tecnología de componente',
-      message: `¿Eliminar la tecnología de componente "${label}"?`,
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
-      rejectButtonStyleClass: 'p-button-outlined',
-      acceptButtonStyleClass: 'p-button-danger',
-      defaultFocus: 'reject',
-      accept: () => {
-        this.deleting.set(true);
-        this.formError.set('');
-
-        this.componentTechnologiesService
-          .deleteComponentTechnology(componentId, technologyId)
-          .subscribe({
-            next: () => {
-              this.toastService.success('Tecnología de componente eliminada correctamente');
-              this.deleting.set(false);
-              this.closeModal();
-              this.loadComponentTechnologies();
-            },
-            error: (error: HttpErrorResponse) => {
-              this.deleting.set(false);
-              this.toastService.error(this.resolveErrorMessage(error, 'delete'));
-            },
-          });
-      },
-    });
   }
 
   save(): void {
-    if (this.saving() || this.deleting() || !this.canSubmit) return;
+    if (this.saving() || !this.canSubmit) return;
 
     const componentId = this.toId(this.form.componentId);
-
-    if (componentId == null || !this.form.isPrimary) {
+    if (componentId == null) {
       this.formError.set('Completa los campos obligatorios.');
       return;
     }
 
-    const version = this.isEditing() ? this.form.version.trim() : '';
-    if (version.length > 100) {
-      this.formError.set('La versión no puede superar 100 caracteres.');
-      return;
-    }
-
-    this.saving.set(true);
-    this.formError.set('');
-
     if (this.isEditing()) {
-      const technologyId = this.toId(this.form.technologyId);
-      if (technologyId == null) {
-        this.saving.set(false);
-        this.formError.set('Completa los campos obligatorios.');
+      const technologyIds = [...this.selectedTechnologyIds()];
+      if (technologyIds.length === 0) {
+        this.confirmRemoveAll(componentId);
         return;
       }
-
-      const updateBody: ComponentTechnologyUpdateRequest = {
-        isPrimary: this.form.isPrimary,
-        version: version || null,
-      };
-
-      this.componentTechnologiesService
-        .updateComponentTechnology(componentId, technologyId, updateBody)
-        .subscribe({
-          next: () => {
-            this.toastService.success('Tecnología de componente actualizada correctamente');
-            this.saving.set(false);
-            this.closeModal();
-            this.loadComponentTechnologies();
-          },
-          error: (error: HttpErrorResponse) => {
-            this.saving.set(false);
-            this.toastService.error(this.resolveErrorMessage(error, 'update'));
-          },
-        });
+      this.persistEdit(componentId, technologyIds);
       return;
     }
 
     const technologies = [...this.selectedTechnologyIds()];
     if (technologies.length === 0) {
-      this.saving.set(false);
       this.formError.set('Selecciona al menos una tecnología.');
       return;
     }
 
+    this.saving.set(true);
+    this.formError.set('');
     this.componentTechnologiesService
       .createComponentTechnologiesBatch({
         componentId,
         technologies,
-        version: '',
-        isPrimary: this.form.isPrimary,
+        version: null,
+        isPrimary: 'N',
       })
       .subscribe({
         next: () => {
           this.toastService.success('Stack tecnológico creado correctamente');
           this.saving.set(false);
           this.closeModal();
-          this.loadComponentTechnologies();
+          this.loadGroupedStack();
         },
         error: (error: HttpErrorResponse) => {
           this.saving.set(false);
@@ -421,11 +308,44 @@ export class StackTecnologicoComponent implements OnInit {
       });
   }
 
-  private loadComponentTechnologies(): void {
+  private confirmRemoveAll(componentId: number): void {
+    this.confirmation.confirm({
+      header: 'Eliminar asociaciones tecnológicas',
+      message:
+        'Se eliminarán todas las asociaciones tecnológicas del componente. El componente permanecerá en el catálogo.',
+      acceptLabel: 'Eliminar asociaciones',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-outlined',
+      acceptButtonStyleClass: 'p-button-danger',
+      defaultFocus: 'reject',
+      accept: () => this.persistEdit(componentId, []),
+    });
+  }
+
+  private persistEdit(componentId: number, technologyIds: number[]): void {
+    this.saving.set(true);
+    this.formError.set('');
+    this.componentTechnologiesService
+      .syncGroupedComponentTechnologies(componentId, { technologyIds })
+      .subscribe({
+        next: () => {
+          this.toastService.success('Stack tecnológico actualizado correctamente');
+          this.saving.set(false);
+          this.closeModal();
+          this.loadGroupedStack();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.saving.set(false);
+          this.toastService.error(this.resolveErrorMessage(error, 'update'));
+        },
+      });
+  }
+
+  private loadGroupedStack(): void {
     this.loading.set(true);
-    this.componentTechnologiesService.getAllComponentTechnologies().subscribe({
+    this.componentTechnologiesService.getGroupedComponentTechnologies().subscribe({
       next: (items) => {
-        this.rows.set(items.map((item) => this.toRow(item)));
+        this.rows.set((Array.isArray(items) ? items : []).map((item) => this.toRow(item)));
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -458,20 +378,20 @@ export class StackTecnologicoComponent implements OnInit {
     });
   }
 
-  private toRow(item: ComponentTechnology): ComponentTechnologyRow {
+  private toRow(item: GroupedComponentTechnology): ComponentTechnologyRow {
+    const technologies = Array.isArray(item.technologies) ? item.technologies : [];
     return {
-      ...item,
-      _rowId: `stack-${item.componentId}-${item.technologyId}`,
+      componentId: item.componentId,
+      componentName: item.componentName?.trim() || String(item.componentId ?? ''),
+      technologies,
+      _rowId: `stack-${item.componentId}`,
     };
   }
 
   private emptyForm(): ComponentTechnologyForm {
     return {
       componentId: null,
-      technologyId: null,
       technologyIds: [],
-      version: '',
-      isPrimary: 'N',
     };
   }
 
@@ -483,25 +403,25 @@ export class StackTecnologicoComponent implements OnInit {
 
   private resolveErrorMessage(
     error: HttpErrorResponse,
-    action: 'list' | 'create' | 'update' | 'delete',
+    action: 'list' | 'create' | 'update',
   ): string {
     const body = error.error;
     if (body && typeof body === 'object' && typeof body.msg === 'string' && body.msg.trim()) {
       return body.msg;
     }
+    if (body && typeof body === 'object' && typeof body.message === 'string' && body.message.trim()) {
+      return body.message;
+    }
     if (typeof body === 'string' && body.trim()) return body;
     if (error.status === 401) return 'Sesión inválida o expirada. Vuelve a iniciar sesión.';
     if (error.status === 403) return 'No tienes autorización para esta operación.';
-    if (error.status === 404) return 'La relación componente-tecnología no existe o ya fue eliminada.';
+    if (error.status === 404) return 'El componente o la relación tecnológica no existe.';
     if (error.status === 409) {
-      return action === 'delete'
-        ? 'No se puede eliminar: la relación tiene dependencias asociadas.'
-        : 'Conflicto: la relación ya existe o el componente/tecnología no es válido.';
+      return 'Conflicto: la relación ya existe o el componente/tecnología no es válido.';
     }
     if (error.status === 400) return 'Datos inválidos. Revisa el formulario.';
     if (action === 'list') return 'No fue posible cargar el stack tecnológico.';
-    if (action === 'update') return 'No fue posible actualizar la tecnología de componente.';
-    if (action === 'delete') return 'No fue posible eliminar la tecnología de componente.';
+    if (action === 'update') return 'No fue posible actualizar el stack tecnológico.';
     return 'No fue posible crear el stack tecnológico.';
   }
 }

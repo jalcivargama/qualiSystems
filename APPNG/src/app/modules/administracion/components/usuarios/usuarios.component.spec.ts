@@ -77,7 +77,7 @@ describe('UsuariosComponent', () => {
     const update = http.expectOne(`${environment.apiUrl}/user/updateuser/1`);
     expect(update.request.method).toBe('PUT');
     expect(update.request.body).toEqual({
-      idPerfil: 1, nombreUsuario: 'Nombre', apaternoUsuario: 'Paterno', amaternoUsuario: 'Materno',
+      idPerfil: 1, nombreUsuario: 'NOMBRE', apaternoUsuario: 'PATERNO', amaternoUsuario: 'MATERNO',
       estatus: '1', email: null, personId: '456', secret: null,
     });
     update.flush({ codigo: '001', msg: 'OK', body: { ...user, personId: '456' } });
@@ -117,7 +117,7 @@ describe('UsuariosComponent', () => {
     const request = http.expectOne(`${environment.apiUrl}/user/adduser`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      usuario: 'nuevo', idPerfil: 2, nombreUsuario: 'Nombre', paterno: 'Paterno', materno: 'Materno',
+      usuario: 'NUEVO', idPerfil: 2, nombreUsuario: 'NOMBRE', paterno: 'PATERNO', materno: 'MATERNO',
       usrsctr: 'clave', estatus: '1', email: null, personId: '0',
     });
     fixture.componentInstance.save();
@@ -135,7 +135,7 @@ describe('UsuariosComponent', () => {
     fixture.componentInstance.openCreate();
     flushPeople();
     fixture.componentInstance.createForm.usuario = 'existente';
-    fixture.componentInstance.createForm.id = 1;
+    fixture.componentInstance.createForm.idPerfil = 1;
     fixture.componentInstance.createForm.password = 'clave';
     fixture.componentInstance.form.estatus = '1';
     fixture.componentInstance.save();
@@ -189,6 +189,8 @@ describe('UsuariosComponent', () => {
     expect(request.request.body).not.toHaveProperty('resourceType');
     expect(request.request.body).not.toHaveProperty('organization');
     expect(request.request.body).not.toHaveProperty('isActive');
+    expect(request.request.body.usuario).toBe('EXTERNO');
+    expect(request.request.body.usrsctr).toBe('clave');
     expect(request.request.body.estatus).toBe('0');
     request.flush({ codigo: '001', msg: 'OK', body: { ...user, idPerfil: 1, estatus: '0' } });
     http.expectOne(`${environment.apiUrl}/user/getusers`).flush({ codigo: '001', msg: 'OK', body: [] });
@@ -273,7 +275,7 @@ describe('UsuariosComponent', () => {
     component.save();
     const request = http.expectOne(`${environment.apiUrl}/user/updateuser/1`);
     expect(request.request.body).toMatchObject({
-      nombreUsuario: 'Juan', apaternoUsuario: 'Pérez', amaternoUsuario: 'López', secret: null,
+      nombreUsuario: 'JUAN', apaternoUsuario: 'PÉREZ', amaternoUsuario: 'LÓPEZ', secret: null,
     });
     request.flush({ codigo: '001', msg: 'OK', body: original });
     http.expectOne(`${environment.apiUrl}/user/getusers`).flush({ codigo: '001', msg: 'OK', body: [] });

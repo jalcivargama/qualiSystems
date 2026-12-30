@@ -13,6 +13,8 @@ import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-heade
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
 import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase, toCatalogUpperCaseOrNull } from '../../../../shared/functions/input.functions';
 import { PeopleService } from '../../../personas-y-roles/components/personas/people.service';
 import { ApiResponse, User, UserCreateRequest, UserUpdateRequest } from './models/user.model';
 import { UsersService } from './users.service';
@@ -46,6 +48,7 @@ type PasswordForm = {
     CatalogSurfaceComponent,
     CatalogToolbarComponent,
     CatalogStateComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './usuarios.component.html',
@@ -262,9 +265,9 @@ export class UsuariosComponent implements OnInit {
     }
     const fields: UserUpdateRequest = {
       idPerfil,
-      nombreUsuario: this.nameValue(this.createForm.nombreUsuario, user?.nombreUsuario),
-      apaternoUsuario: this.nameValue(this.createForm.paterno, user?.aPaternoUsuario),
-      amaternoUsuario: this.nameValue(this.createForm.materno, user?.aMaternoUsuario),
+      nombreUsuario: toCatalogUpperCaseOrNull(this.nameValue(this.createForm.nombreUsuario, user?.nombreUsuario)),
+      apaternoUsuario: toCatalogUpperCaseOrNull(this.nameValue(this.createForm.paterno, user?.aPaternoUsuario)),
+      amaternoUsuario: toCatalogUpperCaseOrNull(this.nameValue(this.createForm.materno, user?.aMaternoUsuario)),
       estatus: user?.estatus === 'I' && !this.statusChanged ? 'I' : this.form.estatus,
       email: user && this.form.email === user.email ? user.email : this.form.email?.trim() || null,
       personId: this.form.personId === '' ? null : this.form.personId,
@@ -278,11 +281,11 @@ export class UsuariosComponent implements OnInit {
       request = this.usersService.updateUser(user.idUsuario, fields);
     } else {
       request = this.usersService.createUser({
-          usuario: this.createForm.usuario.trim(),
+          usuario: toCatalogUpperCase(this.createForm.usuario.trim()),
           idPerfil,
-          nombreUsuario: this.createForm.nombreUsuario.trim() || null,
-          paterno: this.createForm.paterno.trim() || null,
-          materno: this.createForm.materno.trim() || null,
+          nombreUsuario: toCatalogUpperCaseOrNull(this.createForm.nombreUsuario),
+          paterno: toCatalogUpperCaseOrNull(this.createForm.paterno),
+          materno: toCatalogUpperCaseOrNull(this.createForm.materno),
           usrsctr: this.createForm.password,
           estatus: fields.estatus,
           email: fields.email,
@@ -453,9 +456,9 @@ export class UsuariosComponent implements OnInit {
     this.selectedUser.set(user);
     this.statusChanged = false;
     this.createForm.idPerfil = user.idPerfil;
-    this.createForm.nombreUsuario = user.nombreUsuario ?? '';
-    this.createForm.paterno = user.aPaternoUsuario ?? '';
-    this.createForm.materno = user.aMaternoUsuario ?? '';
+    this.createForm.nombreUsuario = toCatalogUpperCase(user.nombreUsuario);
+    this.createForm.paterno = toCatalogUpperCase(user.aPaternoUsuario);
+    this.createForm.materno = toCatalogUpperCase(user.aMaternoUsuario);
     this.form = {
       estatus: user.estatus === 'I' ? '0' : user.estatus,
       email: user.email ?? '',

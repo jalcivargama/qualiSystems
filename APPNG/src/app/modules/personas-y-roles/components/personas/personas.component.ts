@@ -13,6 +13,8 @@ import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-heade
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
 import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../shared/functions/input.functions';
 import { PeopleService } from './people.service';
 import {
   ActiveFlag,
@@ -46,6 +48,7 @@ type PersonForm = {
     CatalogToolbarComponent,
     CatalogSurfaceComponent,
     CatalogStateComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './personas.component.html',
@@ -136,7 +139,7 @@ export class PersonasComponent implements OnInit {
     this.isEditing.set(true);
     this.editingPersonId.set(row.personId ?? null);
     this.form = {
-      fullName: row.fullName ?? '',
+      fullName: toCatalogUpperCase(row.fullName),
       email: row.email ?? '',
       organization: row.organization ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
@@ -198,7 +201,8 @@ export class PersonasComponent implements OnInit {
   save(): void {
     if (this.saving() || this.deleting() || !this.canSubmit) return;
 
-    const fullName = this.form.fullName.trim();
+    const fullName = toCatalogUpperCase(this.form.fullName.trim());
+    this.form.fullName = fullName;
     const email = this.form.email.trim();
 
     if (!fullName || !email || !this.form.isActive) {

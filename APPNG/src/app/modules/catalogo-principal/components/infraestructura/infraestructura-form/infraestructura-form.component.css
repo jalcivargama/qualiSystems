@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.infraestructura-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catalog-field-check {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  width: auto;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.catalog-check input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand-primary, #902a7d);
+  cursor: pointer;
+}
+
+.catalog-check:has(input[type='checkbox']:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalog-check input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+.infraestructura-form-services-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.infraestructura-form-services {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(22rem, 40vh);
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.infraestructura-form-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(8rem, 0.9fr) minmax(6rem, 0.6fr) auto;
+  gap: 12px 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.infraestructura-form-service-action {
+  display: flex;
+  align-items: center;
+  padding-top: 20px;
+  min-height: 52px;
+}
+
+:host ::ng-deep .infraestructura-form-service-remove.p-button {
+  height: 32px;
+  padding-inline: 8px;
+  gap: 6px;
+  color: var(--status-danger);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .infraestructura-form-service-remove.p-button:not(:disabled):hover {
+  color: var(--status-danger);
+  background: color-mix(in srgb, var(--status-danger) 8%, #fff);
+}
+
+:host ::ng-deep .infraestructura-form-service-remove.p-button:not(:disabled):active {
+  color: var(--status-danger);
+  background: color-mix(in srgb, var(--status-danger) 14%, #fff);
+}
+
+:host ::ng-deep .infraestructura-form-service-remove.p-button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+:host ::ng-deep .infraestructura-form-service-remove.p-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:host ::ng-deep .infraestructura-form-service-remove svg {
+  display: block;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .infraestructura-form-services-header {
+    flex-direction: column;
+  }
+
+  .infraestructura-form-service {
+    grid-template-columns: 1fr;
+  }
+
+  .infraestructura-form-service-action {
+    padding-top: 0;
+    min-height: 0;
+  }
+}
