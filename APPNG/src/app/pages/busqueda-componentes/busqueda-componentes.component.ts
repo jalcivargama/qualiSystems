@@ -252,7 +252,7 @@ export class BusquedaComponentesComponent implements OnInit {
   private criteria(): ComponentSearchCriteria {
     const textOrNull = (value: string): string | null => value.trim() || null;
     return {
-      componentTypes: this.form.componentTypes,
+      componentTypes: this.responsiblesMode() ? [] : this.form.componentTypes,
       name: textOrNull(this.form.name),
       acronym: textOrNull(this.form.acronym),
       technologyIds: this.form.technologyIds.map(Number),

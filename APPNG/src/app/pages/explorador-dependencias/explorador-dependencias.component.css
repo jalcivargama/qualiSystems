@@ -25,3 +25,16 @@
   letter-spacing: 0.02em;
   text-transform: none;
 }
+
+.explorer-field-type{flex:0 1 190px;max-width:100%}
+.explorer-field-type select{width:100%;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;font-size:13px}
+:host ::ng-deep .explorer-field-component p-autocomplete input{height:32px;font-size:13px}
+@media(max-width:760px){.explorer-field-type{flex-basis:100%}}
+
+.criticality-icon{width:14px;height:14px;margin-right:3px;vertical-align:middle}
+.criticality-icon rect{fill:currentColor;opacity:.2}
+.criticality-icon rect.active{opacity:1}
+.criticality-icon[data-level="1"]{color:#44864d}
+.criticality-icon[data-level="2"]{color:#a5750a}
+.criticality-icon[data-level="3"]{color:#b85f1d}
+.criticality-icon[data-level="4"]{color:#b23939}

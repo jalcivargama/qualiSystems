@@ -9,7 +9,8 @@
 
 <section class="search-panel" aria-label="Criterios de búsqueda">
   <form class="search-form" (ngSubmit)="search()">
-    <div class="search-filters">
+    <div class="search-filters" [class.responsibles-filters]="responsiblesMode()">
+      @if (!responsiblesMode()) {
       <div class="catalog-field">
         <label for="search-types">Tipo de componente</label>
         <p-multiSelect
@@ -48,6 +49,7 @@
           </ng-template>
         </p-multiSelect>
       </div>
+      }
 
       <div class="catalog-field">
         <label for="search-name">Nombre</label>

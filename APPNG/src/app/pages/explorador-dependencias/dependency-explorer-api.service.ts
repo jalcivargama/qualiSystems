@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../shared/models/response.type';
+import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
 import type { ArchitectureGraphResponse } from './models/architecture-graph-response.model';
 import {
   DependencyExplorerOption,
@@ -19,6 +20,15 @@ export class DependencyExplorerApiService {
     return this.http
       .get<DependencyExplorerOption[] | ApiResponse<DependencyExplorerOption[]>>(
         `${this.baseUrl}/catalogos/dependency-explorer/components`,
+      )
+      .pipe(map((response) => this.unwrapList(response)));
+  }
+
+  getComponentsByName(tipoComponente: ComponentType, nombreComponente: string): Observable<DependencyExplorerOption[]> {
+    return this.http
+      .get<DependencyExplorerOption[] | ApiResponse<DependencyExplorerOption[]>>(
+        `${this.baseUrl}/catalogos/dependency-explorer/components-by-name`,
+        { params: { tipoComponente, nombreComponente } },
       )
       .pipe(map((response) => this.unwrapList(response)));
   }

@@ -5,6 +5,7 @@
 />
 
 <section class="explorer-toolbar" aria-label="Componente inicial">
+  @if (diagramMode) {
   <div class="catalog-field explorer-field-component">
     <label for="component-selector">Componente inicial</label>
     <app-searchable-select
@@ -17,6 +18,36 @@
       [disabled]="loadingComponents"
     />
   </div>
+  } @else {
+    <div class="catalog-field explorer-field-type">
+      <label for="component-type">Tipo de componente</label>
+      <select id="component-type" [ngModel]="selectedType" (ngModelChange)="onTypeChange($event)">
+        @for (type of componentTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+    <div class="catalog-field explorer-field-component">
+      <label for="component-search">Componente inicial</label>
+      <p-autocomplete
+        inputId="component-search"
+        [ngModel]="searchValue"
+        (ngModelChange)="onSearchValueChange($event)"
+        [suggestions]="suggestions"
+        optionLabel="name"
+        dataKey="componentId"
+        [minLength]="3"
+        [maxlength]="200"
+        [delay]="250"
+        [fluid]="true"
+        [disabled]="loadingComponents"
+        placeholder="Escribe al menos 3 caracteres"
+        emptyMessage="Sin resultados"
+        (completeMethod)="searchComponents($event)"
+        (onSelect)="onSearchSelection($event)"
+      />
+    </div>
+  }
   <p class="explorer-direction"><span aria-hidden="true">↘</span> Origen → proveedor / destino</p>
 </section>
 
@@ -151,7 +182,13 @@
         @if (node.dependency) {
           <div class="edge-label">
             <span>{{ explorer.dependencyType(node.dependency) }}</span>
-            @if (node.dependency['criticality']) { <b>{{ readable(String(node.dependency['criticality'])) }}</b> }
+            @if (node.dependency['criticality']) {
+              <b class="criticality-value">
+                <ng-container [ngTemplateOutlet]="criticalityIcon"
+                  [ngTemplateOutletContext]="{ $implicit: String(node.dependency['criticality']) }" />
+                {{ displayLabel(String(node.dependency['criticality'])) }}
+              </b>
+            }
           </div>
         } @else {
           <div class="root-label"><i></i> INICIO DEL RECORRIDO</div>
@@ -254,7 +291,16 @@
                 <h3><span>◈</span> Detalle del componente</h3>
                 <div class="detail-grid">
                   @for (item of detail.subtype; track item.label) {
-                    <div class="detail-item"><small>{{ item.label }}</small><b [title]="item.value">{{ item.value }}</b></div>
+                    <div class="detail-item">
+                      <small>{{ item.label }}</small>
+                      <b [title]="item.value">
+                        @if (item.label === 'Criticidad') {
+                          <ng-container [ngTemplateOutlet]="criticalityIcon"
+                            [ngTemplateOutletContext]="{ $implicit: item.value }" />
+                        }
+                        {{ item.value }}
+                      </b>
+                    </div>
                   }
                 </div>
               </section>
@@ -310,4 +356,15 @@
       </ul>
     }
   </li>
+</ng-template>
+
+<ng-template #criticalityIcon let-value>
+  @if (criticalityLevel(value); as level) {
+    <svg class="criticality-icon" [attr.data-level]="level" viewBox="0 0 16 16" aria-hidden="true">
+      @for (bar of [1, 2, 3, 4]; track bar) {
+        <rect [attr.x]="(bar - 1) * 4" [attr.y]="14 - bar * 3"
+          width="3" [attr.height]="bar * 3" rx="0.5" [class.active]="bar <= level" />
+      }
+    </svg>
+  }
 </ng-template>

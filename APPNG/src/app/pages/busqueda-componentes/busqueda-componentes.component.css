@@ -14,9 +14,13 @@
 
 .search-filters {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--search-filter-columns, 5), minmax(0, 1fr));
   gap: 12px 16px;
   align-items: start;
+}
+
+.responsibles-filters {
+  --search-filter-columns: 4;
 }
 
 .search-filters .catalog-field {
