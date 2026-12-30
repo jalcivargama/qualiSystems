@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ConfirmationService } from 'primeng/api';
@@ -11,6 +11,8 @@ import { TableModule } from 'primeng/table';
 import { Textarea } from 'primeng/textarea';
 import { ToastService } from '../../../../../core/toast.service';
 import { TIPOS_RECURSOS_OPTIONS } from '../../../../../shared/enum/tipos.recuros.enum';
+import { UppercaseInputDirective } from '../../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../../shared/functions/input.functions';
 import { CatalogHeaderComponent } from '../../../../../shared/catalog/catalog-header.component';
 import { CatalogStateComponent } from '../../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../../shared/catalog/catalog-surface.component';
@@ -21,10 +23,21 @@ import {
   CatalogComponent,
   ComponentRequest,
   ComponentType,
+  DrpFlag,
+  drpFromCheckbox,
+  isDrpChecked,
+  normalizeDrp,
 } from '../models/component.model';
 import { NuevoSistemaModalComponent } from '../nuevo-sistema-modal/nuevo-sistema-modal.component';
 import { NuevoSistemaForm } from '../nuevo-sistema-modal/nuevo-sistema-modal.models';
 import { NuevoComponenteModalComponent } from '../nuevo-componente-modal/nuevo-componente-modal.component';
+import { InfraestructuraFormComponent } from '../../infraestructura/infraestructura-form/infraestructura-form.component';
+import { InfrastructureCatalogService } from '../../infraestructura/infrastructure-catalog.service';
+import { resolveInfrastructureCatalogError } from '../../infraestructura/infrastructure-catalog-errors';
+import {
+  InfrastructureCatalogResponse,
+  InfrastructureUpdateRequest,
+} from '../../infraestructura/models/infrastructure-catalog.model';
 import {
   DATABASE_COMPONENT_NAME_MAX_LENGTH,
   DATABASE_NAME_CORE_MAX_LENGTH,
@@ -43,6 +56,9 @@ type CreateForm = {
   resourceType: string;
   description: string;
   isActive: ActiveFlag;
+  drpChecked: boolean;
+  originalDrp: DrpFlag;
+  drpTouched: boolean;
 };
 
 @Component({
@@ -62,6 +78,8 @@ type CreateForm = {
     CatalogStateComponent,
     NuevoSistemaModalComponent,
     NuevoComponenteModalComponent,
+    UppercaseInputDirective,
+    InfraestructuraFormComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './componentes.component.html',
@@ -69,8 +87,10 @@ type CreateForm = {
 })
 export class ComponentesComponent implements OnInit {
   private readonly componentsService = inject(ComponentsService);
+  private readonly infrastructureCatalogService = inject(InfrastructureCatalogService);
   private readonly toastService = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
+  private readonly infraForm = viewChild(InfraestructuraFormComponent);
 
   readonly componentTypeOptions: { value: ComponentType; label: string }[] = [
     { value: 'SYSTEM', label: 'SISTEMA' },
@@ -112,6 +132,10 @@ export class ComponentesComponent implements OnInit {
   readonly saving = signal(false);
   readonly deleting = signal(false);
   readonly formError = signal('');
+  readonly isInfrastructureEdit = signal(false);
+  readonly infraDetail = signal<InfrastructureCatalogResponse | null>(null);
+  readonly loadingInfraDetail = signal(false);
+  readonly infraFormEpoch = signal(0);
   form: CreateForm = this.emptyForm();
 
   readonly filteredRows = computed(() => {
@@ -186,20 +210,31 @@ export class ComponentesComponent implements OnInit {
   }
 
   openEdit(row: ComponentRow): void {
+    if (row.componentType === 'INFRASTRUCTURE') {
+      this.openInfrastructureEdit(row);
+      return;
+    }
+    this.isInfrastructureEdit.set(false);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(false);
     this.isEditing.set(true);
     this.editingComponentId.set(row.componentId ?? null);
     const componentType = row.componentType;
     const rawName = row.name ?? '';
     this.form = {
       componentType,
-      name:
+      name: toCatalogUpperCase(
         componentType === 'DATABASE'
           ? stripDatabaseNameAffixes(rawName)
           : rawName,
-      acronym: row.acronym ?? '',
+      ),
+      acronym: toCatalogUpperCase(row.acronym ?? ''),
       resourceType: row.resourceType ?? '',
       description: row.description ?? '',
       isActive: (row.isActive === 'N' ? 'N' : 'Y') as ActiveFlag,
+      drpChecked: isDrpChecked(row.drp),
+      originalDrp: normalizeDrp(row.drp),
+      drpTouched: false,
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -208,13 +243,18 @@ export class ComponentesComponent implements OnInit {
   onComponentTypeChange(type: ComponentType): void {
     const previousType = this.form.componentType;
     if (previousType !== 'DATABASE' && type === 'DATABASE') {
-      this.form.name = stripDatabaseNameAffixes(this.form.name);
+      this.form.name = toCatalogUpperCase(stripDatabaseNameAffixes(this.form.name));
     }
     this.form.componentType = type;
   }
 
   onDatabaseNameChange(value: string): void {
-    this.form.name = stripDatabaseNameAffixes(value);
+    this.form.name = toCatalogUpperCase(stripDatabaseNameAffixes(value));
+  }
+
+  onDrpChange(checked: boolean): void {
+    this.form.drpChecked = checked;
+    this.form.drpTouched = true;
   }
 
   onDialogVisible(open: boolean): void {
@@ -226,9 +266,14 @@ export class ComponentesComponent implements OnInit {
     this.modalOpen.set(false);
     this.isEditing.set(false);
     this.editingComponentId.set(null);
+    this.form = this.emptyForm();
     this.formError.set('');
     this.saving.set(false);
     this.deleting.set(false);
+    this.isInfrastructureEdit.set(false);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(false);
+    this.infraFormEpoch.update((value) => value + 1);
   }
 
   clearSearch(): void {
@@ -245,10 +290,14 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    const label = this.resolvePayloadName() || String(id);
+    const label = this.isInfrastructureEdit()
+      ? this.infraDetail()?.name?.trim() || String(id)
+      : this.resolvePayloadName() || String(id);
     this.confirmation.confirm({
       header: 'Eliminar componente',
-      message: `¿Eliminar el componente "${label}"?`,
+      message: this.isInfrastructureEdit()
+        ? `¿Eliminar el componente "${label}"? También se eliminarán el detalle de infraestructura y sus servicios asociados.`
+        : `¿Eliminar el componente "${label}"?`,
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       rejectButtonStyleClass: 'p-button-outlined',
@@ -274,9 +323,14 @@ export class ComponentesComponent implements OnInit {
   }
 
   save(): void {
-    if (this.saving() || this.deleting()) return;
+    if (this.saving() || this.deleting() || this.loadingInfraDetail()) return;
+    if (this.isInfrastructureEdit()) {
+      this.saveInfrastructure();
+      return;
+    }
 
     const name = this.resolvePayloadName();
+    this.form.name = toCatalogUpperCase(this.form.name);
     if (!this.form.componentType || !name || !this.form.isActive) {
       this.formError.set('Completa los campos obligatorios.');
       return;
@@ -287,7 +341,8 @@ export class ComponentesComponent implements OnInit {
       return;
     }
 
-    const acronym = this.form.acronym.trim();
+    const acronym = toCatalogUpperCase(this.form.acronym).trim();
+    this.form.acronym = acronym;
     if (acronym.length > 50) {
       this.formError.set('El acrónimo no puede superar 50 caracteres.');
       return;
@@ -313,6 +368,7 @@ export class ComponentesComponent implements OnInit {
         resourceType: resourceType || null,
         description: description || null,
         isActive: this.form.isActive,
+        drp: this.form.drpTouched ? drpFromCheckbox(this.form.drpChecked) : this.form.originalDrp,
       };
 
       this.componentsService.updateComponent(id, body).subscribe({
@@ -334,6 +390,7 @@ export class ComponentesComponent implements OnInit {
       componentType: this.form.componentType,
       name,
       isActive: this.form.isActive,
+      drp: drpFromCheckbox(this.form.drpChecked),
     };
     if (acronym) body.acronym = acronym;
     if (resourceType) body.resourceType = resourceType;
@@ -353,8 +410,57 @@ export class ComponentesComponent implements OnInit {
     });
   }
 
+  private openInfrastructureEdit(row: ComponentRow): void {
+    const componentId = Number(row.componentId);
+    if (!Number.isFinite(componentId)) {
+      this.toastService.error('No se pudo identificar el componente a actualizar.');
+      return;
+    }
+    this.isInfrastructureEdit.set(true);
+    this.isEditing.set(true);
+    this.editingComponentId.set(componentId);
+    this.infraDetail.set(null);
+    this.loadingInfraDetail.set(true);
+    this.infraFormEpoch.update((value) => value + 1);
+    this.formError.set('');
+    this.modalOpen.set(true);
+    this.infrastructureCatalogService.get(componentId).subscribe({
+      next: (detail) => {
+        this.infraDetail.set(detail);
+        this.infraFormEpoch.update((value) => value + 1);
+        this.loadingInfraDetail.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loadingInfraDetail.set(false);
+        this.toastService.error(resolveInfrastructureCatalogError(error, 'get'));
+        this.closeModal();
+      },
+    });
+  }
+
+  private saveInfrastructure(): void {
+    const id = this.editingComponentId();
+    const payload = this.infraForm()?.buildPayload() ?? null;
+    if (id == null || !payload) return;
+
+    this.saving.set(true);
+    this.formError.set('');
+    this.infrastructureCatalogService.update(id, payload as InfrastructureUpdateRequest).subscribe({
+      next: () => {
+        this.toastService.success('Infraestructura actualizada correctamente');
+        this.saving.set(false);
+        this.closeModal();
+        this.loadComponents();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.toastService.error(resolveInfrastructureCatalogError(error, 'update'));
+      },
+    });
+  }
+
   private resolvePayloadName(): string {
-    const raw = this.form.name.trim();
+    const raw = toCatalogUpperCase(this.form.name).trim();
     if (!raw) return '';
     if (this.form.componentType === 'DATABASE') {
       return buildDatabaseComponentName(raw);
@@ -392,6 +498,9 @@ export class ComponentesComponent implements OnInit {
       resourceType: '',
       description: '',
       isActive: 'Y',
+      drpChecked: false,
+      originalDrp: null,
+      drpTouched: false,
     };
   }
 

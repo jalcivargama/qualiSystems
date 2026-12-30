@@ -12,6 +12,8 @@ import { CatalogHeaderComponent } from '../../../../shared/catalog/catalog-heade
 import { CatalogStateComponent } from '../../../../shared/catalog/catalog-state.component';
 import { CatalogSurfaceComponent } from '../../../../shared/catalog/catalog-surface.component';
 import { CatalogToolbarComponent } from '../../../../shared/catalog/catalog-toolbar.component';
+import { UppercaseInputDirective } from '../../../../shared/directives/uppercase-input.directive';
+import { toCatalogUpperCase } from '../../../../shared/functions/input.functions';
 import { DependencyTypesService } from './dependency-types.service';
 import { DependencyType, DependencyTypeRequest } from './models/dependency-type.model';
 
@@ -35,6 +37,7 @@ type DependencyTypeForm = {
     CatalogToolbarComponent,
     CatalogSurfaceComponent,
     CatalogStateComponent,
+    UppercaseInputDirective,
   ],
   providers: [ConfirmationService],
   templateUrl: './tipos-de-dependencia.component.html',
@@ -87,8 +90,8 @@ export class TiposDeDependenciaComponent implements OnInit {
     this.isEditing.set(true);
     this.editingDependencyTypeId.set(row.dependencyTypeId ?? null);
     this.form = {
-      typeCode: row.typeCode ?? '',
-      typeName: row.typeName ?? '',
+      typeCode: toCatalogUpperCase(row.typeCode),
+      typeName: toCatalogUpperCase(row.typeName),
     };
     this.formError.set('');
     this.modalOpen.set(true);
@@ -146,8 +149,10 @@ export class TiposDeDependenciaComponent implements OnInit {
   save(): void {
     if (this.saving() || this.deleting() || !this.canSubmit) return;
 
-    const typeCode = this.form.typeCode.trim();
-    const typeName = this.form.typeName.trim();
+    const typeCode = toCatalogUpperCase(this.form.typeCode.trim());
+    const typeName = toCatalogUpperCase(this.form.typeName.trim());
+    this.form.typeCode = typeCode;
+    this.form.typeName = typeName;
 
     if (!typeCode || !typeName) {
       this.formError.set('Completa los campos obligatorios.');

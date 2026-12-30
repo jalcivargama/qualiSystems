@@ -13,3 +13,37 @@
 .type-picker {
   min-width: 220px;
 }
+
+.catalog-field-check {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  width: auto;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.catalog-check input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand-primary, #902a7d);
+  cursor: pointer;
+}
+
+.catalog-check:has(input[type='checkbox']:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalog-check input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}

@@ -3,8 +3,8 @@ import { Environment } from '../../../../operacion/components/despliegues/models
 
 export type ActiveFlag = 'Y' | 'N';
 
-/** Tipos soportados en el alta (máx. 1 de cada uno). */
-export type NuevoComponenteKind = 'SYSTEM' | 'API' | 'DATABASE';
+/** Tipos soportados en el alta (máx. 1 de cada uno). INFRASTRUCTURE es exclusivo. */
+export type NuevoComponenteKind = 'SYSTEM' | 'API' | 'DATABASE' | 'INFRASTRUCTURE';
 
 export type EnvironmentCode = 'DEV' | 'QA' | 'PROD';
 
@@ -58,6 +58,7 @@ export type NuevoComponenteForm = {
   acronym: string;
   resourceType: string;
   description: string;
+  drp: boolean;
   responsiblePersonId: number | null;
   responsibleRoleId: number | null;
   technologyIds: number[];
@@ -114,4 +115,9 @@ export const NUEVO_COMPONENTE_KIND_OPTIONS: { value: NuevoComponenteKind; label:
   { value: 'DATABASE', label: 'Base de Datos' },
 ];
 
-export const MAX_NUEVO_COMPONENTES = NUEVO_COMPONENTE_KIND_OPTIONS.length;
+export const NUEVO_COMPONENTE_INFRASTRUCTURE_OPTION: {
+  value: NuevoComponenteKind;
+  label: string;
+} = { value: 'INFRASTRUCTURE', label: 'Infraestructura' };
+
+export const MAX_NUEVO_COMPONENTES = 3;

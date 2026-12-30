@@ -24,7 +24,7 @@
     [loading]="loading()"
     styleClass="catalog-grid"
     responsiveLayout="scroll"
-    [tableStyle]="{ 'min-width': '56rem' }"
+    [tableStyle]="{ 'min-width': '64rem' }"
   >
     <ng-template #header>
       <tr>
@@ -33,23 +33,25 @@
         <th>Dirección IP</th>
         <th>Sistema operativo</th>
         <th>Modelo de alojamiento</th>
+        <th class="infra-service-count">Servicios</th>
         <th class="catalog-col-actions">Acciones</th>
       </tr>
     </ng-template>
     <ng-template #body let-row>
       <tr>
-        <td [title]="componentName(row.componentId)">{{ componentName(row.componentId) }}</td>
-        <td [title]="row.hostname || ''">{{ row.hostname || '—' }}</td>
-        <td [title]="row.ipAddress || ''">{{ row.ipAddress || '—' }}</td>
-        <td [title]="row.operatingSystem || ''">{{ row.operatingSystem || '—' }}</td>
+        <td [title]="row.name">{{ displayValue(row.name) }}</td>
+        <td [title]="row.hostname || ''">{{ displayValue(row.hostname) }}</td>
+        <td [title]="row.ipAddress || ''">{{ displayValue(row.ipAddress) }}</td>
+        <td [title]="row.operatingSystem || ''">{{ displayValue(row.operatingSystem) }}</td>
         <td [title]="labelForHostingModel(row.hostingModel)">
           {{ labelForHostingModel(row.hostingModel) }}
         </td>
+        <td class="infra-service-count">{{ row.serviceCount ?? 0 }}</td>
         <td class="catalog-col-actions">
           <button
             class="catalog-row-action"
             type="button"
-            [attr.aria-label]="'Editar ' + componentName(row.componentId)"
+            [attr.aria-label]="'Editar ' + (row.name || 'infraestructura')"
             (click)="openEdit(row)"
           >
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -62,7 +64,7 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td colspan="6">
+        <td colspan="7">
           @if (loading()) {
             <app-catalog-state heading="Cargando…" />
           } @else if (searchTerm()) {
@@ -88,112 +90,44 @@
   [closable]="!saving() && !deleting()"
   [closeOnEscape]="!saving() && !deleting()"
   appendTo="body"
-  [style]="{ width: 'min(44rem, calc(100vw - 2rem))' }"
+  [style]="{ width: 'min(64rem, calc(100vw - 2rem))' }"
+  [contentStyle]="{ 'max-height': 'min(70vh, 42rem)', overflow: 'auto' }"
 >
   <ng-template #header let-ariaLabelledBy="ariaLabelledBy">
     <span class="catalog-dialog-title" [id]="ariaLabelledBy">
-      {{ isEditing() ? 'Editar detalle de infraestructura' : 'Nuevo detalle de infraestructura' }}
+      {{ isEditing() ? 'Editar infraestructura' : 'Nueva infraestructura' }}
     </span>
   </ng-template>
   <p class="catalog-dialog-copy">
     {{
       isEditing()
-        ? 'Actualiza los datos de la infraestructura seleccionada.'
-        : 'Selecciona un componente INFRAESTRUCTURA y completa sus datos.'
+        ? 'Actualiza la información general, el detalle y los servicios de la infraestructura seleccionada.'
+        : 'Registra el componente, su detalle y los servicios opcionales en una sola operación.'
     }}
   </p>
-  <form (ngSubmit)="save()">
-    <div class="catalog-form">
-      <div class="catalog-field is-wide">
-        <label for="field-componentId">Componente INFRAESTRUCTURA <abbr title="obligatorio">*</abbr></label>
-        <p-select size="small" [fluid]="true"
-          inputId="field-componentId"
-          [options]="infrastructureComponentOptions()"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          filterBy="label,searchText"
-          filterPlaceholder="Buscar componente…"
-          emptyFilterMessage="Sin coincidencias"
-          placeholder="Selecciona un componente"
-          appendTo="body"
-          [ngModel]="form.componentId"
-          (ngModelChange)="onComponentIdChange($event)"
-          name="componentId"
-          [disabled]="isEditing()"
-        />
-        <small class="catalog-field-hint">Solo componentes tipo INFRAESTRUCTURA activos y sin detalle asociado.</small>
-        @if (availableInfrastructureComponents().length === 0) {
-          <small class="catalog-field-hint">No hay componentes INFRAESTRUCTURA activos disponibles para asociar.</small>
-        }
-      </div>
 
-      <div class="catalog-field">
-        <label for="field-hostname">Hostname</label>
-        <input
-          pInputText pSize="small" fluid
-          id="field-hostname"
-          name="hostname"
-          type="text"
-          [(ngModel)]="form.hostname"
-          maxlength="255"
-          placeholder="Ej. srv-app-01"
-          autocomplete="off"
-          spellcheck="false"
+  @if (modalOpen() && loadingDetail()) {
+    <app-catalog-state heading="Cargando infraestructura…" />
+  } @else if (modalOpen()) {
+    <form
+      id="infraestructura-catalog-form"
+      (ngSubmit)="save()"
+      (keydown.enter)="$any($event.target).tagName === 'TEXTAREA' ? null : $event.preventDefault()"
+    >
+      @for (epoch of [formEpoch()]; track epoch) {
+        <app-infraestructura-form
+          [mode]="isEditing() ? 'edit' : 'create'"
+          [initial]="editDetail()"
+          [disabled]="saving() || deleting()"
         />
-      </div>
-
-      <div class="catalog-field">
-        <label for="field-ipAddress">Dirección IP</label>
-        <input
-          pInputText pSize="small" fluid
-          id="field-ipAddress"
-          name="ipAddress"
-          type="text"
-          [(ngModel)]="form.ipAddress"
-          maxlength="45"
-          placeholder="Ej. 10.10.1.25"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </div>
-
-      <div class="catalog-field">
-        <label for="field-operatingSystem">Sistema operativo</label>
-        <input
-          pInputText pSize="small" fluid
-          id="field-operatingSystem"
-          name="operatingSystem"
-          type="text"
-          [(ngModel)]="form.operatingSystem"
-          maxlength="200"
-          placeholder="Ej. RHEL 8"
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="catalog-field">
-        <label for="field-hostingModel">Modelo de alojamiento</label>
-        <p-select size="small" [fluid]="true"
-          inputId="field-hostingModel"
-          [options]="hostingModelOptions"
-          optionLabel="label"
-          optionValue="value"
-          [showClear]="true"
-          placeholder="Sin definir"
-          appendTo="body"
-          [ngModel]="form.hostingModel || null"
-          (ngModelChange)="onHostingModelChange($event)"
-          name="hostingModel"
-        />
-      </div>
-    </div>
-    @if (formError()) {
-      <p class="catalog-form-error" role="alert">{{ formError() }}</p>
-    }
-    <div class="catalog-form-actions">
-      @if (isEditing()) {
+      }
+    </form>
+  }
+  <ng-template #footer>
+    <div class="catalog-form-actions infra-dialog-footer">
+      @if (isEditing() && !loadingDetail()) {
         <p-button
+          class="infra-dialog-footer-danger"
           type="button"
           label="Eliminar"
           severity="danger"
@@ -214,16 +148,19 @@
           [disabled]="saving() || deleting()"
           (onClick)="closeModal()"
         />
-        <p-button
-          type="submit"
-          [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
-          size="small"
-          [disabled]="saving() || deleting() || !canSubmit"
-          [loading]="saving()"
-        />
+        @if (!loadingDetail()) {
+          <p-button
+            type="button"
+            [label]="saving() ? (isEditing() ? 'Guardando…' : 'Creando…') : (isEditing() ? 'Guardar cambios' : 'Crear registro')"
+            size="small"
+            [disabled]="saving() || deleting()"
+            [loading]="saving()"
+            (onClick)="save()"
+          />
+        }
       </div>
     </div>
-  </form>
+  </ng-template>
 </p-dialog>
 
 <p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />

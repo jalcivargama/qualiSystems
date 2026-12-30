@@ -3,3 +3,76 @@
   color: var(--text);
   font-size: 14px;
 }
+
+.catalog-field-check {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.catalog-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  width: auto;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.catalog-check input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand-primary, #902a7d);
+  cursor: pointer;
+}
+
+.catalog-check:has(input[type='checkbox']:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalog-check input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+.infra-dialog-footer {
+  width: 100%;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.infra-dialog-footer .catalog-form-actions-end {
+  align-items: center;
+  margin-left: auto;
+}
+
+@media (max-width: 520px) {
+  .infra-dialog-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .infra-dialog-footer .catalog-form-actions-end {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .infra-dialog-footer-danger {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+}

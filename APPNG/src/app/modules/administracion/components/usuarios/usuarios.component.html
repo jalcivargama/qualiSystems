@@ -106,23 +106,23 @@
         <div class="catalog-field">
           <label for="field-usuario-nuevo">Usuario <abbr title="obligatorio">*</abbr></label>
           <input pInputText pSize="small" fluid id="field-usuario-nuevo" name="usuario"
-            [(ngModel)]="createForm.usuario" maxlength="25" autocomplete="off" required />
+            [(ngModel)]="createForm.usuario" appUppercase maxlength="25" autocomplete="off" required />
         </div>
       }
       <div class="catalog-field">
         <label for="field-nombre">Nombre</label>
         <input pInputText pSize="small" fluid id="field-nombre" name="nombreUsuario"
-          [(ngModel)]="createForm.nombreUsuario" maxlength="50" autocomplete="given-name" />
+          [(ngModel)]="createForm.nombreUsuario" appUppercase maxlength="50" autocomplete="given-name" />
       </div>
       <div class="catalog-field">
         <label for="field-paterno">Apellido paterno</label>
         <input pInputText pSize="small" fluid id="field-paterno" name="paterno"
-          [(ngModel)]="createForm.paterno" maxlength="50" autocomplete="family-name" />
+          [(ngModel)]="createForm.paterno" appUppercase maxlength="50" autocomplete="family-name" />
       </div>
       <div class="catalog-field">
         <label for="field-materno">Apellido materno</label>
         <input pInputText pSize="small" fluid id="field-materno" name="materno"
-          [(ngModel)]="createForm.materno" autocomplete="off" />
+          [(ngModel)]="createForm.materno" appUppercase autocomplete="off" />
       </div>
       @if (!selectedUser()) {
         <div class="catalog-field">

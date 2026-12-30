@@ -120,6 +120,7 @@
           [maxlength]="maxNameLength"
           placeholder="Ej. Grupo de pagos"
           autocomplete="off"
+          appUppercase
           [invalid]="!!formError()"
           [attr.aria-invalid]="formError() ? true : null"
           [attr.aria-describedby]="formError() ? 'error-groupName' : null"

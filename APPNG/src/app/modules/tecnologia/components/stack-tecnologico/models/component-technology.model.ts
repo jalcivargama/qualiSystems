@@ -21,3 +21,18 @@ export type ComponentTechnologyUpdateRequest = Omit<
   ComponentTechnology,
   'componentId' | 'technologyId'
 >;
+
+export interface GroupedTechnology {
+  technologyId: number;
+  technologyName: string;
+}
+
+export interface GroupedComponentTechnology {
+  componentId: number;
+  componentName: string;
+  technologies: GroupedTechnology[];
+}
+
+export interface ComponentTechnologySyncRequest {
+  technologyIds: number[];
+}
