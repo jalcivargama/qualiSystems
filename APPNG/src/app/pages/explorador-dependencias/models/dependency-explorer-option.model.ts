@@ -7,6 +7,7 @@ export interface DependencyExplorerOption {
   name: string;
   acronym: string | null;
   isActive: ActiveFlag;
+  resourceType?: 'I' | 'E' | null;
 }
 
 export interface DependencyExplorerSystemSubtype {
@@ -80,7 +81,6 @@ export interface DependencyExplorerDeployment {
 }
 
 export interface DependencyExplorerComponent extends DependencyExplorerOption {
-  resourceType?: 'I' | 'E' | null;
   description: string | null;
   subtype: DependencyExplorerSubtype | null;
   responsibilities: DependencyExplorerResponsibility[];

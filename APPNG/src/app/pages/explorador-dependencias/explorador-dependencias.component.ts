@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   HostListener,
   Input,
   OnInit,
@@ -11,9 +12,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { take } from 'rxjs';
+import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
+import { catchError, EMPTY, Subject, switchMap, take } from 'rxjs';
 import { ToastService } from '../../core/toast.service';
 import {
   ComponentCardDetails,
@@ -25,11 +28,13 @@ import { CatalogHeaderComponent } from '../../shared/catalog/catalog-header.comp
 import { CatalogStateComponent } from '../../shared/catalog/catalog-state.component';
 import { SearchableSelectComponent } from '../../shared/ui/searchable-select/searchable-select.component';
 import { SearchableSelectOption } from '../../shared/ui/searchable-select/searchable-select.models';
+import { ComponentType } from '../../modules/catalogo-principal/components/componentes/models/component.model';
 import { DependencyExplorerApiService } from './dependency-explorer-api.service';
 import { DependencyConnectionsDirective } from './dependency-connections.directive';
 import { DependencyGraphConnectionsDirective } from './dependency-graph-connections.directive';
 import {
   DependencyExplorerComponent,
+  DependencyExplorerOption,
   DependencyExplorerResponse,
   DependencyExplorerSubtype,
 } from './models/dependency-explorer-option.model';
@@ -62,6 +67,7 @@ interface DiagramEdge {
     DependencyConnectionsDirective,
     DependencyGraphConnectionsDirective,
     SearchableSelectComponent,
+    AutoComplete,
   ],
   templateUrl: './explorador-dependencias.component.html',
   styleUrls: ['./explorador-dependencias.component.css', './dependency-connections.css', './diagram-card.css'],
@@ -72,6 +78,7 @@ export class ExploradorDependenciasComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   @ViewChild(DependencyGraphConnectionsDirective)
   private diagramConnections?: DependencyGraphConnectionsDirective;
 
@@ -79,6 +86,11 @@ export class ExploradorDependenciasComponent implements OnInit {
   selectedId = '';
   root: DependencyTreeNode | null = null;
   loadingComponents = false;
+  readonly componentTypes: ComponentType[] = ['API', 'SYSTEM', 'DATABASE', 'INFRASTRUCTURE'];
+  selectedType: ComponentType = 'API';
+  searchValue: string | DependencyExplorerOption | null = null;
+  suggestions: DependencyExplorerOption[] = [];
+  private readonly searchRequests = new Subject<{ type: ComponentType; name: string } | null>();
   private readonly detailCache = new Map<string, ComponentCardDetails>();
   private readonly responseCache = new Map<string, DependencyExplorerResponse>();
   private readonly expandedDetails = new Set<string>();
@@ -128,10 +140,61 @@ export class ExploradorDependenciasComponent implements OnInit {
   constructor(readonly explorer: DependencyExplorerService) {}
 
   ngOnInit(): void {
+    this.searchRequests.pipe(
+      switchMap((search) => {
+        if (!search) return EMPTY;
+        return this.api.getComponentsByName(search.type, search.name).pipe(
+          catchError((error: HttpErrorResponse) => {
+            this.suggestions = [];
+            this.toastService.error('No se pudieron buscar los componentes', this.resolveErrorMessage(error));
+            this.changeDetector.markForCheck();
+            return EMPTY;
+          }),
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((components) => {
+      this.suggestions = components;
+      this.changeDetector.markForCheck();
+    });
     this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
       this.initialComponentId = params.get('componentId') ?? '';
-      this.loadComponents();
+      if (this.diagramMode) {
+        this.loadComponents();
+      } else if (this.initialComponentId) {
+        this.selectedId = this.initialComponentId;
+        this.selectComponent(this.initialComponentId);
+      }
     });
+  }
+
+  onSearchValueChange(value: string | DependencyExplorerOption | null): void {
+    this.searchValue = value;
+    this.searchRequests.next(null);
+    this.suggestions = [];
+    if (typeof value === 'string' || value === null) {
+      this.initialComponentId = '';
+      if (this.selectedId) this.onComponentSelected(null);
+    }
+  }
+
+  onTypeChange(type: ComponentType): void {
+    this.selectedType = type;
+    this.onSearchValueChange(null);
+  }
+
+  searchComponents(event: AutoCompleteCompleteEvent): void {
+    const name = event.query.trim();
+    if (event.query === this.searchValue && name.length >= 3 && name.length <= 200) {
+      this.searchRequests.next({ type: this.selectedType, name });
+    } else {
+      this.suggestions = [];
+    }
+  }
+
+  onSearchSelection(event: AutoCompleteSelectEvent): void {
+    const component: DependencyExplorerOption = event.value;
+    this.onComponentSelected(component.componentId);
   }
 
   String(value: unknown): string {
@@ -173,6 +236,13 @@ export class ExploradorDependenciasComponent implements OnInit {
           return;
         }
         this.cacheResponse(response);
+        if (!this.diagramMode && this.initialComponentId === id) {
+          this.searchValue = response.component;
+          if (this.componentTypes.includes(response.component.componentType)) {
+            this.selectedType = response.component.componentType;
+          }
+          this.initialComponentId = '';
+        }
         this.root = this.explorer.createRoot(this.toComponentRecord(response.component));
         if (this.diagramMode) {
           const rootNode = this.addDiagramNode(response.component, 0);
@@ -627,7 +697,21 @@ export class ExploradorDependenciasComponent implements OnInit {
       .map((field) => ({ label: field.label, value: this.displayLabel(field.value) }));
   }
 
-  private displayLabel(value: string): string {
+  criticalityLevel(value: string): number {
+    switch (value.toUpperCase()) {
+      case 'LOW':
+      case 'BAJA': return 1;
+      case 'MEDIUM':
+      case 'MEDIA': return 2;
+      case 'HIGH':
+      case 'ALTA': return 3;
+      case 'CRITICAL':
+      case 'CRÍTICA': return 4;
+      default: return 0;
+    }
+  }
+
+  displayLabel(value: string): string {
     const labels: Record<string, string> = {
       ACTIVE: 'Activo',
       PLANNED: 'Planeado',

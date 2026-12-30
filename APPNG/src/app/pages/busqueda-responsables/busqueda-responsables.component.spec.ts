@@ -76,6 +76,13 @@ describe('BusquedaResponsablesComponent', () => {
   it('reutiliza los filtros y permite seleccionar todos, desmarcar y reiniciar la selección', async () => {
     const search = fixture.debugElement.query(By.directive(BusquedaComponentesComponent))
       .componentInstance as BusquedaComponentesComponent;
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('#search-types')).toBeNull();
+    expect(element.querySelector('#search-name')).not.toBeNull();
+    expect(element.querySelector('#search-acronym')).not.toBeNull();
+    expect(element.querySelector('#search-tech')).not.toBeNull();
+    expect(element.querySelector('#search-people')).not.toBeNull();
+    search.form.componentTypes = ['API'];
     search.form.name = 'Portal';
     search.form.personIds = [1];
     search.search();
@@ -88,7 +95,6 @@ describe('BusquedaResponsablesComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('h1')?.textContent).toBe('Búsqueda de responsables');
     expect(Array.from(element.querySelectorAll('th')).map((header) => header.textContent?.trim()))
       .toEqual(['', 'Nombre', 'Acrónimo', 'Descripción', 'Responsables']);
@@ -129,10 +135,14 @@ describe('BusquedaResponsablesComponent', () => {
     http.expectOne(`${environment.apiUrl}/catalogos/technologies`).flush([]);
     http.expectOne(peopleUrl).flush(people);
     original.componentInstance.form.name = 'Portal';
+    original.componentInstance.form.componentTypes = ['API'];
     original.componentInstance.search();
-    http.expectOne(searchUrl).flush([result]);
+    const request = http.expectOne(searchUrl);
+    expect(request.request.body.componentTypes).toEqual(['API']);
+    request.flush([result]);
     original.detectChanges();
     const element: HTMLElement = original.nativeElement;
+    expect(element.querySelector('#search-types')).not.toBeNull();
     expect(Array.from(element.querySelectorAll('th')).map((header) => header.textContent?.trim()))
       .toEqual(['Tipo', 'Nombre', 'Acrónimo', 'Descripción', 'Tecnologías', 'Responsables', 'Estatus', 'Acciones']);
     expect(element.querySelector('input[type="checkbox"]')).toBeNull();
